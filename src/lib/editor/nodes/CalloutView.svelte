@@ -25,7 +25,7 @@
 
 <NodeViewWrapper>
 	<aside
-		class="my-4 rounded-lg border-l-4 px-4 py-3 {CALLOUT_VARIANT_CLASSES[variant]}"
+		class="my-4 min-w-0 rounded-lg border-l-4 px-4 py-3 {CALLOUT_VARIANT_CLASSES[variant]}"
 		role="note"
 		aria-label={ariaLabel}
 		data-variant={variant}
@@ -50,7 +50,7 @@
 				{/each}
 			</select>
 		</div>
-		<div class="[&_p]:my-1">
+		<div class="pl-2 [&_p]:my-1">
 			<NodeViewContent />
 		</div>
 	</aside>

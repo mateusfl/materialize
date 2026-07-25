@@ -1,5 +1,5 @@
-import type { Editor } from '@tiptap/core';
-import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Editor } from "@tiptap/core";
+import type { Node as PMNode } from "@tiptap/pm/model";
 
 type HoveredBlock = {
 	node: PMNode;
@@ -35,8 +35,15 @@ function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 	const $pos = editor.state.doc.resolve(pos);
 	const parent = $pos.parent;
 
-	// Keep page valid (content: block+) — replace sole child with empty paragraph
-	if (parent.type.name === 'page' && parent.childCount === 1) {
+	// Keep page/column/nested-container valid (content: block+) —
+	// replace sole child with empty paragraph
+	if (
+		(parent.type.name === "page" ||
+			parent.type.name === "column" ||
+			parent.type.name === "callout" ||
+			parent.type.name === "activityBlock") &&
+		parent.childCount === 1
+	) {
 		const paragraph = editor.schema.nodes.paragraph?.create();
 		if (!paragraph) return;
 		editor
@@ -58,31 +65,31 @@ function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 }
 
 export function createBlockDragHandleElement(): HTMLElement {
-	const root = document.createElement('div');
+	const root = document.createElement("div");
 	root.className =
-		'drag-handle relative flex flex-col items-stretch gap-0.5 select-none';
-	root.setAttribute('data-drag-handle', '');
+		"drag-handle relative flex flex-col items-stretch gap-0.5 select-none";
+	root.setAttribute("data-drag-handle", "");
 
-	const grip = document.createElement('button');
-	grip.type = 'button';
+	const grip = document.createElement("button");
+	grip.type = "button";
 	grip.className =
-		'drag-handle__grip flex h-7 w-6 items-center justify-center rounded-md text-stone-400 transition-colors hover:bg-stone-200/80 hover:text-stone-700';
-	grip.title = 'Arrastar ou abrir menu';
-	grip.setAttribute('aria-label', 'Menu do bloco');
-	grip.setAttribute('aria-haspopup', 'menu');
-	grip.setAttribute('aria-expanded', 'false');
+		"drag-handle__grip flex h-7 w-6 items-center justify-center rounded-md text-stone-400 transition-colors hover:bg-stone-200/80 hover:text-stone-700";
+	grip.title = "Arrastar ou abrir menu";
+	grip.setAttribute("aria-label", "Menu do bloco");
+	grip.setAttribute("aria-haspopup", "menu");
+	grip.setAttribute("aria-expanded", "false");
 	grip.innerHTML = GRIP_SVG;
 
-	const menu = document.createElement('div');
+	const menu = document.createElement("div");
 	menu.className =
-		'drag-handle__menu absolute top-8 left-0 z-50 hidden min-w-[10rem] rounded-lg border border-stone-200 bg-white p-1 shadow-lg ring-1 ring-black/5';
-	menu.setAttribute('role', 'menu');
+		"drag-handle__menu absolute top-8 left-0 z-50 hidden min-w-[10rem] rounded-lg border border-stone-200 bg-white p-1 shadow-lg ring-1 ring-black/5";
+	menu.setAttribute("role", "menu");
 
-	const deleteBtn = document.createElement('button');
-	deleteBtn.type = 'button';
+	const deleteBtn = document.createElement("button");
+	deleteBtn.type = "button";
 	deleteBtn.className =
-		'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50';
-	deleteBtn.setAttribute('role', 'menuitem');
+		"flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50";
+	deleteBtn.setAttribute("role", "menuitem");
 	deleteBtn.innerHTML = `${TRASH_SVG}<span>Remover bloco</span>`;
 
 	menu.append(deleteBtn);
@@ -96,15 +103,15 @@ export function createBlockDragHandleElement(): HTMLElement {
 
 	const closeMenu = () => {
 		menuOpen = false;
-		menu.classList.add('hidden');
-		grip.setAttribute('aria-expanded', 'false');
+		menu.classList.add("hidden");
+		grip.setAttribute("aria-expanded", "false");
 		editorRef?.commands.unlockDragHandle();
 	};
 
 	const openMenu = () => {
 		menuOpen = true;
-		menu.classList.remove('hidden');
-		grip.setAttribute('aria-expanded', 'true');
+		menu.classList.remove("hidden");
+		grip.setAttribute("aria-expanded", "true");
 		editorRef?.commands.lockDragHandle();
 	};
 
@@ -113,19 +120,23 @@ export function createBlockDragHandleElement(): HTMLElement {
 		else openMenu();
 	};
 
-	grip.addEventListener('pointerdown', (event) => {
+	grip.addEventListener("pointerdown", (event) => {
 		pointerDownAt = { x: event.clientX, y: event.clientY };
 		didDrag = false;
+		// Ensure drag is allowed — lock is only for the dropdown menu.
+		if (!menuOpen) {
+			editorRef?.commands.unlockDragHandle();
+		}
 	});
 
-	grip.addEventListener('pointermove', (event) => {
+	grip.addEventListener("pointermove", (event) => {
 		if (!pointerDownAt) return;
 		const dx = Math.abs(event.clientX - pointerDownAt.x);
 		const dy = Math.abs(event.clientY - pointerDownAt.y);
 		if (dx > 4 || dy > 4) didDrag = true;
 	});
 
-	grip.addEventListener('click', (event) => {
+	grip.addEventListener("click", (event) => {
 		event.preventDefault();
 		event.stopPropagation();
 		if (didDrag) {
@@ -135,7 +146,7 @@ export function createBlockDragHandleElement(): HTMLElement {
 		toggleMenu();
 	});
 
-	deleteBtn.addEventListener('click', (event) => {
+	deleteBtn.addEventListener("click", (event) => {
 		event.preventDefault();
 		event.stopPropagation();
 		if (!editorRef) return;
@@ -144,7 +155,7 @@ export function createBlockDragHandleElement(): HTMLElement {
 	});
 
 	document.addEventListener(
-		'pointerdown',
+		"pointerdown",
 		(event) => {
 			if (!menuOpen) return;
 			const target = event.target as Node | null;

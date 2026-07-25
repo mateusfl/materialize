@@ -1,24 +1,42 @@
 <script lang="ts">
-	import type { Editor } from 'svelte-tiptap';
 	import Bold from 'lucide-svelte/icons/bold';
-	import Italic from 'lucide-svelte/icons/italic';
+	import BookA from 'lucide-svelte/icons/book-a';
+	import BookOpenText from 'lucide-svelte/icons/book-open-text';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
+	import ClipboardList from 'lucide-svelte/icons/clipboard-list';
+	import Columns2 from 'lucide-svelte/icons/columns-2';
+	import Columns3 from 'lucide-svelte/icons/columns-3';
+	import FilePlus from 'lucide-svelte/icons/file-plus';
 	import Heading1 from 'lucide-svelte/icons/heading-1';
 	import Heading2 from 'lucide-svelte/icons/heading-2';
 	import Heading3 from 'lucide-svelte/icons/heading-3';
-	import Pilcrow from 'lucide-svelte/icons/pilcrow';
+	import ImageIcon from 'lucide-svelte/icons/image';
+	import Italic from 'lucide-svelte/icons/italic';
+	import Lightbulb from 'lucide-svelte/icons/lightbulb';
 	import List from 'lucide-svelte/icons/list';
 	import ListOrdered from 'lucide-svelte/icons/list-ordered';
-	import ImageIcon from 'lucide-svelte/icons/image';
-	import ClipboardList from 'lucide-svelte/icons/clipboard-list';
-	import Lightbulb from 'lucide-svelte/icons/lightbulb';
-	import BookOpenText from 'lucide-svelte/icons/book-open-text';
-	import BookA from 'lucide-svelte/icons/book-a';
-	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
-	import Target from 'lucide-svelte/icons/target';
-	import FilePlus from 'lucide-svelte/icons/file-plus';
+	import Pilcrow from 'lucide-svelte/icons/pilcrow';
 	import Plus from 'lucide-svelte/icons/plus';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
-	import { CALLOUT_LABELS, type CalloutVariant } from './types';
+	import Square from 'lucide-svelte/icons/square';
+	import Target from 'lucide-svelte/icons/target';
+	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
+	import type { Editor } from 'svelte-tiptap';
+	import {
+		CALLOUT_LABELS,
+		type CalloutVariant,
+		COLUMN_COUNTS,
+		type ColumnCount,
+		LAYOUT_APPLY_SCOPE_LABELS,
+		LAYOUT_APPLY_SCOPES,
+		type LayoutApplyScope,
+		MARGIN_PRESET_LABELS,
+		MARGIN_PRESETS,
+		type MarginPreset,
+		SPACING_PRESET_LABELS,
+		SPACING_PRESETS,
+		type SpacingPreset,
+	} from './types';
+	import { getToolbarLayout } from './utils/pageLayout';
 
 	type Props = {
 		editor: Editor;
@@ -29,11 +47,18 @@
 
 	let insertOpen = $state(false);
 	let insertRoot: HTMLDivElement | undefined = $state();
+	let layoutScope = $state<LayoutApplyScope>('page');
 
 	const iconBtn =
 		'inline-flex h-8 w-8 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:opacity-40';
 	const iconBtnActive =
 		'bg-stone-900 text-white hover:bg-stone-800 hover:text-white';
+
+	const selectClass =
+		'h-8 rounded-md border border-stone-200 bg-white px-2 text-xs text-stone-700 outline-none hover:border-stone-300 focus:border-stone-400';
+
+	const scopeRadioClass =
+		'inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-stone-600 transition-colors has-[:checked]:bg-stone-900 has-[:checked]:text-white';
 
 	const calloutMeta: Record<
 		CalloutVariant,
@@ -44,6 +69,17 @@
 		glossario: { icon: BookA, hint: 'Vocabulário' },
 		atencao: { icon: TriangleAlert, hint: 'Alerta ao aluno' },
 		dica: { icon: Lightbulb, hint: 'Orientação rápida' },
+	};
+
+	const pageLayout = $derived.by(() => {
+		void revision;
+		return getToolbarLayout(editor, layoutScope);
+	});
+
+	const columnIcons: Record<ColumnCount, typeof Square> = {
+		1: Square,
+		2: Columns2,
+		3: Columns3,
 	};
 
 	function insertCallout(variant: CalloutVariant) {
@@ -92,6 +128,26 @@
 			})
 			.run();
 		insertOpen = false;
+	}
+
+	function setColumns(columns: ColumnCount) {
+		editor.chain().focus().setPageLayout({ columns }, { scope: layoutScope }).run();
+	}
+
+	function setMarginPreset(marginPreset: MarginPreset) {
+		editor
+			.chain()
+			.focus()
+			.setPageLayout({ marginPreset }, { scope: layoutScope })
+			.run();
+	}
+
+	function setSpacingPreset(spacingPreset: SpacingPreset) {
+		editor
+			.chain()
+			.focus()
+			.setPageLayout({ spacingPreset }, { scope: layoutScope })
+			.run();
 	}
 
 	function onWindowPointerDown(event: PointerEvent) {
@@ -295,6 +351,99 @@
 			</div>
 		{/if}
 	</div>
+
+	<!-- Diagramação -->
+	<section
+		class="flex flex-wrap items-center gap-1.5 rounded-xl border border-stone-200/80 bg-stone-50/80 p-1 shadow-sm"
+		aria-label="Diagramação"
+	>
+		<span
+			class="hidden px-2 text-[10px] font-semibold tracking-wider text-stone-400 uppercase sm:inline"
+		>
+			Diagramação
+		</span>
+
+		<fieldset
+			class="m-0 flex items-center gap-0.5 rounded-lg border border-stone-200/60 bg-white p-0.5"
+		>
+			<legend class="sr-only">Escopo da diagramação</legend>
+			{#each LAYOUT_APPLY_SCOPES as scope (scope)}
+				<label class={scopeRadioClass}>
+					<input
+						class="sr-only"
+						type="radio"
+						name="diagram-layout-scope"
+						value={scope}
+						checked={layoutScope === scope}
+						onchange={() => {
+							layoutScope = scope;
+						}}
+					/>
+					<span>{LAYOUT_APPLY_SCOPE_LABELS[scope]}</span>
+				</label>
+			{/each}
+		</fieldset>
+
+		<div class="mx-0.5 hidden h-5 w-px bg-stone-200 sm:block"></div>
+
+		<fieldset
+			class="m-0 flex items-center gap-0.5 rounded-lg border border-stone-200/60 bg-white p-0.5"
+		>
+			<legend class="sr-only">Colunas</legend>
+			{#each COLUMN_COUNTS as count (count)}
+				{@const Icon = columnIcons[count]}
+				<button
+					type="button"
+					class="{iconBtn} {pageLayout.columns === count ? iconBtnActive : ''}"
+					title="{count} coluna{count > 1 ? 's' : ''}"
+					aria-pressed={pageLayout.columns === count}
+					onclick={() => setColumns(count)}
+				>
+					<Icon size={16} strokeWidth={2} />
+				</button>
+			{/each}
+		</fieldset>
+
+		<div class="mx-0.5 hidden h-5 w-px bg-stone-200 sm:block"></div>
+
+		<label class="flex items-center gap-1.5 px-1">
+			<span class="hidden text-[10px] text-stone-400 uppercase md:inline"
+				>Margens</span
+			>
+			<select
+				class={selectClass}
+				aria-label="Preset de margens"
+				value={pageLayout.marginPreset}
+				onchange={(e) =>
+					setMarginPreset(
+						(e.currentTarget as HTMLSelectElement).value as MarginPreset,
+					)}
+			>
+				{#each MARGIN_PRESETS as preset (preset)}
+					<option value={preset}>{MARGIN_PRESET_LABELS[preset]}</option>
+				{/each}
+			</select>
+		</label>
+
+		<label class="flex items-center gap-1.5 px-1">
+			<span class="hidden text-[10px] text-stone-400 uppercase md:inline"
+				>Espaçamento</span
+			>
+			<select
+				class={selectClass}
+				aria-label="Preset de espaçamento"
+				value={pageLayout.spacingPreset}
+				onchange={(e) =>
+					setSpacingPreset(
+						(e.currentTarget as HTMLSelectElement).value as SpacingPreset,
+					)}
+			>
+				{#each SPACING_PRESETS as preset (preset)}
+					<option value={preset}>{SPACING_PRESET_LABELS[preset]}</option>
+				{/each}
+			</select>
+		</label>
+	</section>
 
 	<!-- Página -->
 	<button

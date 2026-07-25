@@ -44,7 +44,10 @@
 	}
 
 	.drag-handle {
-		@apply z-30;
+		@apply relative z-40;
+		/* Extend hit-area into the block (pairs with negative floating-ui offset) */
+		padding-right: 1rem;
+		margin-right: -0.5rem;
 	}
 
 	.drag-handle__grip {
@@ -53,6 +56,11 @@
 
 	.drag-handle[data-dragging='true'] .drag-handle__menu {
 		@apply hidden;
+	}
+
+	/* Room for nested handles inside pedagogical containers */
+	.ProseMirror [data-node-view-content] {
+		@apply pl-1;
 	}
 
 
@@ -69,5 +77,24 @@
 
 	.page-content > * {
 		@apply relative;
+	}
+
+	.ProseMirror .editor-column-layout {
+		display: grid;
+		grid-template-columns: repeat(var(--column-count, 2), minmax(0, 1fr));
+		column-gap: var(--page-column-gap, 0.75rem);
+		align-items: start;
+		width: 100%;
+	}
+
+	.ProseMirror .editor-column {
+		min-width: 0;
+		min-height: 4rem;
+	}
+
+	.ProseMirror-focused .editor-column {
+		border-radius: 0.25rem;
+		outline: 1px dashed rgb(214 211 209);
+		outline-offset: 2px;
 	}
 }

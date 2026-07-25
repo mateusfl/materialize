@@ -2,10 +2,12 @@
 	import type { NodeViewProps } from '@tiptap/core';
 	import { NodeViewContent, NodeViewWrapper } from 'svelte-tiptap';
 	import {
-		resolveChromeParts,
+		A4_HEIGHT_PX,
 		type FooterConfig,
 		type HeaderConfig,
+		resolveChromeParts,
 	} from '../types';
+	import { resolvePageChrome } from '../utils/pageLayout';
 	import { getPageNumberAtPos } from '../utils/pageNumber';
 
 	let { node, editor, getPos, updateAttributes, deleteNode }: NodeViewProps =
@@ -43,6 +45,26 @@
 
 	const canDelete = $derived((editor?.state.doc.childCount ?? 1) > 1);
 
+	const chrome = $derived(
+		resolvePageChrome(node.attrs.layout, editor?.state.doc.attrs.pageDefaults),
+	);
+
+	const pageStyle = $derived(
+		Object.entries(chrome.style)
+			.map(([key, value]) => `${key}: ${value}`)
+			.join('; '),
+	);
+
+	const bodyPadStyle = $derived(
+		Object.entries(chrome.bodyPaddingStyle)
+			.map(([key, value]) => `${key}: ${value}`)
+			.join('; '),
+	);
+
+	const headerFooterPadStyle = $derived(
+		`padding-left: ${chrome.bodyPaddingStyle['padding-left']}; padding-right: ${chrome.bodyPaddingStyle['padding-right']}`,
+	);
+
 	const inputClass =
 		'rounded border border-stone-200 bg-stone-50 px-2 py-1 text-xs outline-none focus:border-stone-400 focus:bg-white';
 
@@ -62,11 +84,18 @@
 <NodeViewWrapper
 	data-type="page"
 	class="page-node relative mx-auto mb-8 w-[794px] max-w-full"
+	style={pageStyle}
 >
 	<div
-		class="flex min-h-[1123px] flex-col rounded-sm bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300"
+		class="page-shell flex flex-col overflow-hidden rounded-sm bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300"
+		style:height="{A4_HEIGHT_PX}px"
+		style:max-height="{A4_HEIGHT_PX}px"
 	>
-		<header class="shrink-0 border-b border-stone-200 px-10 pt-6 pb-3" contenteditable="false">
+		<header
+			class="shrink-0 border-b border-stone-200 pt-6 pb-3"
+			style={headerFooterPadStyle}
+			contenteditable="false"
+		>
 			<div
 				class="mb-2 flex items-center justify-between text-[10px] font-medium tracking-wide text-stone-400 uppercase"
 			>
@@ -142,13 +171,15 @@
 		</header>
 
 		<div
-			class="page-body relative flex-1 px-10 py-4 pl-12 font-serif text-[11pt] leading-relaxed text-stone-800"
+			class="page-body relative min-h-0 flex-1 overflow-hidden font-serif text-[11pt] leading-relaxed text-stone-800"
+			style={bodyPadStyle}
 		>
-			<NodeViewContent class="page-content min-h-[12rem] outline-none" />
+			<NodeViewContent class="page-content min-h-0 outline-none" />
 		</div>
 
 		<footer
-			class="shrink-0 border-t border-stone-200 px-10 pt-3 pb-6"
+			class="shrink-0 border-t border-stone-200 pt-3 pb-6"
+			style={headerFooterPadStyle}
 			contenteditable="false"
 		>
 			<details class="text-xs text-stone-500">

@@ -1,18 +1,50 @@
-import { StarterKit } from '@tiptap/starter-kit';
-import { NodeRange } from '@tiptap/extension-node-range';
-import { DragHandle } from '@tiptap/extension-drag-handle';
-import type { Editor } from '@tiptap/core';
-import type { Node as PMNode } from '@tiptap/pm/model';
-import { ExtendedDocument } from './extensions/document';
-import { Page } from './nodes/page';
-import { Callout } from './nodes/callout';
-import { Figure } from './nodes/figure';
-import { ActivityBlock } from './nodes/activityBlock';
+import { offset } from "@floating-ui/dom";
+import type { Editor } from "@tiptap/core";
+import { DragHandle } from "@tiptap/extension-drag-handle";
+import { NodeRange } from "@tiptap/extension-node-range";
+import type { Node as PMNode } from "@tiptap/pm/model";
+import { StarterKit } from "@tiptap/starter-kit";
 import {
 	bindBlockDragHandle,
 	createBlockDragHandleElement,
 	notifyBlockDragHandleDragStart,
-} from './blockDragHandle';
+} from "./blockDragHandle";
+import { ExtendedDocument } from "./extensions/document";
+import { DragHandleHoverBridge } from "./extensions/dragHandleHoverBridge";
+import { PageReflow } from "./extensions/pageReflow";
+import { ActivityBlock } from "./nodes/activityBlock";
+import { Callout } from "./nodes/callout";
+import { Column, ColumnLayout } from "./nodes/columns";
+import { Figure } from "./nodes/figure";
+import { Page } from "./nodes/page";
+
+/**
+ * Nested drag-handle config — stable reference (TipTap reinits if object identity changes).
+ *
+ * edgeDetection: 'none' — default 'left' steals the target to the parent when the
+ * cursor moves toward the handle (also on the left), which makes nested handles
+ * jump/disappear. With 'none', deeper nodes win on score ties (TipTap default).
+ */
+const NESTED_DRAG_HANDLE = {
+	defaultRules: true,
+	edgeDetection: "none" as const,
+	rules: [
+		{
+			id: "skipPageContainers",
+			evaluate: ({ node }: { node: PMNode }) => {
+				if (node.type.name === "page") return 1000;
+				return 0;
+			},
+		},
+		{
+			id: "skipColumnLayout",
+			evaluate: ({ node }: { node: PMNode }) => {
+				if (node.type.name === "columnLayout") return 1000;
+				return 0;
+			},
+		},
+	],
+};
 
 export function createEditorExtensions() {
 	let dragHandleEl: HTMLElement | null = null;
@@ -23,9 +55,13 @@ export function createEditorExtensions() {
 		}),
 		ExtendedDocument,
 		Page,
+		ColumnLayout,
+		Column,
 		Callout,
 		Figure,
 		ActivityBlock,
+		PageReflow,
+		DragHandleHoverBridge,
 		NodeRange,
 		DragHandle.configure({
 			render: () => {
@@ -33,21 +69,13 @@ export function createEditorExtensions() {
 				return dragHandleEl;
 			},
 			computePositionConfig: {
-				placement: 'left-start',
-				strategy: 'absolute',
+				placement: "left-start",
+				strategy: "absolute",
+				// Overlap into the block so there is no dead gap (mouseleave
+				// relatedTarget stays the handle → TipTap won't hide it).
+				middleware: [offset({ mainAxis: -10, crossAxis: 0 })],
 			},
-			nested: {
-				defaultRules: true,
-				rules: [
-					{
-						id: 'skipPageContainers',
-						evaluate: ({ node }) => {
-							if (node.type.name === 'page') return 1000;
-							return 0;
-						},
-					},
-				],
-			},
+			nested: NESTED_DRAG_HANDLE,
 			onNodeChange: ({
 				editor,
 				node,
@@ -58,7 +86,7 @@ export function createEditorExtensions() {
 				pos?: number;
 			}) => {
 				if (!dragHandleEl) return;
-				if (!node || typeof pos !== 'number' || pos < 0) {
+				if (!node || typeof pos !== "number" || pos < 0) {
 					bindBlockDragHandle(dragHandleEl, editor, null);
 					return;
 				}

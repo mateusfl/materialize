@@ -1,9 +1,9 @@
 export const CALLOUT_VARIANTS = [
-	'objetivo',
-	'conceituacao',
-	'glossario',
-	'atencao',
-	'dica',
+	"objetivo",
+	"conceituacao",
+	"glossario",
+	"atencao",
+	"dica",
 ] as const;
 
 export type CalloutVariant = (typeof CALLOUT_VARIANTS)[number];
@@ -21,69 +21,145 @@ export type FooterConfig = {
 	right?: string;
 };
 
+export const COLUMN_COUNTS = [1, 2, 3] as const;
+export type ColumnCount = (typeof COLUMN_COUNTS)[number];
+
+export const MARGIN_PRESETS = ["compact", "normal", "comfortable"] as const;
+export type MarginPreset = (typeof MARGIN_PRESETS)[number];
+
+export const SPACING_PRESETS = ["tight", "normal", "relaxed"] as const;
+export type SpacingPreset = (typeof SPACING_PRESETS)[number];
+
+export type PageLayout = {
+	columns: ColumnCount;
+	marginPreset: MarginPreset;
+	spacingPreset: SpacingPreset;
+};
+
+export const LAYOUT_APPLY_SCOPES = ["page", "global"] as const;
+export type LayoutApplyScope = (typeof LAYOUT_APPLY_SCOPES)[number];
+
+export const LAYOUT_APPLY_SCOPE_LABELS: Record<LayoutApplyScope, string> = {
+	page: "Por página",
+	global: "Global",
+};
+
+export type MarginMm = {
+	top: number;
+	right: number;
+	bottom: number;
+	left: number;
+};
+
 export type PageDefaults = {
-	format: 'A4';
-	marginMm: { top: number; right: number; bottom: number; left: number };
+	format: "A4";
+	marginMm: MarginMm;
+	layout: PageLayout;
 	header: HeaderConfig;
 	footer: FooterConfig;
 };
 
+/** A4 width in editor: 794px ≈ 210mm */
+export const A4_WIDTH_PX = 794;
+export const A4_HEIGHT_PX = 1123;
+export const A4_WIDTH_MM = 210;
+export const MM_TO_PX = A4_WIDTH_PX / A4_WIDTH_MM;
+
+/** Extra left gutter so the drag handle sits inside the margin area. */
+export const DRAG_HANDLE_GUTTER_PX = 24;
+
+export const MARGIN_PRESET_MM: Record<MarginPreset, number> = {
+	compact: 12,
+	normal: 20,
+	comfortable: 25,
+};
+
+export const SPACING_PRESET_GAP_MM: Record<SpacingPreset, number> = {
+	tight: 8,
+	normal: 12,
+	relaxed: 16,
+};
+
+export const DEFAULT_PAGE_LAYOUT: PageLayout = {
+	columns: 1,
+	marginPreset: "compact",
+	spacingPreset: "tight",
+};
+
+export const MARGIN_PRESET_LABELS: Record<MarginPreset, string> = {
+	compact: "Compacta",
+	normal: "Normal",
+	comfortable: "Folgada",
+};
+
+export const SPACING_PRESET_LABELS: Record<SpacingPreset, string> = {
+	tight: "Justo",
+	normal: "Normal",
+	relaxed: "Amplo",
+};
+
 export type ActivityItem = {
 	id: string;
-	type: 'open';
+	type: "open";
 	label: string;
 	lines: number;
 };
 
+export function marginMmFromPreset(preset: MarginPreset): MarginMm {
+	const mm = MARGIN_PRESET_MM[preset];
+	return { top: mm, right: mm, bottom: mm, left: mm };
+}
+
 export const DEFAULT_PAGE_DEFAULTS: PageDefaults = {
-	format: 'A4',
-	marginMm: { top: 20, right: 20, bottom: 20, left: 20 },
+	format: "A4",
+	marginMm: marginMmFromPreset(DEFAULT_PAGE_LAYOUT.marginPreset),
+	layout: { ...DEFAULT_PAGE_LAYOUT },
 	header: {
-		left: 'Matemática · 6º ano',
-		center: '',
-		right: '{page}',
+		left: "Matemática · 6º ano",
+		center: "",
+		right: "{page}",
 		showPageNumber: true,
 	},
-	footer: { center: 'Material do aluno' },
+	footer: { center: "Material do aluno" },
 };
 
 export const CALLOUT_LABELS: Record<CalloutVariant, string> = {
-	objetivo: 'Objetivos',
-	conceituacao: 'Conceituação',
-	glossario: 'Glossário',
-	atencao: 'Atenção',
-	dica: 'Dica',
+	objetivo: "Objetivos",
+	conceituacao: "Conceituação",
+	glossario: "Glossário",
+	atencao: "Atenção",
+	dica: "Dica",
 };
 
 export const CALLOUT_VARIANT_CLASSES: Record<CalloutVariant, string> = {
-	objetivo: 'border-blue-500 bg-blue-50 text-slate-800',
-	conceituacao: 'border-green-500 bg-green-50 text-green-950',
-	glossario: 'border-purple-500 bg-purple-50 text-purple-950',
-	atencao: 'border-orange-500 bg-orange-50 text-orange-950',
-	dica: 'border-cyan-500 bg-cyan-50 text-cyan-950',
+	objetivo: "border-blue-500 bg-blue-50 text-slate-800",
+	conceituacao: "border-green-500 bg-green-50 text-green-950",
+	glossario: "border-purple-500 bg-purple-50 text-purple-950",
+	atencao: "border-orange-500 bg-orange-50 text-orange-950",
+	dica: "border-cyan-500 bg-cyan-50 text-cyan-950",
 };
 
 export function isCalloutVariant(value: unknown): value is CalloutVariant {
 	return (
-		typeof value === 'string' &&
+		typeof value === "string" &&
 		(CALLOUT_VARIANTS as readonly string[]).includes(value)
 	);
 }
 
 export function emptyHeader(): HeaderConfig {
 	return {
-		left: '',
-		center: '',
-		right: '',
+		left: "",
+		center: "",
+		right: "",
 		showPageNumber: true,
 	};
 }
 
 export function emptyFooter(): FooterConfig {
 	return {
-		left: '',
-		center: '',
-		right: '',
+		left: "",
+		center: "",
+		right: "",
 	};
 }
 
@@ -96,13 +172,13 @@ export function resolveChromeParts(
 	pageNumber: number,
 	options?: { showPageNumber?: boolean },
 ): { left: string; center: string; right: string } {
-	const left = formatChromeText(config.left ?? '', pageNumber);
-	const center = formatChromeText(config.center ?? '', pageNumber);
-	let right = formatChromeText(config.right ?? '', pageNumber);
+	const left = formatChromeText(config.left ?? "", pageNumber);
+	const center = formatChromeText(config.center ?? "", pageNumber);
+	let right = formatChromeText(config.right ?? "", pageNumber);
 
 	const showPageNumber =
 		options?.showPageNumber ??
-		('showPageNumber' in config ? Boolean(config.showPageNumber) : false);
+		("showPageNumber" in config ? Boolean(config.showPageNumber) : false);
 
 	if (showPageNumber && !right.includes(String(pageNumber))) {
 		right = right ? `${right} · ${pageNumber}` : String(pageNumber);
@@ -113,39 +189,39 @@ export function resolveChromeParts(
 
 /** Tailwind classes used by the drag-handle DOM (kept for scanner coverage). */
 export const DRAG_HANDLE_CLASSES = [
-	'drag-handle',
-	'drag-handle__grip',
-	'drag-handle__menu',
-	'relative',
-	'flex',
-	'flex-col',
-	'items-stretch',
-	'gap-0.5',
-	'select-none',
-	'cursor-grab',
-	'active:cursor-grabbing',
-	'h-7',
-	'w-6',
-	'items-center',
-	'justify-center',
-	'rounded-md',
-	'text-stone-400',
-	'hover:bg-stone-200/80',
-	'hover:text-stone-700',
-	'absolute',
-	'top-8',
-	'left-0',
-	'z-50',
-	'hidden',
-	'min-w-[10rem]',
-	'rounded-lg',
-	'border',
-	'border-stone-200',
-	'bg-white',
-	'p-1',
-	'shadow-lg',
-	'ring-1',
-	'ring-black/5',
-	'text-red-600',
-	'hover:bg-red-50',
-].join(' ');
+	"drag-handle",
+	"drag-handle__grip",
+	"drag-handle__menu",
+	"relative",
+	"flex",
+	"flex-col",
+	"items-stretch",
+	"gap-0.5",
+	"select-none",
+	"cursor-grab",
+	"active:cursor-grabbing",
+	"h-7",
+	"w-6",
+	"items-center",
+	"justify-center",
+	"rounded-md",
+	"text-stone-400",
+	"hover:bg-stone-200/80",
+	"hover:text-stone-700",
+	"absolute",
+	"top-8",
+	"left-0",
+	"z-50",
+	"hidden",
+	"min-w-[10rem]",
+	"rounded-lg",
+	"border",
+	"border-stone-200",
+	"bg-white",
+	"p-1",
+	"shadow-lg",
+	"ring-1",
+	"ring-black/5",
+	"text-red-600",
+	"hover:bg-red-50",
+].join(" ");
