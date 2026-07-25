@@ -59,11 +59,22 @@ export type PageDefaults = {
 	footer: FooterConfig;
 };
 
-/** A4 width in editor: 794px ≈ 210mm */
+/** Full CSS-A4 reference size (96dpi-ish: 210mm ≈ 794px). */
 export const A4_WIDTH_PX = 794;
 export const A4_HEIGHT_PX = 1123;
 export const A4_WIDTH_MM = 210;
 export const MM_TO_PX = A4_WIDTH_PX / A4_WIDTH_MM;
+
+/**
+ * Preview zoom in the editor canvas. Below 1 so more of the page fits on screen
+ * while keeping A4 proportions (and scaling type with the page).
+ */
+export const PAGE_PREVIEW_SCALE = 0.85;
+export const A4_PREVIEW_WIDTH_PX = Math.round(A4_WIDTH_PX * PAGE_PREVIEW_SCALE);
+export const A4_PREVIEW_HEIGHT_PX = Math.round(A4_HEIGHT_PX * PAGE_PREVIEW_SCALE);
+
+/** Chrome (toolbar / header) width — independent from page preview scale. */
+export const TOOLBAR_MAX_WIDTH_PX = 960;
 
 /** Extra left gutter so the drag handle sits inside the margin area. */
 export const DRAG_HANDLE_GUTTER_PX = 24;

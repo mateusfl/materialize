@@ -3,6 +3,10 @@
 	import { NodeViewContent, NodeViewWrapper } from 'svelte-tiptap';
 	import {
 		A4_HEIGHT_PX,
+		A4_PREVIEW_HEIGHT_PX,
+		A4_PREVIEW_WIDTH_PX,
+		A4_WIDTH_PX,
+		PAGE_PREVIEW_SCALE,
 		type FooterConfig,
 		type HeaderConfig,
 		resolveChromeParts,
@@ -83,9 +87,13 @@
 
 <NodeViewWrapper
 	data-type="page"
-	class="page-node relative mx-auto mb-8 w-[794px] max-w-full"
-	style={pageStyle}
+	class="page-node relative mx-auto mb-6 max-w-full"
+	style="{pageStyle}; width: {A4_PREVIEW_WIDTH_PX}px; height: {A4_PREVIEW_HEIGHT_PX}px;"
 >
+	<div
+		class="page-scale-root origin-top-left"
+		style="width: {A4_WIDTH_PX}px; height: {A4_HEIGHT_PX}px; transform: scale({PAGE_PREVIEW_SCALE});"
+	>
 	<div
 		class="page-shell flex flex-col overflow-hidden rounded-sm bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300"
 		style:height="{A4_HEIGHT_PX}px"
@@ -230,5 +238,6 @@
 				<span class="text-right">{footerParts.right}</span>
 			</div>
 		</footer>
+	</div>
 	</div>
 </NodeViewWrapper>

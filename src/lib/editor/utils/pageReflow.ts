@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { Fragment, type Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { emptyFooter, emptyHeader, type PageLayout } from "../types";
@@ -11,6 +12,9 @@ import {
 	PAGE_REFLOW_META,
 } from "./pageGeometry";
 import { normalizePageDefaults, normalizePageLayout } from "./pageLayout";
+
+/** Shared composition id so a reflow cascade joins into one undo event. */
+const REFLOW_HISTORY_COMPOSITION = "page-reflow";
 
 type FlatOverflow = {
 	kind: "flat";
@@ -281,7 +285,106 @@ export function findFirstOverflow(editor: Editor): Overflow | null {
 	return null;
 }
 
-export function applyOverflowMove(editor: Editor, overflow: Overflow): boolean {
+/**
+ * Epoch cancels in-flight rAF cascades. Needed so undo/redo is not immediately
+ * overwritten by a reflow that was already scheduled from the undone edit.
+ */
+let reflowEpoch = 0;
+let scheduledEpoch: number | null = null;
+let cascadeDepth = 0;
+/** When true, the next applyOverflowMove starts a fresh history group. */
+let openReflowHistoryGroup = false;
+/** When false (e.g. initial mount), reflow does not create undo entries. */
+let recordReflowHistory = true;
+let suppressReflowUntil = 0;
+const MAX_CASCADE = 60;
+
+/** Drop any pending / in-flight page reflow work. */
+export function invalidatePageReflow(): void {
+	reflowEpoch += 1;
+	scheduledEpoch = null;
+	cascadeDepth = 0;
+	openReflowHistoryGroup = false;
+}
+
+/** Block reflow scheduling briefly (undo/redo path). */
+export function suppressPageReflow(ms = 100): void {
+	suppressReflowUntil = Date.now() + ms;
+	invalidatePageReflow();
+}
+
+export function isPageReflowSuppressed(): boolean {
+	return Date.now() < suppressReflowUntil;
+}
+
+export function schedulePageReflow(
+	editor: Editor,
+	options?: { resetCascade?: boolean; recordHistory?: boolean },
+): void {
+	if (isPageReflowSuppressed()) return;
+	if (options?.recordHistory === false) {
+		recordReflowHistory = false;
+	} else if (options?.resetCascade) {
+		recordReflowHistory = true;
+	}
+	if (options?.resetCascade) {
+		cascadeDepth = 0;
+		openReflowHistoryGroup = recordReflowHistory;
+	}
+	const epoch = reflowEpoch;
+	if (scheduledEpoch === epoch) return;
+	scheduledEpoch = epoch;
+	requestAnimationFrame(() => {
+		requestAnimationFrame(() => {
+			if (scheduledEpoch !== epoch || epoch !== reflowEpoch) {
+				if (scheduledEpoch === epoch) scheduledEpoch = null;
+				return;
+			}
+			scheduledEpoch = null;
+			if (isPageReflowSuppressed()) return;
+			runPageReflow(editor);
+		});
+	});
+}
+
+export function runPageReflow(editor: Editor): void {
+	if (editor.isDestroyed || !editor.view.dom.isConnected) return;
+	if (isPageReflowSuppressed()) return;
+	if (cascadeDepth >= MAX_CASCADE) {
+		cascadeDepth = 0;
+		openReflowHistoryGroup = false;
+		recordReflowHistory = true;
+		return;
+	}
+
+	const overflow = findFirstOverflow(editor);
+	if (!overflow) {
+		cascadeDepth = 0;
+		openReflowHistoryGroup = false;
+		recordReflowHistory = true;
+		return;
+	}
+
+	const moved = applyOverflowMove(editor, overflow, {
+		openHistoryGroup: openReflowHistoryGroup,
+		recordHistory: recordReflowHistory,
+	});
+	openReflowHistoryGroup = false;
+	if (!moved) {
+		cascadeDepth = 0;
+		recordReflowHistory = true;
+		return;
+	}
+
+	cascadeDepth += 1;
+	schedulePageReflow(editor);
+}
+
+export function applyOverflowMove(
+	editor: Editor,
+	overflow: Overflow,
+	options?: { openHistoryGroup?: boolean; recordHistory?: boolean },
+): boolean {
 	const { state } = editor;
 	let tr = state.tr;
 	const positions = getPagePositions(state.doc);
@@ -328,49 +431,21 @@ export function applyOverflowMove(editor: Editor, overflow: Overflow): boolean {
 	if (!tr.docChanged) return false;
 
 	tr.setMeta(PAGE_REFLOW_META, true);
-	tr.setMeta("addToHistory", false);
+
+	if (options?.recordHistory === false) {
+		// Initial mount / silent layout — do not create undo entries.
+		tr.setMeta("addToHistory", false);
+	} else {
+		// Own history event (joined across the cascade via composition).
+		// NEVER attach reflow to the user transaction with addToHistory:false —
+		// mapping a block move through reflow replace-steps often fails, so Ctrl+Z
+		// consumes the history event without changing the doc (looks like a no-op
+		// until older text undos "unlock" earlier events).
+		tr.setMeta("composition", REFLOW_HISTORY_COMPOSITION);
+		if (options?.openHistoryGroup) {
+			tr = closeHistory(tr);
+		}
+	}
 	editor.view.dispatch(tr);
 	return true;
-}
-
-let reflowScheduled = false;
-let cascadeDepth = 0;
-const MAX_CASCADE = 60;
-
-export function schedulePageReflow(
-	editor: Editor,
-	options?: { resetCascade?: boolean },
-): void {
-	if (options?.resetCascade) cascadeDepth = 0;
-	if (reflowScheduled) return;
-	reflowScheduled = true;
-	requestAnimationFrame(() => {
-		requestAnimationFrame(() => {
-			reflowScheduled = false;
-			runPageReflow(editor);
-		});
-	});
-}
-
-export function runPageReflow(editor: Editor): void {
-	if (editor.isDestroyed || !editor.view.dom.isConnected) return;
-	if (cascadeDepth >= MAX_CASCADE) {
-		cascadeDepth = 0;
-		return;
-	}
-
-	const overflow = findFirstOverflow(editor);
-	if (!overflow) {
-		cascadeDepth = 0;
-		return;
-	}
-
-	const moved = applyOverflowMove(editor, overflow);
-	if (!moved) {
-		cascadeDepth = 0;
-		return;
-	}
-
-	cascadeDepth += 1;
-	schedulePageReflow(editor);
 }

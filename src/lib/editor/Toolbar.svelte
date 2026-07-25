@@ -76,6 +76,21 @@
 		return getToolbarLayout(editor, layoutScope);
 	});
 
+	/** TipTap isActive() is not reactive — re-read on each editor revision. */
+	const textActive = $derived.by(() => {
+		void revision;
+		return {
+			h1: editor.isActive('heading', { level: 1 }),
+			h2: editor.isActive('heading', { level: 2 }),
+			h3: editor.isActive('heading', { level: 3 }),
+			paragraph: editor.isActive('paragraph'),
+			bold: editor.isActive('bold'),
+			italic: editor.isActive('italic'),
+			bulletList: editor.isActive('bulletList'),
+			orderedList: editor.isActive('orderedList'),
+		};
+	});
+
 	const columnIcons: Record<ColumnCount, typeof Square> = {
 		1: Square,
 		2: Columns2,
@@ -176,9 +191,7 @@
 		</span>
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('heading', { level: 1 })
-				? iconBtnActive
-				: ''}"
+			class="{iconBtn} {textActive.h1 ? iconBtnActive : ''}"
 			title="Título H1"
 			onclick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
 		>
@@ -186,9 +199,7 @@
 		</button>
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('heading', { level: 2 })
-				? iconBtnActive
-				: ''}"
+			class="{iconBtn} {textActive.h2 ? iconBtnActive : ''}"
 			title="Título H2"
 			onclick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
 		>
@@ -196,9 +207,7 @@
 		</button>
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('heading', { level: 3 })
-				? iconBtnActive
-				: ''}"
+			class="{iconBtn} {textActive.h3 ? iconBtnActive : ''}"
 			title="Título H3"
 			onclick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
 		>
@@ -206,7 +215,7 @@
 		</button>
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('paragraph') ? iconBtnActive : ''}"
+			class="{iconBtn} {textActive.paragraph ? iconBtnActive : ''}"
 			title="Parágrafo"
 			onclick={() => editor.chain().focus().setParagraph().run()}
 		>
@@ -217,7 +226,7 @@
 
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('bold') ? iconBtnActive : ''}"
+			class="{iconBtn} {textActive.bold ? iconBtnActive : ''}"
 			title="Negrito"
 			onclick={() => editor.chain().focus().toggleBold().run()}
 		>
@@ -225,7 +234,7 @@
 		</button>
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('italic') ? iconBtnActive : ''}"
+			class="{iconBtn} {textActive.italic ? iconBtnActive : ''}"
 			title="Itálico"
 			onclick={() => editor.chain().focus().toggleItalic().run()}
 		>
@@ -236,7 +245,7 @@
 
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('bulletList') ? iconBtnActive : ''}"
+			class="{iconBtn} {textActive.bulletList ? iconBtnActive : ''}"
 			title="Lista com marcadores"
 			onclick={() => editor.chain().focus().toggleBulletList().run()}
 		>
@@ -244,7 +253,7 @@
 		</button>
 		<button
 			type="button"
-			class="{iconBtn} {editor.isActive('orderedList') ? iconBtnActive : ''}"
+			class="{iconBtn} {textActive.orderedList ? iconBtnActive : ''}"
 			title="Lista numerada"
 			onclick={() => editor.chain().focus().toggleOrderedList().run()}
 		>
