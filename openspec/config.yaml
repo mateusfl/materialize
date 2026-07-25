@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Projeto: materialize — editor web de materiais didáticos para ensino básico (EF/EM).
+  Stack: TypeScript, SvelteKit 2, Svelte 5, TipTap 3 (open source), Tailwind CSS 4, Biome, Bun.
+  Package manager: bun.
+  Editor atual: componente mínimo em src/lib/TipTap.svelte com StarterKit + BubbleMenu.
+  Pesquisa de domínio fica em search/*.md e deve informar specs e designs.
+  Foco do produto: facilitar edição/diagramação de materiais escolares (páginas, blocos funcionais, cabeçalhos).
+  Convenções: português brasileiro em docs/specs voltados ao domínio; código e APIs em inglês.
+  Não adicionar dependências sem necessidade clara. Preferir extensões TipTap nativas/custom nodes.
+
+rules:
+  proposal:
+    - Incluir seção Non-goals
+    - Referenciar achados relevantes em search/
+    - Escopo MVP deve caber em uma iteração pequena e demonstrável
+  design:
+    - Documentar decisões TipTap (nodes, schema, page model) com trade-offs
+    - Páginas são first-class: schema `doc > page+` com header/footer por page (sem reflow tipográfico automático no MVP)
+    - Estilização exclusivamente via Tailwind
+  tasks:
+    - Tarefas em chunks de no máximo ~2h
+    - Cada task deve produzir algo testável no browser
+  specs:
+    - Requisitos em formato testável (EARS quando fizer sentido)
+    - Cobrir páginas, blocos P0 e cabeçalho customizado

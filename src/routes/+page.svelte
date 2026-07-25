@@ -1,12 +1,18 @@
-<script>
-    import TipTap from "$lib/TipTap.svelte";
+<script lang="ts">
+	import TipTap from '$lib/editor/TipTap.svelte';
 </script>
 
-<h1>Welcome to SvelteKit</h1>
+<svelte:head>
+	<title>Materialize — Editor de materiais didáticos</title>
+</svelte:head>
 
-<TipTap />
+<main>
+	<TipTap />
+</main>
 
-<p>
-    Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the
-    documentation
-</p>
+<style>
+	main {
+		margin: 0;
+		padding: 0;
+	}
+</style>

@@ -1,2 +1,73 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+/* TipTap / ProseMirror — Tailwind @apply for structural editor chrome */
+@layer components {
+	.ProseMirror {
+		@apply outline-none;
+	}
+
+	.ProseMirror h1 {
+		@apply mt-6 mb-3 text-3xl font-bold text-stone-900;
+	}
+
+	.ProseMirror h2 {
+		@apply mt-5 mb-2 text-2xl font-bold text-stone-900;
+	}
+
+	.ProseMirror h3 {
+		@apply mt-4 mb-2 text-xl font-semibold text-stone-800;
+	}
+
+	.ProseMirror h4 {
+		@apply mt-3 mb-1.5 text-base font-semibold text-stone-800;
+	}
+
+	.ProseMirror p {
+		@apply my-2;
+	}
+
+	.ProseMirror ul {
+		@apply my-2 list-disc pl-6;
+	}
+
+	.ProseMirror ol {
+		@apply my-2 list-decimal pl-6;
+	}
+
+	.ProseMirror li {
+		@apply my-0.5;
+	}
+
+	.ProseMirror blockquote {
+		@apply my-3 border-l-4 border-stone-300 pl-4 text-stone-600 italic;
+	}
+
+	.drag-handle {
+		@apply z-30;
+	}
+
+	.drag-handle__grip {
+		@apply cursor-grab active:cursor-grabbing;
+	}
+
+	.drag-handle[data-dragging='true'] .drag-handle__menu {
+		@apply hidden;
+	}
+
+
+	.ProseMirror-selectednode,
+	.ProseMirror-selectednoderange {
+		@apply relative;
+	}
+
+	.ProseMirror-selectednode::before,
+	.ProseMirror-selectednoderange::before {
+		content: "";
+		@apply pointer-events-none absolute -inset-1 -z-10 rounded-md bg-sky-200/40;
+	}
+
+	.page-content > * {
+		@apply relative;
+	}
+}
