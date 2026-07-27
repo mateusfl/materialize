@@ -16,11 +16,10 @@
 			: 'conceituacao',
 	);
 
-	const label = $derived(
-		(node.attrs.title as string | null) ?? CALLOUT_LABELS[variant],
-	);
-
-	const ariaLabel = $derived(`Callout: ${label}`);
+	const titleAttr = $derived((node.attrs.title as string | null) ?? null);
+	const defaultLabel = $derived(CALLOUT_LABELS[variant]);
+	const displayTitle = $derived(titleAttr ?? defaultLabel);
+	const ariaLabel = $derived(`Callout: ${displayTitle}`);
 </script>
 
 <NodeViewWrapper>
@@ -34,7 +33,20 @@
 			class="mb-2 flex items-center justify-between gap-2"
 			contenteditable="false"
 		>
-			<span class="text-sm font-bold tracking-wide uppercase">{label}</span>
+			<input
+				type="text"
+				class="min-w-0 flex-1 border-none bg-transparent p-0 text-sm font-bold tracking-wide uppercase text-inherit outline-none focus:ring-0"
+				value={displayTitle}
+				aria-label="Título do callout"
+				oninput={(e) => {
+					const value = (e.currentTarget as HTMLInputElement).value;
+					const trimmed = value.trim();
+					updateAttributes({
+						title:
+							trimmed === "" || trimmed === defaultLabel ? null : value,
+					});
+				}}
+			/>
 			<select
 				class="rounded border border-stone-300 bg-white px-1.5 py-0.5 text-xs"
 				value={variant}

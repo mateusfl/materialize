@@ -1,5 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { extractColumnBlocks } from "./utils/columnStructure";
+import { getPagePositions } from "./utils/pageGeometry";
 
 type HoveredBlock = {
 	node: PMNode;
@@ -11,6 +13,63 @@ type DragHandleApi = {
 	__setHovered: (next: HoveredBlock | null) => void;
 	__onDragStart: () => void;
 };
+
+const FOCUS_NO_SCROLL = { scrollIntoView: false };
+
+function isEmptyParagraph(node: PMNode): boolean {
+	return node.type.name === "paragraph" && node.content.size === 0;
+}
+
+function isPageEffectivelyEmpty(page: PMNode): boolean {
+	const columnBlocks = extractColumnBlocks(page);
+	for (const blocks of columnBlocks) {
+		for (const block of blocks) {
+			if (!isEmptyParagraph(block)) return false;
+		}
+	}
+	return true;
+}
+
+function findPageIndexAtPos(doc: PMNode, pos: number): number {
+	let offset = 0;
+	for (let i = 0; i < doc.childCount; i++) {
+		const child = doc.child(i);
+		const end = offset + child.nodeSize;
+		if (pos >= offset && pos < end) return i;
+		offset = end;
+	}
+	return -1;
+}
+
+function preserveScroll(run: () => void): void {
+	const scrollEl = document.scrollingElement ?? document.documentElement;
+	const scrollTop = scrollEl.scrollTop;
+	run();
+	requestAnimationFrame(() => {
+		scrollEl.scrollTop = scrollTop;
+	});
+}
+
+function removeEmptyPageIfNeeded(editor: Editor, pageIndex: number): void {
+	const doc = editor.state.doc;
+	if (doc.childCount <= 1) return;
+	if (pageIndex < 0 || pageIndex >= doc.childCount) return;
+
+	const page = doc.child(pageIndex);
+	if (!isPageEffectivelyEmpty(page)) return;
+
+	const pagePos = getPagePositions(doc)[pageIndex];
+	preserveScroll(() => {
+		editor
+			.chain()
+			.focus(undefined, FOCUS_NO_SCROLL)
+			.command(({ tr }) => {
+				tr.delete(pagePos, pagePos + page.nodeSize);
+				return true;
+			})
+			.run();
+	});
+}
 
 const GRIP_SVG = `
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -64,14 +123,18 @@ function unwrapAsideLayoutKeepingMain(
 	const replacement = main && main.childCount > 0 ? main.content : paragraph;
 	if (!replacement) return;
 
-	editor
-		.chain()
-		.focus()
-		.command(({ tr }) => {
-			tr.replaceWith(layoutPos, layoutPos + layout.nodeSize, replacement);
-			return true;
-		})
-		.run();
+	const pageIndex = findPageIndexAtPos(editor.state.doc, layoutPos);
+	preserveScroll(() => {
+		editor
+			.chain()
+			.focus(undefined, FOCUS_NO_SCROLL)
+			.command(({ tr }) => {
+				tr.replaceWith(layoutPos, layoutPos + layout.nodeSize, replacement);
+				return true;
+			})
+			.run();
+	});
+	removeEmptyPageIfNeeded(editor, pageIndex);
 }
 
 function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
@@ -92,6 +155,7 @@ function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 		return;
 	}
 
+	const pageIndex = findPageIndexAtPos(editor.state.doc, pos);
 	const $pos = editor.state.doc.resolve(pos);
 	const parent = $pos.parent;
 
@@ -108,22 +172,28 @@ function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 	) {
 		const paragraph = editor.schema.nodes.paragraph?.create();
 		if (!paragraph) return;
-		editor
-			.chain()
-			.focus()
-			.command(({ tr }) => {
-				tr.replaceWith(pos, pos + node.nodeSize, paragraph);
-				return true;
-			})
-			.run();
+		preserveScroll(() => {
+			editor
+				.chain()
+				.focus(undefined, FOCUS_NO_SCROLL)
+				.command(({ tr }) => {
+					tr.replaceWith(pos, pos + node.nodeSize, paragraph);
+					return true;
+				})
+				.run();
+		});
+		removeEmptyPageIfNeeded(editor, pageIndex);
 		return;
 	}
 
-	editor
-		.chain()
-		.focus()
-		.deleteRange({ from: pos, to: pos + node.nodeSize })
-		.run();
+	preserveScroll(() => {
+		editor
+			.chain()
+			.focus(undefined, FOCUS_NO_SCROLL)
+			.deleteRange({ from: pos, to: pos + node.nodeSize })
+			.run();
+	});
+	removeEmptyPageIfNeeded(editor, pageIndex);
 }
 
 export function createBlockDragHandleElement(): HTMLElement {
