@@ -30,6 +30,24 @@ export type MarginPreset = (typeof MARGIN_PRESETS)[number];
 export const SPACING_PRESETS = ["tight", "normal", "relaxed"] as const;
 export type SpacingPreset = (typeof SPACING_PRESETS)[number];
 
+/** Lateral column side inside an `asideLayout` section. */
+export const ASIDE_SIDES = ["left", "right"] as const;
+export type AsideSide = (typeof ASIDE_SIDES)[number];
+
+/** Width ratio aside:main (CSS fr tracks). */
+export const ASIDE_RATIOS = ["1-2", "1-3"] as const;
+export type AsideRatio = (typeof ASIDE_RATIOS)[number];
+
+export const ASIDE_SIDE_LABELS: Record<AsideSide, string> = {
+	left: "Esquerda",
+	right: "Direita",
+};
+
+export const ASIDE_RATIO_LABELS: Record<AsideRatio, string> = {
+	"1-2": "1 : 2",
+	"1-3": "1 : 3",
+};
+
 export type PageLayout = {
 	columns: ColumnCount;
 	marginPreset: MarginPreset;
@@ -71,7 +89,9 @@ export const MM_TO_PX = A4_WIDTH_PX / A4_WIDTH_MM;
  */
 export const PAGE_PREVIEW_SCALE = 0.85;
 export const A4_PREVIEW_WIDTH_PX = Math.round(A4_WIDTH_PX * PAGE_PREVIEW_SCALE);
-export const A4_PREVIEW_HEIGHT_PX = Math.round(A4_HEIGHT_PX * PAGE_PREVIEW_SCALE);
+export const A4_PREVIEW_HEIGHT_PX = Math.round(
+	A4_HEIGHT_PX * PAGE_PREVIEW_SCALE,
+);
 
 /** Chrome (toolbar / header) width — independent from page preview scale. */
 export const TOOLBAR_MAX_WIDTH_PX = 960;
@@ -154,6 +174,20 @@ export function isCalloutVariant(value: unknown): value is CalloutVariant {
 	return (
 		typeof value === "string" &&
 		(CALLOUT_VARIANTS as readonly string[]).includes(value)
+	);
+}
+
+export function isAsideSide(value: unknown): value is AsideSide {
+	return (
+		typeof value === "string" &&
+		(ASIDE_SIDES as readonly string[]).includes(value)
+	);
+}
+
+export function isAsideRatio(value: unknown): value is AsideRatio {
+	return (
+		typeof value === "string" &&
+		(ASIDE_RATIOS as readonly string[]).includes(value)
 	);
 }
 

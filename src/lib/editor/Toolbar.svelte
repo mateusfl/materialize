@@ -15,6 +15,7 @@
 	import Lightbulb from 'lucide-svelte/icons/lightbulb';
 	import List from 'lucide-svelte/icons/list';
 	import ListOrdered from 'lucide-svelte/icons/list-ordered';
+	import PanelLeft from 'lucide-svelte/icons/panel-left';
 	import Pilcrow from 'lucide-svelte/icons/pilcrow';
 	import Plus from 'lucide-svelte/icons/plus';
 	import Square from 'lucide-svelte/icons/square';
@@ -142,6 +143,11 @@
 				content: [{ type: 'paragraph' }],
 			})
 			.run();
+		insertOpen = false;
+	}
+
+	function insertAsideLayout() {
+		editor.chain().focus().insertAsideLayout().run();
 		insertOpen = false;
 	}
 
@@ -353,6 +359,26 @@
 							>
 							<span class="block text-xs text-stone-500"
 								>Enunciado e itens abertos</span
+							>
+						</span>
+					</button>
+					<button
+						type="button"
+						class="flex w-full items-start gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-stone-50"
+						role="menuitem"
+						onclick={insertAsideLayout}
+					>
+						<span
+							class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-600"
+						>
+							<PanelLeft size={16} strokeWidth={2} />
+						</span>
+						<span class="min-w-0">
+							<span class="block text-sm font-medium text-stone-800"
+								>Seção com lateral</span
+							>
+							<span class="block text-xs text-stone-500"
+								>Coluna curta ao lado do fluxo principal</span
 							>
 						</span>
 					</button>

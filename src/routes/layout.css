@@ -54,7 +54,7 @@
 		@apply cursor-grab active:cursor-grabbing;
 	}
 
-	.drag-handle[data-dragging='true'] .drag-handle__menu {
+	.drag-handle[data-dragging="true"] .drag-handle__menu {
 		@apply hidden;
 	}
 
@@ -62,7 +62,6 @@
 	.ProseMirror [data-node-view-content] {
 		@apply pl-1;
 	}
-
 
 	.ProseMirror-selectednode,
 	.ProseMirror-selectednoderange {
@@ -96,5 +95,57 @@
 		border-radius: 0.25rem;
 		outline: 1px dashed rgb(214 211 209);
 		outline-offset: 2px;
+	}
+
+	/* Section with short lateral + main flow (not page-level columnLayout) */
+	.ProseMirror .editor-aside-layout {
+		display: grid;
+		grid-template-columns: var(--aside-grid-columns, 1fr 3fr);
+		column-gap: 0.85rem;
+		align-items: start;
+		width: 100%;
+		margin: 0.75rem 0;
+	}
+
+	.ProseMirror .editor-aside-cell {
+		min-width: 0;
+		min-height: 3rem;
+		border-radius: 0.25rem;
+		border-top: 3px solid rgb(147 51 234);
+		background: rgb(250 245 255);
+		padding: 0.65rem 0.75rem;
+	}
+
+	.ProseMirror .editor-aside-main {
+		min-width: 0;
+		min-height: 3rem;
+	}
+
+	.ProseMirror-focused .editor-aside-cell,
+	.ProseMirror-focused .editor-aside-main {
+		outline: 1px dashed rgb(214 211 209);
+		outline-offset: 2px;
+	}
+
+	.ProseMirror .editor-aside-layout[data-ratio="1-2"] {
+		--aside-grid-columns: 1fr 2fr;
+		--aside-grid-columns-rev: 2fr 1fr;
+	}
+
+	.ProseMirror .editor-aside-layout[data-ratio="1-3"] {
+		--aside-grid-columns: 1fr 3fr;
+		--aside-grid-columns-rev: 3fr 1fr;
+	}
+
+	.ProseMirror .editor-aside-layout[data-side="right"] {
+		grid-template-columns: var(--aside-grid-columns-rev, 3fr 1fr);
+	}
+
+	.ProseMirror .editor-aside-layout[data-side="right"] .editor-aside-cell {
+		order: 2;
+	}
+
+	.ProseMirror .editor-aside-layout[data-side="right"] .editor-aside-main {
+		order: 1;
 	}
 }

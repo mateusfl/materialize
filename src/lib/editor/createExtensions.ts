@@ -13,6 +13,7 @@ import { ExtendedDocument } from "./extensions/document";
 import { DragHandleHoverBridge } from "./extensions/dragHandleHoverBridge";
 import { PageReflow } from "./extensions/pageReflow";
 import { ActivityBlock } from "./nodes/activityBlock";
+import { Aside, AsideLayout, Main } from "./nodes/aside";
 import { Callout } from "./nodes/callout";
 import { Column, ColumnLayout } from "./nodes/columns";
 import { Figure } from "./nodes/figure";
@@ -43,6 +44,24 @@ const NESTED_DRAG_HANDLE = {
 				return 0;
 			},
 		},
+		{
+			// Cells are not valid delete/drag targets alone (asideLayout requires
+			// both). Prefer inner blocks; fall back to asideLayout on padding.
+			id: "skipAsideCells",
+			evaluate: ({ node }: { node: PMNode }) => {
+				if (node.type.name === "aside" || node.type.name === "main") {
+					return 1000;
+				}
+				return 0;
+			},
+		},
+		{
+			id: "deprioritizeAsideLayout",
+			evaluate: ({ node }: { node: PMNode }) => {
+				if (node.type.name === "asideLayout") return 100;
+				return 0;
+			},
+		},
 	],
 };
 
@@ -57,6 +76,9 @@ export function createEditorExtensions() {
 		Page,
 		ColumnLayout,
 		Column,
+		AsideLayout,
+		Aside,
+		Main,
 		Callout,
 		Figure,
 		ActivityBlock,

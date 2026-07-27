@@ -28,10 +28,70 @@ function asApi(element: HTMLElement): DragHandleApi {
 	return element as unknown as DragHandleApi;
 }
 
+function findEnclosingAsideLayout(
+	doc: PMNode,
+	pos: number,
+	node: PMNode,
+): { layout: PMNode; pos: number } | null {
+	if (node.type.name === "asideLayout") {
+		return { layout: node, pos };
+	}
+
+	if (node.type.name !== "aside" && node.type.name !== "main") {
+		return null;
+	}
+
+	const $pos = doc.resolve(pos);
+	for (let depth = $pos.depth; depth > 0; depth -= 1) {
+		if ($pos.node(depth).type.name === "asideLayout") {
+			return { layout: $pos.node(depth), pos: $pos.before(depth) };
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Remove the lateral section chrome but keep `main` children as normal blocks.
+ */
+function unwrapAsideLayoutKeepingMain(
+	editor: Editor,
+	layoutPos: number,
+	layout: PMNode,
+) {
+	const main = layout.childCount >= 2 ? layout.child(1) : null;
+	const paragraph = editor.schema.nodes.paragraph?.create();
+	const replacement = main && main.childCount > 0 ? main.content : paragraph;
+	if (!replacement) return;
+
+	editor
+		.chain()
+		.focus()
+		.command(({ tr }) => {
+			tr.replaceWith(layoutPos, layoutPos + layout.nodeSize, replacement);
+			return true;
+		})
+		.run();
+}
+
 function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 	if (!hovered) return;
 
 	const { node, pos } = hovered;
+
+	// Removing the aside (or the section wrapper) must not wipe the main column —
+	// lift main's blocks into the parent as a normal single flow.
+	const asideSection = findEnclosingAsideLayout(editor.state.doc, pos, node);
+	if (
+		asideSection &&
+		(node.type.name === "aside" ||
+			node.type.name === "asideLayout" ||
+			node.type.name === "main")
+	) {
+		unwrapAsideLayoutKeepingMain(editor, asideSection.pos, asideSection.layout);
+		return;
+	}
+
 	const $pos = editor.state.doc.resolve(pos);
 	const parent = $pos.parent;
 
@@ -40,6 +100,8 @@ function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 	if (
 		(parent.type.name === "page" ||
 			parent.type.name === "column" ||
+			parent.type.name === "aside" ||
+			parent.type.name === "main" ||
 			parent.type.name === "callout" ||
 			parent.type.name === "activityBlock") &&
 		parent.childCount === 1
@@ -149,9 +211,11 @@ export function createBlockDragHandleElement(): HTMLElement {
 	deleteBtn.addEventListener("click", (event) => {
 		event.preventDefault();
 		event.stopPropagation();
-		if (!editorRef) return;
-		deleteHoveredBlock(editorRef, hovered);
+		if (!editorRef || !hovered) return;
+		// Snapshot before closeMenu / unlock can clear the hover target.
+		const target = hovered;
 		closeMenu();
+		deleteHoveredBlock(editorRef, target);
 	});
 
 	document.addEventListener(
@@ -170,6 +234,9 @@ export function createBlockDragHandleElement(): HTMLElement {
 		editorRef = editor;
 	};
 	api.__setHovered = (next) => {
+		// Keep the target while the menu is open so "Remover bloco" still works
+		// if TipTap briefly reports null during lock/click.
+		if (!next && menuOpen) return;
 		hovered = next;
 		if (!next) closeMenu();
 	};

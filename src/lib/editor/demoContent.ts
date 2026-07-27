@@ -159,6 +159,82 @@ export const demoContent: JSONContent = {
 					],
 				},
 				{
+					type: "asideLayout",
+					attrs: { side: "left", ratio: "1-3" },
+					content: [
+						{
+							type: "aside",
+							content: [
+								{
+									type: "heading",
+									attrs: { level: 4 },
+									content: [
+										{
+											type: "text",
+											text: "Para saber mais",
+										},
+									],
+								},
+								{
+									type: "figure",
+									attrs: {
+										src: "https://picsum.photos/280/360",
+										alt: "Capa sugerida de material de apoio",
+										caption: "Leitura complementar",
+									},
+								},
+								{
+									type: "paragraph",
+									content: [
+										{
+											type: "text",
+											text: "Explore o material indicado e anote as ideias principais sobre equivalência de frações.",
+										},
+									],
+								},
+							],
+						},
+						{
+							type: "main",
+							content: [
+								{
+									type: "activityBlock",
+									attrs: {
+										title: "Pratique",
+										items: [
+											{
+												id: "demo-aside-1",
+												type: "open",
+												label:
+													"Cite um exemplo do cotidiano em que você usa frações equivalentes.",
+												lines: 2,
+											},
+											{
+												id: "demo-aside-2",
+												type: "open",
+												label:
+													"Compare 3/6 e 1/2: o que permanece igual e o que muda?",
+												lines: 3,
+											},
+										],
+									},
+									content: [
+										{
+											type: "paragraph",
+											content: [
+												{
+													type: "text",
+													text: "Responda com base no texto ao lado:",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				{
 					type: "callout",
 					attrs: { variant: "dica", title: null },
 					content: [
@@ -167,7 +243,7 @@ export const demoContent: JSONContent = {
 							content: [
 								{
 									type: "text",
-									text: "Passe o mouse sobre um bloco e use o handle à esquerda para reordenar o conteúdo.",
+									text: "A seção com lateral é um bloco TipTap (asideLayout) — distinta das colunas da Diagramação.",
 								},
 							],
 						},

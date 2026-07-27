@@ -365,6 +365,8 @@ export function runPageReflow(editor: Editor): void {
 		return;
 	}
 
+	// Overflow is always measured on direct children of page/column (e.g. an
+	// `asideLayout` node is one atomic block — never split into aside/main).
 	const moved = applyOverflowMove(editor, overflow, {
 		openHistoryGroup: openReflowHistoryGroup,
 		recordHistory: recordReflowHistory,
