@@ -1,16 +1,25 @@
 <script lang="ts">
+	import Braces from "lucide-svelte/icons/braces";
 	import { onDestroy, onMount } from "svelte";
 	import { Editor, EditorContent } from "svelte-tiptap";
 	import { createEditorExtensions } from "./createExtensions";
 	import { demoContent } from "./demoContent";
-	import { A4_PREVIEW_WIDTH_PX, TOOLBAR_MAX_WIDTH_PX } from "./types";
-	import Toolbar from "./Toolbar.svelte";
+	import EditorSidebar from "./EditorSidebar.svelte";
+	import JsonPanel from "./JsonPanel.svelte";
+	import { A4_PREVIEW_WIDTH_PX } from "./types";
 
 	let editor = $state<Editor | null>(null);
-	let jsonPreview = $state("");
 	let editorRevision = $state(0);
+	let chromeHeight = $state(0);
+	let jsonPanelOpen = $state(false);
 
 	const canvasMaxWidth = A4_PREVIEW_WIDTH_PX + 48;
+
+	const jsonPreview = $derived.by(() => {
+		if (!jsonPanelOpen || !editor) return "";
+		void editorRevision;
+		return JSON.stringify(editor.getJSON(), null, 2);
+	});
 
 	onMount(() => {
 		const instance = new Editor({
@@ -22,13 +31,11 @@
 					style: `max-width: ${canvasMaxWidth}px`,
 				},
 			},
-			onTransaction: ({ editor: currentEditor }) => {
+			onTransaction: () => {
 				editorRevision++;
-				jsonPreview = JSON.stringify(currentEditor.getJSON(), null, 2);
 			},
 		});
 		editor = instance;
-		jsonPreview = JSON.stringify(instance.getJSON(), null, 2);
 	});
 
 	onDestroy(() => {
@@ -36,48 +43,57 @@
 	});
 </script>
 
-<div class="min-h-screen bg-stone-300">
+<div
+	class="min-h-screen bg-stone-300"
+	style="--editor-chrome-height: {chromeHeight}px"
+>
 	{#if editor}
 		<div
+			bind:clientHeight={chromeHeight}
 			class="sticky top-0 z-20 border-b border-stone-200/80 bg-[#f7f4ef]/95 shadow-sm backdrop-blur-md"
 		>
-			<div class="mx-auto px-3" style:max-width="{TOOLBAR_MAX_WIDTH_PX}px">
-				<div
-					class="flex items-center justify-between gap-3 border-b border-stone-200/60 py-2"
-				>
-					<div>
-						<p
-							class="font-serif text-sm font-semibold tracking-tight text-stone-800"
-						>
-							Materialize
-						</p>
-						<p class="text-[11px] text-stone-500">
-							Editor de materiais didáticos
-						</p>
-					</div>
-					<p class="hidden text-[11px] text-stone-400 sm:block">
-						Clique no handle ··· para remover um bloco
+			<div class="flex items-center justify-between gap-3 px-4 py-2">
+				<div>
+					<p
+						class="font-serif text-sm font-semibold tracking-tight text-stone-800"
+					>
+						Materialize
+					</p>
+					<p class="text-[11px] text-stone-500">
+						Editor de materiais didáticos
 					</p>
 				</div>
-				<Toolbar {editor} revision={editorRevision} />
+				<div class="flex items-center gap-3">
+					<p class="hidden text-[11px] text-stone-400 lg:block">
+						Use o handle ··· à esquerda do bloco para inserir, converter ou remover
+					</p>
+					<button
+						type="button"
+						class="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 aria-pressed:border-stone-400 aria-pressed:bg-stone-100 aria-pressed:text-stone-900"
+						aria-pressed={jsonPanelOpen}
+						aria-expanded={jsonPanelOpen}
+						aria-label="Mostrar ou ocultar painel JSON"
+						onclick={() => (jsonPanelOpen = !jsonPanelOpen)}
+					>
+						<Braces size={14} strokeWidth={2} />
+						JSON
+					</button>
+				</div>
 			</div>
 		</div>
 
-		<div class="px-4 py-6">
-			<EditorContent {editor} />
-		</div>
+		<div class="flex">
+			<EditorSidebar {editor} revision={editorRevision} />
 
-		<div class="mx-auto px-4 pb-10" style:max-width="{canvasMaxWidth}px">
-			<details class="rounded-lg bg-white p-3 shadow-sm ring-1 ring-stone-200">
-				<summary
-					class="cursor-pointer text-sm font-semibold text-stone-700 select-none"
-				>
-					JSON do documento (getJSON)
-				</summary>
-				<pre
-					class="mt-3 max-h-72 overflow-auto rounded bg-stone-50 p-3 text-[11px] leading-snug text-stone-700"
-				>{jsonPreview}</pre>
-			</details>
+			<main class="min-w-0 flex-1">
+				<div class="px-4 py-6">
+					<EditorContent {editor} />
+				</div>
+			</main>
+
+			{#if jsonPanelOpen}
+				<JsonPanel json={jsonPreview} />
+			{/if}
 		</div>
 	{/if}
 </div>

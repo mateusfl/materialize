@@ -191,7 +191,7 @@ export function getDocumentLayout(editor: Editor): PageLayout {
 	return normalizePageDefaults(editor.state.doc.attrs.pageDefaults).layout;
 }
 
-export function getToolbarLayout(
+export function getScopedPageLayout(
 	editor: Editor,
 	scope: "page" | "global",
 ): PageLayout {

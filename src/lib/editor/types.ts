@@ -93,9 +93,6 @@ export const A4_PREVIEW_HEIGHT_PX = Math.round(
 	A4_HEIGHT_PX * PAGE_PREVIEW_SCALE,
 );
 
-/** Chrome (toolbar / header) width — independent from page preview scale. */
-export const TOOLBAR_MAX_WIDTH_PX = 960;
-
 /** Extra left gutter so the drag handle sits inside the margin area. */
 export const DRAG_HANDLE_GUTTER_PX = 24;
 
@@ -259,6 +256,9 @@ export const DRAG_HANDLE_CLASSES = [
 	"z-50",
 	"hidden",
 	"min-w-[10rem]",
+	"w-56",
+	"max-h-[min(24rem,70vh)]",
+	"overflow-y-auto",
 	"rounded-lg",
 	"border",
 	"border-stone-200",

@@ -1,7 +1,11 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { BLOCK_CATALOG_GROUPS } from "./blockCatalog";
+import { convertBlock, getConversionOptions } from "./blockConversion";
+import { filterInsertableEntries, insertBlockBelow } from "./insertBlockBelow";
 import { extractColumnBlocks } from "./utils/columnStructure";
 import { getPagePositions } from "./utils/pageGeometry";
+import { FOCUS_NO_SCROLL, preserveScroll } from "./utils/preserveScroll";
 
 type HoveredBlock = {
 	node: PMNode;
@@ -13,8 +17,6 @@ type DragHandleApi = {
 	__setHovered: (next: HoveredBlock | null) => void;
 	__onDragStart: () => void;
 };
-
-const FOCUS_NO_SCROLL = { scrollIntoView: false };
 
 function isEmptyParagraph(node: PMNode): boolean {
 	return node.type.name === "paragraph" && node.content.size === 0;
@@ -39,15 +41,6 @@ function findPageIndexAtPos(doc: PMNode, pos: number): number {
 		offset = end;
 	}
 	return -1;
-}
-
-function preserveScroll(run: () => void): void {
-	const scrollEl = document.scrollingElement ?? document.documentElement;
-	const scrollTop = scrollEl.scrollTop;
-	run();
-	requestAnimationFrame(() => {
-		scrollEl.scrollTop = scrollTop;
-	});
 }
 
 function removeEmptyPageIfNeeded(editor: Editor, pageIndex: number): void {
@@ -82,6 +75,143 @@ const TRASH_SVG = `
   <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
   <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
 </svg>`;
+
+const MENU_ITEM_CLASS =
+	"flex w-full flex-col rounded-md px-2.5 py-1.5 text-left transition-colors hover:bg-stone-50 disabled:pointer-events-none disabled:opacity-40";
+const MENU_SECTION_LABEL_CLASS =
+	"px-2 py-1 text-[10px] font-semibold tracking-wider text-stone-400 uppercase";
+const MENU_DIVIDER_CLASS = "my-1 border-t border-stone-100";
+
+function createMenuSectionLabel(text: string): HTMLElement {
+	const label = document.createElement("div");
+	label.className = MENU_SECTION_LABEL_CLASS;
+	label.textContent = text;
+	return label;
+}
+
+function createMenuDivider(): HTMLElement {
+	const divider = document.createElement("div");
+	divider.className = MENU_DIVIDER_CLASS;
+	divider.setAttribute("role", "separator");
+	return divider;
+}
+
+function createInsertMenuItem(
+	label: string,
+	hint: string,
+	onSelect: () => void,
+): HTMLButtonElement {
+	const btn = document.createElement("button");
+	btn.type = "button";
+	btn.className = MENU_ITEM_CLASS;
+	btn.setAttribute("role", "menuitem");
+
+	const title = document.createElement("span");
+	title.className = "text-xs font-medium text-stone-800";
+	title.textContent = label;
+
+	const subtitle = document.createElement("span");
+	subtitle.className = "text-[10px] text-stone-500";
+	subtitle.textContent = hint;
+
+	btn.append(title, subtitle);
+	btn.addEventListener("click", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		onSelect();
+	});
+	return btn;
+}
+
+function createConvertMenuItem(
+	label: string,
+	onSelect: () => void,
+): HTMLButtonElement {
+	const btn = document.createElement("button");
+	btn.type = "button";
+	btn.className =
+		"flex w-full rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50";
+	btn.setAttribute("role", "menuitem");
+	btn.textContent = label;
+	btn.addEventListener("click", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		onSelect();
+	});
+	return btn;
+}
+
+function createDeleteMenuItem(onSelect: () => void): HTMLButtonElement {
+	const btn = document.createElement("button");
+	btn.type = "button";
+	btn.className =
+		"flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50";
+	btn.setAttribute("role", "menuitem");
+	btn.innerHTML = `${TRASH_SVG}<span>Remover bloco</span>`;
+	btn.addEventListener("click", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		onSelect();
+	});
+	return btn;
+}
+
+function rebuildBlockMenu(
+	menu: HTMLElement,
+	editor: Editor,
+	hovered: HoveredBlock,
+	closeMenu: () => void,
+): void {
+	menu.replaceChildren();
+
+	for (const group of BLOCK_CATALOG_GROUPS) {
+		const insertable = filterInsertableEntries(
+			editor,
+			hovered.pos,
+			hovered.node,
+			group.entries,
+		);
+		if (insertable.length === 0) continue;
+
+		if (menu.childElementCount > 0) menu.append(createMenuDivider());
+		menu.append(createMenuSectionLabel(group.label));
+		for (const entry of insertable) {
+			menu.append(
+				createInsertMenuItem(entry.label, entry.hint, () => {
+					closeMenu();
+					insertBlockBelow(
+						editor,
+						hovered.pos,
+						hovered.node,
+						entry.createContent(),
+					);
+				}),
+			);
+		}
+	}
+
+	const conversions = getConversionOptions(hovered.node);
+	if (conversions.length > 0) {
+		if (menu.childElementCount > 0) menu.append(createMenuDivider());
+		menu.append(createMenuSectionLabel("Converter"));
+		for (const option of conversions) {
+			menu.append(
+				createConvertMenuItem(option.label, () => {
+					closeMenu();
+					convertBlock(editor, hovered.pos, hovered.node, option.id);
+				}),
+			);
+		}
+	}
+
+	if (menu.childElementCount > 0) menu.append(createMenuDivider());
+	menu.append(
+		createDeleteMenuItem(() => {
+			closeMenu();
+			deleteHoveredBlock(editor, hovered);
+		}),
+	);
+}
 
 function asApi(element: HTMLElement): DragHandleApi {
 	return element as unknown as DragHandleApi;
@@ -214,17 +344,9 @@ export function createBlockDragHandleElement(): HTMLElement {
 
 	const menu = document.createElement("div");
 	menu.className =
-		"drag-handle__menu absolute top-8 left-0 z-50 hidden min-w-[10rem] rounded-lg border border-stone-200 bg-white p-1 shadow-lg ring-1 ring-black/5";
+		"drag-handle__menu absolute top-8 left-0 z-50 hidden w-56 max-h-[min(24rem,70vh)] overflow-y-auto rounded-lg border border-stone-200 bg-white p-1 shadow-lg ring-1 ring-black/5";
 	menu.setAttribute("role", "menu");
 
-	const deleteBtn = document.createElement("button");
-	deleteBtn.type = "button";
-	deleteBtn.className =
-		"flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50";
-	deleteBtn.setAttribute("role", "menuitem");
-	deleteBtn.innerHTML = `${TRASH_SVG}<span>Remover bloco</span>`;
-
-	menu.append(deleteBtn);
 	root.append(grip, menu);
 
 	let editorRef: Editor | null = null;
@@ -241,10 +363,12 @@ export function createBlockDragHandleElement(): HTMLElement {
 	};
 
 	const openMenu = () => {
+		if (!editorRef || !hovered) return;
+		rebuildBlockMenu(menu, editorRef, hovered, closeMenu);
 		menuOpen = true;
 		menu.classList.remove("hidden");
 		grip.setAttribute("aria-expanded", "true");
-		editorRef?.commands.lockDragHandle();
+		editorRef.commands.lockDragHandle();
 	};
 
 	const toggleMenu = () => {
@@ -278,16 +402,6 @@ export function createBlockDragHandleElement(): HTMLElement {
 		toggleMenu();
 	});
 
-	deleteBtn.addEventListener("click", (event) => {
-		event.preventDefault();
-		event.stopPropagation();
-		if (!editorRef || !hovered) return;
-		// Snapshot before closeMenu / unlock can clear the hover target.
-		const target = hovered;
-		closeMenu();
-		deleteHoveredBlock(editorRef, target);
-	});
-
 	document.addEventListener(
 		"pointerdown",
 		(event) => {
@@ -298,6 +412,12 @@ export function createBlockDragHandleElement(): HTMLElement {
 		},
 		true,
 	);
+
+	document.addEventListener("keydown", (event) => {
+		if (!menuOpen || event.key !== "Escape") return;
+		event.preventDefault();
+		closeMenu();
+	});
 
 	const api = asApi(root);
 	api.__bindEditor = (editor) => {
