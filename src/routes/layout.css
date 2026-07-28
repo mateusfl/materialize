@@ -78,9 +78,39 @@
 		@apply relative;
 	}
 
+	.ProseMirror .editor-column-layout-wrap {
+		position: relative;
+		width: 100%;
+	}
+
 	.ProseMirror .editor-column-layout {
 		display: grid;
 		grid-template-columns: repeat(var(--column-count, 2), minmax(0, 1fr));
+		column-gap: var(--page-column-gap, 0.75rem);
+		align-items: start;
+		width: 100%;
+	}
+
+	/*
+	 * Resizable NodeView: svelte-tiptap nests contentDOM inside
+	 * [data-node-view-content]. Apply the fractional grid there, not on the
+	 * outer marker (which would only grid a single child and stack columns).
+	 */
+	.ProseMirror .editor-column-layout-wrap--resizable .editor-column-layout {
+		display: block;
+		width: 100%;
+		padding-left: 0;
+	}
+
+	.ProseMirror
+		.editor-column-layout-wrap--resizable
+		.editor-column-layout
+		> div {
+		display: grid;
+		grid-template-columns: var(
+			--column-grid-template,
+			repeat(2, minmax(0, 1fr))
+		);
 		column-gap: var(--page-column-gap, 0.75rem);
 		align-items: start;
 		width: 100%;
@@ -95,6 +125,35 @@
 		border-radius: 0.25rem;
 		outline: 1px dashed rgb(214 211 209);
 		outline-offset: 2px;
+	}
+
+	.ProseMirror .editor-column-gutter {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		z-index: 2;
+		width: 12px;
+		margin-left: -6px;
+		cursor: col-resize;
+		touch-action: none;
+		user-select: none;
+	}
+
+	.ProseMirror .editor-column-gutter::after {
+		content: "";
+		position: absolute;
+		top: 0.25rem;
+		bottom: 0.25rem;
+		left: 50%;
+		width: 2px;
+		transform: translateX(-50%);
+		border-radius: 1px;
+		background: transparent;
+		transition: background-color 120ms ease;
+	}
+
+	.ProseMirror .editor-column-layout-wrap--resizable .editor-column {
+		min-height: 4.5rem;
 	}
 
 	/* Section with short lateral + main flow (not page-level columnLayout) */

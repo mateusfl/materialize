@@ -27,7 +27,7 @@ export const demoContent: JSONContent = {
 			content: [
 				{
 					type: "columnLayout",
-					attrs: { columns: 2 },
+					attrs: { columns: 2, resizable: false },
 					content: [
 						{
 							type: "column",
@@ -244,6 +244,151 @@ export const demoContent: JSONContent = {
 								{
 									type: "text",
 									text: "A seção com lateral é um bloco TipTap (asideLayout) — distinta das colunas da Diagramação.",
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			type: "page",
+			attrs: {
+				header: {
+					left: "Experimento",
+					center: "",
+					right: "Colunas redimensionáveis",
+					showPageNumber: true,
+				},
+				footer: { center: "Sandbox — branch experiment/resizable-columns" },
+				layout: {
+					columns: 1,
+					marginPreset: "compact",
+					spacingPreset: "tight",
+				},
+			},
+			content: [
+				{
+					type: "heading",
+					attrs: { level: 2 },
+					content: [
+						{ type: "text", text: "Bloco: colunas redimensionáveis" },
+					],
+				},
+				{
+					type: "paragraph",
+					content: [
+						{
+							type: "text",
+							text: "Insira pelo menu do bloco (“Colunas redimensionáveis”) ou use os exemplos abaixo. Arraste blocos entre as colunas esquerda e direita; use o divisor ↔ para mudar as proporções. Compare com a Seção com lateral na página anterior.",
+						},
+					],
+				},
+				{
+					type: "heading",
+					attrs: { level: 4 },
+					content: [{ type: "text", text: "Proporção 1:1" }],
+				},
+				{
+					type: "columnLayout",
+					attrs: {
+						columns: 2,
+						widths: [0.5, 0.5],
+						resizable: true,
+					},
+					content: [
+						{
+							type: "column",
+							content: [
+								{
+									type: "paragraph",
+									content: [
+										{
+											type: "text",
+											text: "Coluna esquerda — edite aqui ou arraste um bloco para esta célula.",
+										},
+									],
+								},
+								{
+									type: "paragraph",
+									content: [
+										{
+											type: "text",
+											text: "Segundo parágrafo à esquerda para testar o wrap ao redimensionar.",
+										},
+									],
+								},
+							],
+						},
+						{
+							type: "column",
+							content: [
+								{
+									type: "paragraph",
+									content: [
+										{
+											type: "text",
+											text: "Coluna direita — deve aceitar foco, digitação e drop de blocos (como no Notion).",
+										},
+									],
+								},
+								{
+									type: "callout",
+									attrs: { variant: "dica", title: null },
+									content: [
+										{
+											type: "paragraph",
+											content: [
+												{
+													type: "text",
+													text: "Callout na coluna direita para validar blocos tipados.",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				{
+					type: "heading",
+					attrs: { level: 4 },
+					content: [{ type: "text", text: "Proporção ~1:3" }],
+				},
+				{
+					type: "columnLayout",
+					attrs: {
+						columns: 2,
+						widths: [0.25, 0.75],
+						resizable: true,
+					},
+					content: [
+						{
+							type: "column",
+							content: [
+								{
+									type: "paragraph",
+									content: [
+										{
+											type: "text",
+											text: "Lateral estreita (~25%).",
+										},
+									],
+								},
+							],
+						},
+						{
+							type: "column",
+							content: [
+								{
+									type: "paragraph",
+									content: [
+										{
+											type: "text",
+											text: "Fluxo largo (~75%). Arraste o gutter para aproximar do preset aside 1-3 e compare a UX com a página 2.",
+										},
+									],
 								},
 							],
 						},

@@ -32,7 +32,11 @@ function findColumnLayout(
 	let pos = pagePos + 1;
 	for (let i = 0; i < page.childCount; i++) {
 		const child = page.child(i);
-		if (child.type.name === "columnLayout") {
+		// Page-level equal columns only — skip Notion-style resizable sections.
+		if (
+			child.type.name === "columnLayout" &&
+			child.attrs.resizable !== true
+		) {
 			return { node: child, pos };
 		}
 		pos += child.nodeSize;
@@ -82,9 +86,8 @@ function decorateIfOverflows(
 }
 
 /**
- * Scan a block flow. `asideLayout` expands into aside/main cells so each
- * column's children can highlight independently (wrapper height alone is
- * unreliable when only one side overflows).
+ * Scan a block flow. `asideLayout` and resizable `columnLayout` expand into
+ * cells so each column's children can highlight independently.
  */
 function scanFlow(
 	view: EditorView,
@@ -99,7 +102,10 @@ function scanFlow(
 	for (let i = 0; i < parent.childCount; i++) {
 		const child = parent.child(i);
 
-		if (child.type.name === "asideLayout") {
+		if (
+			child.type.name === "asideLayout" ||
+			(child.type.name === "columnLayout" && child.attrs.resizable === true)
+		) {
 			let cellPos = pos + 1;
 			for (let c = 0; c < child.childCount; c++) {
 				const cell = child.child(c);
@@ -118,7 +124,7 @@ function scanFlow(
 	return found;
 }
 
-/** Scan only page children that are not `columnLayout` (stray full-width blocks). */
+/** Scan only page children that are not page-level `columnLayout`. */
 function scanStrayPageChildren(
 	view: EditorView,
 	page: PMNode,
@@ -131,12 +137,19 @@ function scanStrayPageChildren(
 
 	for (let i = 0; i < page.childCount; i++) {
 		const child = page.child(i);
-		if (child.type.name === "columnLayout") {
+		// Skip equal page columns; still scan Notion-style resizable sections.
+		if (
+			child.type.name === "columnLayout" &&
+			child.attrs.resizable !== true
+		) {
 			pos += child.nodeSize;
 			continue;
 		}
 
-		if (child.type.name === "asideLayout") {
+		if (
+			child.type.name === "asideLayout" ||
+			(child.type.name === "columnLayout" && child.attrs.resizable === true)
+		) {
 			let cellPos = pos + 1;
 			for (let c = 0; c < child.childCount; c++) {
 				const cell = child.child(c);

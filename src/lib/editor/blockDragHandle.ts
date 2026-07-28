@@ -6,6 +6,11 @@ import { filterInsertableEntries, insertBlockBelow } from "./insertBlockBelow";
 import { extractColumnBlocks } from "./utils/columnStructure";
 import { getPagePositions } from "./utils/pageGeometry";
 import { FOCUS_NO_SCROLL, preserveScroll } from "./utils/preserveScroll";
+import {
+	findEnclosingResizableColumnLayout,
+	isEmptyParagraph,
+	replacementAfterEmptyingColumn,
+} from "./utils/resizableColumnsCollapse";
 
 type HoveredBlock = {
 	node: PMNode;
@@ -17,10 +22,6 @@ type DragHandleApi = {
 	__setHovered: (next: HoveredBlock | null) => void;
 	__onDragStart: () => void;
 };
-
-function isEmptyParagraph(node: PMNode): boolean {
-	return node.type.name === "paragraph" && node.content.size === 0;
-}
 
 function isPageEffectivelyEmpty(page: PMNode): boolean {
 	const columnBlocks = extractColumnBlocks(page);
@@ -288,6 +289,40 @@ function deleteHoveredBlock(editor: Editor, hovered: HoveredBlock | null) {
 	const pageIndex = findPageIndexAtPos(editor.state.doc, pos);
 	const $pos = editor.state.doc.resolve(pos);
 	const parent = $pos.parent;
+
+	// Last block in a resizable column → drop that column and keep sibling content
+	// as a normal single-column flow (or fewer columns if 3→2).
+	const resizableSection = findEnclosingResizableColumnLayout(
+		editor.state.doc,
+		pos,
+	);
+	if (
+		resizableSection &&
+		parent.type.name === "column" &&
+		parent.childCount === 1
+	) {
+		const replacement = replacementAfterEmptyingColumn(
+			editor.schema,
+			resizableSection.layout,
+			resizableSection.columnIndex,
+		);
+		preserveScroll(() => {
+			editor
+				.chain()
+				.focus(undefined, FOCUS_NO_SCROLL)
+				.command(({ tr }) => {
+					tr.replaceWith(
+						resizableSection.pos,
+						resizableSection.pos + resizableSection.layout.nodeSize,
+						replacement,
+					);
+					return true;
+				})
+				.run();
+		});
+		removeEmptyPageIfNeeded(editor, pageIndex);
+		return;
+	}
 
 	// Keep page/column/nested-container valid (content: block+) —
 	// replace sole child with empty paragraph

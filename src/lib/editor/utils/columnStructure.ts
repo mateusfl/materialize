@@ -1,6 +1,7 @@
 import type { Node as PMNode, Schema } from "@tiptap/pm/model";
 import { Fragment } from "@tiptap/pm/model";
 import type { ColumnCount } from "../types";
+import { equalWidths } from "./columnWidths";
 
 /** Extract per-column block lists from a page (flat content → one column). */
 export function extractColumnBlocks(page: PMNode): PMNode[][] {
@@ -9,7 +10,12 @@ export function extractColumnBlocks(page: PMNode): PMNode[][] {
 	let sawLayout = false;
 
 	page.forEach((child) => {
-		if (child.type.name === "columnLayout") {
+		// Only the page mancha shell (Diagramação) — section blocks with
+		// resizable:true stay as normal flow blocks.
+		if (
+			child.type.name === "columnLayout" &&
+			child.attrs.resizable !== true
+		) {
 			sawLayout = true;
 			child.forEach((col) => {
 				const blocks: PMNode[] = [];
@@ -88,6 +94,9 @@ export function buildPageContentForColumns(
 	);
 
 	return Fragment.from(
-		layoutType.create({ columns }, Fragment.from(columnNodes)),
+		layoutType.create(
+			{ columns, widths: equalWidths(columns), resizable: false },
+			Fragment.from(columnNodes),
+		),
 	);
 }
