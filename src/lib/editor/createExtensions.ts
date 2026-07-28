@@ -12,6 +12,7 @@ import {
 import { ExtendedDocument } from "./extensions/document";
 import { DragHandleHoverBridge } from "./extensions/dragHandleHoverBridge";
 import { PageReflow } from "./extensions/pageReflow";
+import { SelectPage } from "./extensions/selectPage";
 import { ActivityBlock } from "./nodes/activityBlock";
 import { Aside, AsideLayout, Main } from "./nodes/aside";
 import { Callout } from "./nodes/callout";
@@ -65,6 +66,16 @@ const NESTED_DRAG_HANDLE = {
 	],
 };
 
+/** Keep NodeRange for drag handles, but drop its Mod-a (selects whole doc, invisible). */
+const NodeRangeWithoutSelectAll = NodeRange.extend({
+	addKeyboardShortcuts() {
+		const parent = this.parent?.() ?? {};
+		const shortcuts = { ...parent };
+		delete shortcuts["Mod-a"];
+		return shortcuts;
+	},
+});
+
 export function createEditorExtensions() {
 	let dragHandleEl: HTMLElement | null = null;
 
@@ -84,7 +95,8 @@ export function createEditorExtensions() {
 		ActivityBlock,
 		PageReflow,
 		DragHandleHoverBridge,
-		NodeRange,
+		NodeRangeWithoutSelectAll,
+		SelectPage,
 		DragHandle.configure({
 			render: () => {
 				dragHandleEl = createBlockDragHandleElement();
