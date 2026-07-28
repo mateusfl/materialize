@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { NodeViewProps } from '@tiptap/core';
 	import { NodeViewWrapper } from 'svelte-tiptap';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 
 	let { node, updateAttributes }: NodeViewProps = $props();
 
@@ -10,9 +12,6 @@
 	const src = $derived((node.attrs.src as string) ?? '');
 	const alt = $derived((node.attrs.alt as string) ?? '');
 	const caption = $derived((node.attrs.caption as string) ?? '');
-
-	const fieldClass =
-		'rounded border border-stone-300 px-2 py-1.5 text-sm outline-none focus:border-stone-500';
 </script>
 
 <NodeViewWrapper>
@@ -24,10 +23,9 @@
 			class="flex flex-col gap-2 border-b border-stone-200 bg-stone-50 p-3"
 			contenteditable="false"
 		>
-			<label class="flex flex-col gap-1 text-xs text-stone-500">
-				<span>URL da imagem</span>
-				<input
-					class={fieldClass}
+			<div class="flex flex-col gap-1">
+				<Label class="text-xs text-stone-500">URL da imagem</Label>
+				<Input
 					type="url"
 					value={src}
 					placeholder="https://..."
@@ -38,14 +36,12 @@
 						});
 					}}
 				/>
-			</label>
-			<label class="flex flex-col gap-1 text-xs text-stone-500">
-				<span>Texto alternativo (obrigatório)</span>
-				<input
-					class="{fieldClass} {altError && !alt.trim()
-						? 'border-red-500'
-						: ''}"
+			</div>
+			<div class="flex flex-col gap-1">
+				<Label class="text-xs text-stone-500">Texto alternativo (obrigatório)</Label>
+				<Input
 					type="text"
+					class={altError && !alt.trim() ? 'border-destructive' : ''}
 					value={alt}
 					placeholder="Descreva a imagem"
 					required
@@ -59,13 +55,12 @@
 					}}
 				/>
 				{#if altError && !alt.trim()}
-					<span class="text-xs text-red-500">Alt é obrigatório</span>
+					<span class="text-destructive text-xs">Alt é obrigatório</span>
 				{/if}
-			</label>
-			<label class="flex flex-col gap-1 text-xs text-stone-500">
-				<span>Legenda (opcional)</span>
-				<input
-					class={fieldClass}
+			</div>
+			<div class="flex flex-col gap-1">
+				<Label class="text-xs text-stone-500">Legenda (opcional)</Label>
+				<Input
 					type="text"
 					value={caption}
 					placeholder="Figura 1 — ..."
@@ -74,7 +69,7 @@
 							caption: (e.currentTarget as HTMLInputElement).value,
 						})}
 				/>
-			</label>
+			</div>
 		</div>
 
 		{#if !src}

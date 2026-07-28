@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { NodeViewProps } from '@tiptap/core';
 	import { NodeViewContent, NodeViewWrapper } from 'svelte-tiptap';
+	import * as Select from '$lib/components/ui/select';
 	import {
 		CALLOUT_LABELS,
 		CALLOUT_VARIANT_CLASSES,
@@ -20,6 +21,7 @@
 	const defaultLabel = $derived(CALLOUT_LABELS[variant]);
 	const displayTitle = $derived(titleAttr ?? defaultLabel);
 	const ariaLabel = $derived(`Callout: ${displayTitle}`);
+	const variantLabel = $derived(CALLOUT_LABELS[variant]);
 </script>
 
 <NodeViewWrapper>
@@ -47,20 +49,24 @@
 					});
 				}}
 			/>
-			<select
-				class="rounded border border-stone-300 bg-white px-1.5 py-0.5 text-xs"
+			<Select.Root
+				type="single"
 				value={variant}
-				onchange={(e) => {
-					const value = (e.currentTarget as HTMLSelectElement).value;
-					if (isCalloutVariant(value)) {
+				onValueChange={(value) => {
+					if (typeof value === 'string' && isCalloutVariant(value)) {
 						updateAttributes({ variant: value, title: null });
 					}
 				}}
 			>
-				{#each Object.entries(CALLOUT_LABELS) as [key, text] (key)}
-					<option value={key}>{text}</option>
-				{/each}
-			</select>
+				<Select.Trigger size="sm" class="h-7 w-[9rem] text-xs">
+					{variantLabel}
+				</Select.Trigger>
+				<Select.Content>
+					{#each Object.entries(CALLOUT_LABELS) as [key, text] (key)}
+						<Select.Item value={key} label={text}>{text}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
 		</div>
 		<div class="pl-2 [&_p]:my-1">
 			<NodeViewContent />

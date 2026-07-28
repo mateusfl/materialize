@@ -1,42 +1,73 @@
-# sv
+# Materialize
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Editor de materiais didáticos com páginas A4, blocos pedagógicos e diagramação multi-coluna. Construído com TipTap sobre SvelteKit.
 
-## Creating a project
+## Stack
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **SvelteKit 2** + **Svelte 5** (runes)
+- **TipTap 3** + `svelte-tiptap`
+- **Tailwind CSS 4** + **[shadcn-svelte](https://www.shadcn-svelte.com/)** (preset Vega)
+- **bun** (package manager)
+- **OpenSpec** para mudanças planejadas (`openspec/`)
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-bun x sv@0.16.5 create --template minimal --types ts --add mcp="ide:claude-code,cursor+setup:remote" tailwindcss="plugins:typography" --install bun ./materialize
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Desenvolvimento
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+bun install
+bun run dev
 ```
 
-## Building
-
-To create a production version of your app:
+Outros comandos:
 
 ```sh
-npm run build
+bun run check    # svelte-check + TypeScript
+bun run build    # build de produção
+bun run preview  # preview do build
 ```
 
-You can preview the production build with `npm run preview`.
+## Estrutura do projeto
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```
+src/
+├── lib/
+│   ├── components/
+│   │   ├── ui/          # primitivos shadcn-svelte (Button, Input, Select, …)
+│   │   └── editor/      # shell da aplicação (TipTap, sidebar, painel JSON)
+│   ├── editor/          # domínio TipTap (nodes, extensions, utils, drag-handle)
+│   └── utils.ts         # utilitário cn() e tipos auxiliares do shadcn
+├── routes/
+│   ├── +page.svelte     # entrada do editor
+│   └── layout.css       # tema global + CSS estrutural do ProseMirror
+openspec/                # specs e changes (workflow OpenSpec)
+```
+
+### Convenções
+
+| Pasta | Conteúdo |
+|-------|----------|
+| `$lib/components/ui` | Componentes shadcn instalados via CLI |
+| `$lib/components/editor` | UI do editor (não é domínio TipTap) |
+| `$lib/editor` | Extensões, nodes, plugins e lógica do documento |
+
+## Adicionar componente UI
+
+```sh
+bunx shadcn-svelte@latest add <nome>
+```
+
+Configuração em [`components.json`](components.json).
+
+## Funcionalidades atuais
+
+- Páginas A4 com cabeçalho/rodapé editáveis
+- Blocos: parágrafos, títulos, listas, callouts, figuras, atividades, aside, colunas
+- Diagramação global ou por página (colunas, margens, espaçamento)
+- Colunas redimensionáveis estilo Notion (`columnLayout` com `resizable: true`)
+- Menu do bloco (inserir, converter, remover) via drag handle
+- Bubble menu de formatação (negrito, itálico, tachado, código)
+- Indicador de overflow (highlight âmbar, sem reflow automático)
+- Painel JSON lateral com toggle
+
+## Licença
+
+Projeto privado.

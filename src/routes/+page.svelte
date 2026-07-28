@@ -1,5 +1,5 @@
 <script lang="ts">
-	import TipTap from '$lib/editor/TipTap.svelte';
+	import TipTap from '$lib/components/editor/TipTap.svelte';
 </script>
 
 <svelte:head>

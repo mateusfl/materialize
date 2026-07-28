@@ -2,7 +2,25 @@
 
 - **Language**: TypeScript
 - **Package Manager**: bun
+- **UI**: shadcn-svelte (Tailwind 4, preset Vega)
 - **Add-ons**: mcp, tailwindcss
+
+## Repository layout
+
+| Path | Purpose |
+|------|---------|
+| `src/lib/components/ui/` | shadcn-svelte primitives (`Button`, `Input`, `Select`, …) |
+| `src/lib/components/editor/` | Editor application shell (TipTap layout, sidebar, JSON panel) |
+| `src/lib/editor/` | TipTap domain: nodes, extensions, utils, drag-handle |
+| `src/routes/layout.css` | Global theme tokens + ProseMirror structural CSS |
+| `openspec/` | OpenSpec changes and specs |
+
+**Conventions**
+
+- Install UI primitives with `bunx shadcn-svelte add <name>` — config in `components.json`.
+- Keep TipTap logic in `$lib/editor`; keep reusable UI in `$lib/components`.
+- Do not rewrite `blockDragHandle.ts` as Svelte unless there is a clear need (TipTap DragHandle requires native DOM).
+- Docs/specs in Brazilian Portuguese; code and identifiers in English.
 
 ---
 

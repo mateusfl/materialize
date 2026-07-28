@@ -1,15 +1,14 @@
 <script lang="ts">
 	import type { NodeViewProps } from '@tiptap/core';
 	import { NodeViewContent, NodeViewWrapper } from 'svelte-tiptap';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
 	import type { ActivityItem } from '../types';
 
 	let { node, updateAttributes }: NodeViewProps = $props();
 
 	const items = $derived((node.attrs.items as ActivityItem[]) ?? []);
 	const title = $derived((node.attrs.title as string) ?? '');
-
-	const actionBtn =
-		'rounded border border-indigo-200 bg-white px-1.5 py-0.5 text-xs disabled:cursor-not-allowed disabled:opacity-40';
 
 	function updateItems(next: ActivityItem[]) {
 		updateAttributes({ items: next });
@@ -54,8 +53,8 @@
 		data-type="activity-block"
 	>
 		<div class="mb-2" contenteditable="false">
-			<input
-				class="w-full border-none bg-transparent text-base font-bold text-indigo-950 outline-none"
+			<Input
+				class="border-none bg-transparent text-base font-bold text-indigo-950 shadow-none focus-visible:ring-0"
 				type="text"
 				value={title}
 				placeholder="Título da atividade"
@@ -77,8 +76,8 @@
 						<span class="shrink-0 font-semibold text-indigo-700"
 							>{index + 1}.</span
 						>
-						<input
-							class="min-w-[10rem] flex-1 basis-[10rem] rounded border border-indigo-200 bg-white px-2 py-1 text-sm"
+						<Input
+							class="min-w-[10rem] flex-1 basis-[10rem] border-indigo-200 bg-white"
 							type="text"
 							value={item.label}
 							placeholder="Enunciado do item"
@@ -89,25 +88,28 @@
 								)}
 						/>
 						<div class="flex shrink-0 gap-1">
-							<button
-								type="button"
-								class={actionBtn}
+							<Button
+								variant="outline"
+								size="icon-sm"
+								class="border-indigo-200 bg-white"
 								title="Mover para cima"
 								disabled={index === 0}
-								onclick={() => moveItem(item.id, -1)}>↑</button
+								onclick={() => moveItem(item.id, -1)}>↑</Button
 							>
-							<button
-								type="button"
-								class={actionBtn}
+							<Button
+								variant="outline"
+								size="icon-sm"
+								class="border-indigo-200 bg-white"
 								title="Mover para baixo"
 								disabled={index === items.length - 1}
-								onclick={() => moveItem(item.id, 1)}>↓</button
+								onclick={() => moveItem(item.id, 1)}>↓</Button
 							>
-							<button
-								type="button"
-								class={actionBtn}
+							<Button
+								variant="outline"
+								size="icon-sm"
+								class="border-indigo-200 bg-white"
 								title="Remover item"
-								onclick={() => removeItem(item.id)}>×</button
+								onclick={() => removeItem(item.id)}>×</Button
 							>
 						</div>
 					</div>
@@ -120,13 +122,13 @@
 			{/each}
 		</ol>
 
-		<button
-			class="mt-3 cursor-pointer rounded border border-dashed border-indigo-500 bg-white px-3 py-1.5 text-sm text-indigo-700"
+		<Button
+			variant="outline"
+			class="mt-3 w-full border-dashed border-indigo-500 bg-white text-indigo-700"
 			type="button"
-			contenteditable="false"
 			onclick={addItem}
 		>
 			+ Adicionar item
-		</button>
+		</Button>
 	</section>
 </NodeViewWrapper>

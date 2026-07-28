@@ -1,6 +1,11 @@
 <script lang="ts">
 	import type { NodeViewProps } from '@tiptap/core';
 	import { NodeViewContent, NodeViewWrapper } from 'svelte-tiptap';
+	import { Button } from '$lib/components/ui/button';
+	import { Checkbox } from '$lib/components/ui/checkbox';
+	import * as Collapsible from '$lib/components/ui/collapsible';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 	import {
 		A4_HEIGHT_PX,
 		A4_PREVIEW_HEIGHT_PX,
@@ -21,6 +26,7 @@
 	const footer = $derived((node.attrs.footer as FooterConfig) ?? {});
 
 	let pageNumber = $state(1);
+	let footerOpen = $state(false);
 
 	$effect(() => {
 		if (!editor) return;
@@ -69,8 +75,7 @@
 		`padding-left: ${chrome.bodyPaddingStyle['padding-left']}; padding-right: ${chrome.bodyPaddingStyle['padding-right']}`,
 	);
 
-	const inputClass =
-		'rounded border border-stone-200 bg-stone-50 px-2 py-1 text-xs outline-none focus:border-stone-400 focus:bg-white';
+	const compactInputClass = 'h-7 text-xs';
 
 	function updateHeader(field: keyof HeaderConfig, value: string | boolean) {
 		updateAttributes({
@@ -109,30 +114,31 @@
 			>
 				<span>Página {pageNumber}</span>
 				{#if canDelete}
-					<button
-						type="button"
-						class="rounded px-1.5 py-0.5 text-[10px] text-stone-400 hover:bg-red-50 hover:text-red-600"
+					<Button
+						variant="ghost"
+						size="xs"
+						class="h-auto px-1.5 py-0.5 text-[10px] text-stone-400 hover:text-destructive"
 						onclick={() => deleteNode()}
 					>
 						Remover página
-					</button>
+					</Button>
 				{/if}
 			</div>
 			<div class="grid grid-cols-3 gap-2 text-xs text-stone-600">
-				<label class="flex flex-col gap-0.5">
-					<span class="text-[10px] text-stone-400">Cabeçalho · esquerda</span>
-					<input
-						class={inputClass}
+				<div class="flex flex-col gap-0.5">
+					<Label class="text-[10px] text-stone-400">Cabeçalho · esquerda</Label>
+					<Input
+						class={compactInputClass}
 						type="text"
 						value={header.left ?? ''}
 						oninput={(e) =>
 							updateHeader('left', (e.currentTarget as HTMLInputElement).value)}
 					/>
-				</label>
-				<label class="flex flex-col gap-0.5">
-					<span class="text-[10px] text-stone-400">centro</span>
-					<input
-						class={inputClass}
+				</div>
+				<div class="flex flex-col gap-0.5">
+					<Label class="text-[10px] text-stone-400">centro</Label>
+					<Input
+						class={compactInputClass}
 						type="text"
 						value={header.center ?? ''}
 						oninput={(e) =>
@@ -141,11 +147,11 @@
 								(e.currentTarget as HTMLInputElement).value,
 							)}
 					/>
-				</label>
-				<label class="flex flex-col gap-0.5">
-					<span class="text-[10px] text-stone-400">direita</span>
-					<input
-						class={inputClass}
+				</div>
+				<div class="flex flex-col gap-0.5">
+					<Label class="text-[10px] text-stone-400">direita</Label>
+					<Input
+						class={compactInputClass}
 						type="text"
 						value={header.right ?? ''}
 						oninput={(e) =>
@@ -154,20 +160,22 @@
 								(e.currentTarget as HTMLInputElement).value,
 							)}
 					/>
-				</label>
+				</div>
 			</div>
-			<label class="mt-2 flex items-center gap-2 text-[11px] text-stone-500">
-				<input
-					type="checkbox"
+			<div class="mt-2 flex items-center gap-2">
+				<Checkbox
+					id="show-page-number-{pageNumber}"
 					checked={header.showPageNumber ?? true}
-					onchange={(e) =>
-						updateHeader(
-							'showPageNumber',
-							(e.currentTarget as HTMLInputElement).checked,
-						)}
+					onCheckedChange={(checked) =>
+						updateHeader('showPageNumber', checked === true)}
 				/>
-				Exibir número da página
-			</label>
+				<Label
+					for="show-page-number-{pageNumber}"
+					class="cursor-pointer text-[11px] font-normal text-stone-500"
+				>
+					Exibir número da página
+				</Label>
+			</div>
 			<div
 				class="mt-3 grid grid-cols-3 gap-2 border-t border-dashed border-stone-100 pt-2 font-serif text-[11px] text-stone-500"
 				aria-hidden="true"
@@ -197,45 +205,47 @@
 			style={headerFooterPadStyle}
 			contenteditable="false"
 		>
-			<details class="text-xs text-stone-500">
-				<summary
-					class="cursor-pointer text-[10px] tracking-wide text-stone-400 uppercase select-none"
+			<Collapsible.Root bind:open={footerOpen}>
+				<Collapsible.Trigger
+					class="text-muted-foreground cursor-pointer text-[10px] tracking-wide uppercase select-none"
 				>
 					Rodapé
-				</summary>
-				<div class="mt-2 grid grid-cols-3 gap-2">
-					<input
-						class={inputClass}
-						type="text"
-						placeholder="Esquerda"
-						value={footer.left ?? ''}
-						oninput={(e) =>
-							updateFooter('left', (e.currentTarget as HTMLInputElement).value)}
-					/>
-					<input
-						class={inputClass}
-						type="text"
-						placeholder="Centro"
-						value={footer.center ?? ''}
-						oninput={(e) =>
-							updateFooter(
-								'center',
-								(e.currentTarget as HTMLInputElement).value,
-							)}
-					/>
-					<input
-						class={inputClass}
-						type="text"
-						placeholder="Direita"
-						value={footer.right ?? ''}
-						oninput={(e) =>
-							updateFooter(
-								'right',
-								(e.currentTarget as HTMLInputElement).value,
-							)}
-					/>
-				</div>
-			</details>
+				</Collapsible.Trigger>
+				<Collapsible.Content>
+					<div class="mt-2 grid grid-cols-3 gap-2">
+						<Input
+							class={compactInputClass}
+							type="text"
+							placeholder="Esquerda"
+							value={footer.left ?? ''}
+							oninput={(e) =>
+								updateFooter('left', (e.currentTarget as HTMLInputElement).value)}
+						/>
+						<Input
+							class={compactInputClass}
+							type="text"
+							placeholder="Centro"
+							value={footer.center ?? ''}
+							oninput={(e) =>
+								updateFooter(
+									'center',
+									(e.currentTarget as HTMLInputElement).value,
+								)}
+						/>
+						<Input
+							class={compactInputClass}
+							type="text"
+							placeholder="Direita"
+							value={footer.right ?? ''}
+							oninput={(e) =>
+								updateFooter(
+									'right',
+									(e.currentTarget as HTMLInputElement).value,
+								)}
+						/>
+					</div>
+				</Collapsible.Content>
+			</Collapsible.Root>
 			<div
 				class="mt-2 grid grid-cols-3 gap-2 font-serif text-[11px] text-stone-500"
 				aria-hidden="true"

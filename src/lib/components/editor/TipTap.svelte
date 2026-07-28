@@ -1,13 +1,14 @@
 <script lang="ts">
-	import Braces from "lucide-svelte/icons/braces";
+	import Braces from "@lucide/svelte/icons/braces";
 	import { onDestroy, onMount } from "svelte";
 	import { Editor, EditorContent } from "svelte-tiptap";
-	import { createEditorExtensions } from "./createExtensions";
-	import { demoContent } from "./demoContent";
+	import { Button } from "$lib/components/ui/button";
+	import { createEditorExtensions } from "$lib/editor/createExtensions";
+	import { demoContent } from "$lib/editor/demoContent";
+	import { A4_PREVIEW_WIDTH_PX } from "$lib/editor/types";
 	import EditorSidebar from "./EditorSidebar.svelte";
 	import JsonPanel from "./JsonPanel.svelte";
 	import TextFormattingBubbleMenu from "./TextFormattingBubbleMenu.svelte";
-	import { A4_PREVIEW_WIDTH_PX } from "./types";
 
 	let editor = $state<Editor | null>(null);
 	let editorRevision = $state(0);
@@ -45,40 +46,38 @@
 </script>
 
 <div
-	class="min-h-screen bg-stone-300"
+	class="min-h-screen bg-neutral-100"
 	style="--editor-chrome-height: {chromeHeight}px"
 >
 	{#if editor}
 		<div
 			bind:clientHeight={chromeHeight}
-			class="sticky top-0 z-20 border-b border-stone-200/80 bg-[#f7f4ef]/95 shadow-sm backdrop-blur-md"
+			class="bg-background/95 sticky top-0 z-20 border-b border-border shadow-sm backdrop-blur-md"
 		>
 			<div class="flex items-center justify-between gap-3 px-4 py-2">
 				<div>
-					<p
-						class="font-serif text-sm font-semibold tracking-tight text-stone-800"
-					>
+					<p class="font-heading text-sm font-semibold tracking-tight text-foreground">
 						Materialize
 					</p>
-					<p class="text-[11px] text-stone-500">
+					<p class="text-muted-foreground text-[11px]">
 						Editor de materiais didáticos
 					</p>
 				</div>
 				<div class="flex items-center gap-3">
-					<p class="hidden text-[11px] text-stone-400 lg:block">
+					<p class="text-muted-foreground hidden text-[11px] lg:block">
 						Use o handle ··· à esquerda do bloco para inserir, converter ou remover
 					</p>
-					<button
-						type="button"
-						class="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 aria-pressed:border-stone-400 aria-pressed:bg-stone-100 aria-pressed:text-stone-900"
+					<Button
+						variant={jsonPanelOpen ? "secondary" : "outline"}
+						size="sm"
 						aria-pressed={jsonPanelOpen}
 						aria-expanded={jsonPanelOpen}
 						aria-label="Mostrar ou ocultar painel JSON"
 						onclick={() => (jsonPanelOpen = !jsonPanelOpen)}
 					>
-						<Braces size={14} strokeWidth={2} />
+						<Braces class="size-3.5" />
 						JSON
-					</button>
+					</Button>
 				</div>
 			</div>
 		</div>
