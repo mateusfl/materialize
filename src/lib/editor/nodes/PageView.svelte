@@ -182,6 +182,13 @@
 			class="page-body relative min-h-0 flex-1 overflow-hidden font-serif text-[11pt] leading-relaxed text-stone-800"
 			style={bodyPadStyle}
 		>
+			<div
+				class="page-overflow-hint pointer-events-none absolute inset-x-0 bottom-1 z-10 hidden text-center text-[10px] font-medium text-amber-700"
+				contenteditable="false"
+				aria-live="polite"
+			>
+				Conteúdo ultrapassa o espaço da página
+			</div>
 			<NodeViewContent class="page-content min-h-0 outline-none" />
 		</div>
 

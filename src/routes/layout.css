@@ -148,4 +148,18 @@
 	.ProseMirror .editor-aside-layout[data-side="right"] .editor-aside-main {
 		order: 1;
 	}
+
+	.page-node[data-page-has-overflow] .page-body {
+		box-shadow: inset 0 -2px 0 0 rgb(251 191 36 / 0.85);
+	}
+
+	.page-node[data-page-has-overflow] .page-overflow-hint {
+		display: block;
+	}
+
+	.editor-block--overflow {
+		outline: 2px solid rgb(251 191 36);
+		outline-offset: 2px;
+		border-radius: 0.25rem;
+	}
 }

@@ -11,7 +11,7 @@ import {
 } from "./blockDragHandle";
 import { ExtendedDocument } from "./extensions/document";
 import { DragHandleHoverBridge } from "./extensions/dragHandleHoverBridge";
-import { PageReflow } from "./extensions/pageReflow";
+import { PageOverflowIndicator } from "./extensions/pageOverflowIndicator";
 import { SelectPage } from "./extensions/selectPage";
 import { ActivityBlock } from "./nodes/activityBlock";
 import { Aside, AsideLayout, Main } from "./nodes/aside";
@@ -93,7 +93,7 @@ export function createEditorExtensions() {
 		Callout,
 		Figure,
 		ActivityBlock,
-		PageReflow,
+		PageOverflowIndicator,
 		DragHandleHoverBridge,
 		NodeRangeWithoutSelectAll,
 		SelectPage,
