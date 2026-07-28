@@ -91,10 +91,8 @@
 					<TextFormattingBubbleMenu {editor} revision={editorRevision} />
 				</div>
 			</main>
-
-			{#if jsonPanelOpen}
-				<JsonPanel json={jsonPreview} />
-			{/if}
 		</div>
+
+		<JsonPanel bind:open={jsonPanelOpen} json={jsonPreview} />
 	{/if}
 </div>
