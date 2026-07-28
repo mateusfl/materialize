@@ -12,6 +12,7 @@ import {
 import { ExtendedDocument } from "./extensions/document";
 import { DragHandleHoverBridge } from "./extensions/dragHandleHoverBridge";
 import { PageReflow } from "./extensions/pageReflow";
+import { ResizableColumnsCollapse } from "./extensions/resizableColumnsCollapse";
 import { SelectPage } from "./extensions/selectPage";
 import { ActivityBlock } from "./nodes/activityBlock";
 import { Aside, AsideLayout, Main } from "./nodes/aside";
@@ -42,6 +43,14 @@ const NESTED_DRAG_HANDLE = {
 			id: "skipColumnLayout",
 			evaluate: ({ node }: { node: PMNode }) => {
 				if (node.type.name === "columnLayout") return 1000;
+				return 0;
+			},
+		},
+		{
+			// Columns are shells like aside/main — drag the inner blocks, not the cell.
+			id: "skipColumnCells",
+			evaluate: ({ node }: { node: PMNode }) => {
+				if (node.type.name === "column") return 1000;
 				return 0;
 			},
 		},
@@ -94,6 +103,7 @@ export function createEditorExtensions() {
 		Figure,
 		ActivityBlock,
 		PageReflow,
+		ResizableColumnsCollapse,
 		DragHandleHoverBridge,
 		NodeRangeWithoutSelectAll,
 		SelectPage,

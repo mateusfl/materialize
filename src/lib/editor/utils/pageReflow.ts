@@ -12,6 +12,7 @@ import {
 	PAGE_REFLOW_META,
 } from "./pageGeometry";
 import { normalizePageDefaults, normalizePageLayout } from "./pageLayout";
+import { equalWidths } from "./columnWidths";
 
 /** Shared composition id so a reflow cascade joins into one undo event. */
 const REFLOW_HISTORY_COMPOSITION = "page-reflow";
@@ -45,7 +46,10 @@ function findColumnLayout(
 	let pos = pagePos + 1;
 	for (let i = 0; i < page.childCount; i++) {
 		const child = page.child(i);
-		if (child.type.name === "columnLayout") {
+		if (
+			child.type.name === "columnLayout" &&
+			child.attrs.resizable !== true
+		) {
 			return { node: child, pos };
 		}
 		pos += child.nodeSize;
@@ -112,7 +116,14 @@ function createPageWithLayout(
 	);
 	return pageType.create(
 		attrs,
-		layoutType.create({ columns: layout.columns }, Fragment.from(columns)),
+		layoutType.create(
+			{
+				columns: layout.columns,
+				widths: equalWidths(layout.columns),
+				resizable: false,
+			},
+			Fragment.from(columns),
+		),
 	);
 }
 

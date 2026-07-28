@@ -145,6 +145,25 @@ const PEDAGOGICAL_ENTRIES: BlockCatalogEntry[] = [
 		// container the narrow lateral collapses past readability.
 		allowedParents: ["page"],
 	},
+	{
+		id: "resizableColumns",
+		label: "Colunas redimensionáveis",
+		hint: "Duas colunas com divisor arrastável (Notion)",
+		nodeType: "columnLayout",
+		createContent: () => ({
+			type: "columnLayout",
+			attrs: {
+				columns: 2,
+				widths: [0.5, 0.5],
+				resizable: true,
+			},
+			content: [
+				{ type: "column", content: [{ type: "paragraph" }] },
+				{ type: "column", content: [{ type: "paragraph" }] },
+			],
+		}),
+		allowedParents: ["page"],
+	},
 ];
 
 export type BlockCatalogGroup = {
