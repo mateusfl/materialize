@@ -21,7 +21,6 @@
 		type SpacingPreset,
 	} from "$lib/editor/types";
 	import { getScopedPageLayout } from "$lib/editor/utils/pageLayout";
-	import EditorSidebarSection from "./EditorSidebarSection.svelte";
 
 	type Props = {
 		editor: Editor;
@@ -71,7 +70,7 @@
 	}
 </script>
 
-<EditorSidebarSection title="Diagramação">
+<div class="flex flex-col gap-3">
 	<div class="flex flex-col gap-2">
 		<Label class="text-xs">Escopo</Label>
 		<RadioGroup.Root bind:value={layoutScope} class="gap-1.5">
@@ -156,4 +155,4 @@
 			</Select.Content>
 		</Select.Root>
 	</div>
-</EditorSidebarSection>
+</div>

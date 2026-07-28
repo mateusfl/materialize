@@ -1,8 +1,10 @@
 <script lang="ts">
 	import Braces from "@lucide/svelte/icons/braces";
+	import FilePlus from "@lucide/svelte/icons/file-plus";
 	import { onDestroy, onMount } from "svelte";
 	import { Editor, EditorContent } from "svelte-tiptap";
 	import { Button } from "$lib/components/ui/button";
+	import * as Sidebar from "$lib/components/ui/sidebar";
 	import { createEditorExtensions } from "$lib/editor/createExtensions";
 	import { demoContent } from "$lib/editor/demoContent";
 	import { A4_PREVIEW_WIDTH_PX } from "$lib/editor/types";
@@ -45,45 +47,56 @@
 	});
 </script>
 
-<div
-	class="min-h-screen bg-neutral-100"
+<Sidebar.Provider
+	class="min-h-svh bg-neutral-100"
 	style="--editor-chrome-height: {chromeHeight}px"
 >
 	{#if editor}
-		<div
-			bind:clientHeight={chromeHeight}
-			class="bg-background/95 sticky top-0 z-20 border-b border-border shadow-sm backdrop-blur-md"
-		>
-			<div class="flex items-center justify-between gap-3 px-4 py-2">
-				<div>
-					<p class="font-heading text-sm font-semibold tracking-tight text-foreground">
-						Materialize
-					</p>
-					<p class="text-muted-foreground text-[11px]">
-						Editor de materiais didáticos
-					</p>
-				</div>
-				<div class="flex items-center gap-3">
-					<p class="text-muted-foreground hidden text-[11px] lg:block">
-						Use o handle ··· à esquerda do bloco para inserir, converter ou remover
-					</p>
-					<Button
-						variant={jsonPanelOpen ? "secondary" : "outline"}
-						size="sm"
-						aria-pressed={jsonPanelOpen}
-						aria-expanded={jsonPanelOpen}
-						aria-label="Mostrar ou ocultar painel JSON"
-						onclick={() => (jsonPanelOpen = !jsonPanelOpen)}
-					>
-						<Braces class="size-3.5" />
-						JSON
-					</Button>
+		<EditorSidebar {editor} revision={editorRevision} />
+		<Sidebar.Inset class="relative bg-neutral-100">
+			<div
+				bind:clientHeight={chromeHeight}
+				class="bg-background/95 sticky top-0 z-20 border-b border-border shadow-sm backdrop-blur-md"
+			>
+				<div class="flex items-center justify-between gap-3 px-4 py-2">
+					<div class="flex items-center gap-2">
+						<Sidebar.Trigger class="-ms-1" aria-label="Abrir ou fechar painel lateral" />
+						<div>
+							<p class="font-heading text-sm font-semibold tracking-tight text-foreground">
+								Materialize
+							</p>
+							<p class="text-muted-foreground text-[11px]">
+								Editor de materiais didáticos
+							</p>
+						</div>
+					</div>
+					<div class="flex items-center gap-3">
+						<p class="text-muted-foreground hidden text-[11px] lg:block">
+							Use o handle ··· à esquerda do bloco para inserir, converter ou remover
+						</p>
+						<Button
+							variant="outline"
+							size="sm"
+							aria-label="Inserir nova página"
+							onclick={() => editor?.chain().focus().insertPage().run()}
+						>
+							<FilePlus class="size-3.5" />
+							Nova página
+						</Button>
+						<Button
+							variant={jsonPanelOpen ? "secondary" : "outline"}
+							size="sm"
+							aria-pressed={jsonPanelOpen}
+							aria-expanded={jsonPanelOpen}
+							aria-label="Mostrar ou ocultar painel JSON"
+							onclick={() => (jsonPanelOpen = !jsonPanelOpen)}
+						>
+							<Braces class="size-3.5" />
+							JSON
+						</Button>
+					</div>
 				</div>
 			</div>
-		</div>
-
-		<div class="flex">
-			<EditorSidebar {editor} revision={editorRevision} />
 
 			<main class="min-w-0 flex-1">
 				<div class="px-4 py-6">
@@ -91,8 +104,8 @@
 					<TextFormattingBubbleMenu {editor} revision={editorRevision} />
 				</div>
 			</main>
-		</div>
 
-		<JsonPanel bind:open={jsonPanelOpen} json={jsonPreview} />
+			<JsonPanel bind:open={jsonPanelOpen} json={jsonPreview} />
+		</Sidebar.Inset>
 	{/if}
-</div>
+</Sidebar.Provider>
