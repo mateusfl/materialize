@@ -6,6 +6,7 @@
 	import { demoContent } from "./demoContent";
 	import EditorSidebar from "./EditorSidebar.svelte";
 	import JsonPanel from "./JsonPanel.svelte";
+	import TextFormattingBubbleMenu from "./TextFormattingBubbleMenu.svelte";
 	import { A4_PREVIEW_WIDTH_PX } from "./types";
 
 	let editor = $state<Editor | null>(null);
@@ -88,6 +89,7 @@
 			<main class="min-w-0 flex-1">
 				<div class="px-4 py-6">
 					<EditorContent {editor} />
+					<TextFormattingBubbleMenu {editor} revision={editorRevision} />
 				</div>
 			</main>
 
