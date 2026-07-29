@@ -5,7 +5,8 @@
  * 1. Add/adjust fields in `schemas.ts` (attr names stay TipTap-compatible).
  * 2. Groups `style` | `typography` | `spacing` are reserved — flip
  *    `UI_ENABLED_GROUPS` in `types.ts` when those controls ship.
- * 3. Escape hatch: custom `form` snippet on `BlockConfigChrome` without `schema`.
+ * 3. Escape hatch: pass a custom `form` snippet on `BlockConfigChrome`
+ *    alone or together with `schema` (both render in the same Dialog).
  */
 
 export type {
@@ -23,6 +24,8 @@ export {
 	UI_ENABLED_GROUPS,
 } from "./types";
 export {
+	ACTIVITY_CONFIG_SCHEMA,
+	ASIDE_CONFIG_SCHEMA,
 	BLOCK_CONFIG_SCHEMAS,
 	CALLOUT_CONFIG_SCHEMA,
 	FIGURE_CONFIG_SCHEMA,

@@ -216,6 +216,24 @@
 		margin: 0.75rem 0;
 	}
 
+	/*
+	 * NodeView: svelte-tiptap nests contentDOM inside [data-node-view-content].
+	 * Grid the inner div so aside/main sit side-by-side (not stacked).
+	 */
+	.ProseMirror [data-node-view-content].editor-aside-layout {
+		display: block;
+		width: 100%;
+		margin: 0.75rem 0;
+	}
+
+	.ProseMirror [data-node-view-content].editor-aside-layout > div {
+		display: grid;
+		grid-template-columns: var(--aside-grid-columns, 1fr 3fr);
+		column-gap: 0.85rem;
+		align-items: start;
+		width: 100%;
+	}
+
 	.ProseMirror .editor-aside-cell {
 		min-width: 0;
 		min-height: 3rem;
@@ -247,6 +265,10 @@
 	}
 
 	.ProseMirror .editor-aside-layout[data-side="right"] {
+		grid-template-columns: var(--aside-grid-columns-rev, 3fr 1fr);
+	}
+
+	.ProseMirror [data-node-view-content].editor-aside-layout[data-side="right"] > div {
 		grid-template-columns: var(--aside-grid-columns-rev, 3fr 1fr);
 	}
 

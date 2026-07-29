@@ -12,6 +12,7 @@
 		type BlockConfigSchema,
 		type BlockConfigValues,
 	} from '$lib/editor/blockConfig';
+	import { cn } from '$lib/utils';
 
 	type Props = {
 		title: string;
@@ -24,6 +25,8 @@
 		form?: Snippet;
 		schema?: BlockConfigSchema;
 		nodeAttrs?: Record<string, unknown>;
+		/** Extra classes for the floating Settings button (position overrides via twMerge). */
+		settingsClass?: string;
 	};
 
 	let {
@@ -37,6 +40,7 @@
 		form,
 		schema,
 		nodeAttrs,
+		settingsClass,
 	}: Props = $props();
 
 	let draft = $state<BlockConfigValues>({});
@@ -97,7 +101,10 @@
 		contenteditable="false"
 		aria-label="Configurar bloco"
 		data-state={open ? 'open' : 'closed'}
-		class="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+		class={cn(
+			'absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100',
+			settingsClass,
+		)}
 		onpointerdown={(e) => e.preventDefault()}
 		onclick={(e) => {
 			e.preventDefault();
@@ -119,7 +126,8 @@
 			<div class="flex flex-col gap-3">
 				{#if schema}
 					<BlockConfigForm {schema} bind:values={draft} errors={fieldErrors} />
-				{:else if form}
+				{/if}
+				{#if form}
 					{@render form()}
 				{/if}
 			</div>

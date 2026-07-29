@@ -1,6 +1,12 @@
 import {
+	ASIDE_RATIO_LABELS,
+	ASIDE_RATIOS,
+	ASIDE_SIDE_LABELS,
+	ASIDE_SIDES,
 	CALLOUT_LABELS,
 	CALLOUT_VARIANTS,
+	type AsideRatio,
+	type AsideSide,
 	type CalloutVariant,
 } from "../types";
 import type { BlockConfigSchema } from "./types";
@@ -74,9 +80,63 @@ export const CALLOUT_CONFIG_SCHEMA = {
 	],
 } as const satisfies BlockConfigSchema;
 
+export const ACTIVITY_CONFIG_SCHEMA = {
+	nodeType: "activityBlock",
+	title: "Configurar atividade",
+	description: "Título e itens abertos da atividade.",
+	fields: [
+		{
+			key: "title",
+			attr: "title",
+			group: "content",
+			control: "text",
+			label: "Título",
+			required: false,
+			default: "Agora é com você",
+			placeholder: "Título da atividade",
+		},
+	],
+} as const satisfies BlockConfigSchema;
+
+export const ASIDE_CONFIG_SCHEMA = {
+	nodeType: "asideLayout",
+	title: "Configurar seção com lateral",
+	description: "Lado e proporção da coluna lateral.",
+	fields: [
+		{
+			key: "side",
+			attr: "side",
+			group: "content",
+			control: "enum",
+			label: "Lado da lateral",
+			required: true,
+			default: "left",
+			enumValues: ASIDE_SIDES.map((value) => ({
+				value,
+				label: ASIDE_SIDE_LABELS[value as AsideSide],
+			})),
+		},
+		{
+			key: "ratio",
+			attr: "ratio",
+			group: "content",
+			control: "enum",
+			label: "Proporção",
+			required: true,
+			default: "1-3",
+			enumValues: ASIDE_RATIOS.map((value) => ({
+				value,
+				label: ASIDE_RATIO_LABELS[value as AsideRatio],
+			})),
+		},
+	],
+} as const satisfies BlockConfigSchema;
+
 export const BLOCK_CONFIG_SCHEMAS = {
 	figure: FIGURE_CONFIG_SCHEMA,
 	callout: CALLOUT_CONFIG_SCHEMA,
+	activityBlock: ACTIVITY_CONFIG_SCHEMA,
+	asideLayout: ASIDE_CONFIG_SCHEMA,
 } as const satisfies Record<string, BlockConfigSchema>;
 
 export type BlockConfigNodeType = keyof typeof BLOCK_CONFIG_SCHEMAS;

@@ -1,11 +1,13 @@
 import { mergeAttributes, Node } from "@tiptap/core";
 import type { Schema } from "@tiptap/pm/model";
+import { SvelteNodeViewRenderer } from "svelte-tiptap";
 import {
 	type AsideRatio,
 	type AsideSide,
 	isAsideRatio,
 	isAsideSide,
 } from "../types";
+import AsideLayoutView from "./AsideLayoutView.svelte";
 
 export type AsideLayoutAttrs = {
 	side: AsideSide;
@@ -117,6 +119,10 @@ export const AsideLayout = Node.create({
 
 	parseHTML() {
 		return [{ tag: 'div[data-type="aside-layout"]' }];
+	},
+
+	addNodeView() {
+		return SvelteNodeViewRenderer(AsideLayoutView);
 	},
 
 	renderHTML({ node, HTMLAttributes }) {

@@ -50,8 +50,39 @@ describe("blockConfig round-trip", () => {
 		expect(result.errors.alt).toBeTruthy();
 	});
 
-	test("schemas exist for figure and callout", () => {
+	test("schemas exist for figure, callout, activity and aside", () => {
 		expect(BLOCK_CONFIG_SCHEMAS.figure.nodeType).toBe("figure");
 		expect(BLOCK_CONFIG_SCHEMAS.callout.nodeType).toBe("callout");
+		expect(BLOCK_CONFIG_SCHEMAS.activityBlock.nodeType).toBe("activityBlock");
+		expect(BLOCK_CONFIG_SCHEMAS.asideLayout.nodeType).toBe("asideLayout");
+	});
+
+	test("activity title round-trip and defaults", () => {
+		const values = readBlockConfig("activityBlock", { title: "Exercício 1" });
+		expect(values).toEqual({ title: "Exercício 1" });
+		expect(writeBlockConfig("activityBlock", values)).toEqual({
+			title: "Exercício 1",
+		});
+
+		const defaults = readBlockConfig("activityBlock", {});
+		expect(defaults.title).toBe("Agora é com você");
+	});
+
+	test("aside side/ratio round-trip and invalid enum fallback", () => {
+		const values = readBlockConfig("asideLayout", {
+			side: "right",
+			ratio: "1-2",
+		});
+		expect(values).toEqual({ side: "right", ratio: "1-2" });
+		expect(writeBlockConfig("asideLayout", values)).toEqual({
+			side: "right",
+			ratio: "1-2",
+		});
+
+		const fallback = readBlockConfig("asideLayout", {
+			side: "middle",
+			ratio: "2-2",
+		});
+		expect(fallback).toEqual({ side: "left", ratio: "1-3" });
 	});
 });

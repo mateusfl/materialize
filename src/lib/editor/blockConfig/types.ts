@@ -5,8 +5,8 @@
  * - Add a field to a schema in `schemas.ts` (key/attr/group/control/label/default).
  * - Groups `style` | `typography` | `spacing` are reserved; enable in UI via
  *   `UI_ENABLED_GROUPS` when those editors ship.
- * - Escape hatch: omit `schema` on `BlockConfigChrome` and pass a custom `form`
- *   snippet (same draft/Salvar/Cancelar chrome).
+ * - Escape hatch: pass a custom `form` snippet on `BlockConfigChrome` alone
+ *   or together with `schema` (same draft/Salvar/Cancelar chrome).
  */
 
 export const BLOCK_CONFIG_GROUPS = [
