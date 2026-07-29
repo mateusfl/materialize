@@ -10,12 +10,15 @@
 	import { A4_PREVIEW_WIDTH_PX } from "$lib/editor/types";
 	import EditorSidebar from "./EditorSidebar.svelte";
 	import JsonPanel from "./JsonPanel.svelte";
+	import PageSettingsSidebar from "./PageSettingsSidebar.svelte";
 	import TextFormattingBubbleMenu from "./TextFormattingBubbleMenu.svelte";
 
 	let editor = $state<Editor | null>(null);
 	let editorRevision = $state(0);
 	let chromeHeight = $state(0);
 	let jsonPanelOpen = $state(false);
+	let pageSettingsOpen = $state(false);
+	let pageSettingsPos = $state(0);
 
 	const canvasMaxWidth = A4_PREVIEW_WIDTH_PX + 48;
 
@@ -35,12 +38,39 @@
 					style: `max-width: ${canvasMaxWidth}px`,
 				},
 			},
-			onTransaction: () => {
+			onTransaction: ({ editor: ed }) => {
 				editorRevision++;
+				if (!pageSettingsOpen) return;
+				const page = ed.state.doc.nodeAt(pageSettingsPos);
+				if (page?.type.name === "page") return;
+				pageSettingsOpen = false;
+				ed.storage.pageSettingsUi.activePagePos = null;
 			},
 		});
+
+		const storage = instance.storage.pageSettingsUi;
+		storage.openPageSettings = (pos: number) => {
+			pageSettingsPos = pos;
+			storage.activePagePos = pos;
+			pageSettingsOpen = true;
+			// Notify node views (settingsActive) without mutating doc content.
+			instance.view.dispatch(
+				instance.state.tr.setMeta("pageSettingsUi", { activePagePos: pos }),
+			);
+		};
+
 		editor = instance;
 	});
+
+	function onPageSettingsOpenChange(open: boolean) {
+		pageSettingsOpen = open;
+		if (!editor) return;
+		const activePagePos = open ? pageSettingsPos : null;
+		editor.storage.pageSettingsUi.activePagePos = activePagePos;
+		editor.view.dispatch(
+			editor.state.tr.setMeta("pageSettingsUi", { activePagePos }),
+		);
+	}
 
 	onDestroy(() => {
 		editor?.destroy();
@@ -56,7 +86,7 @@
 		<Sidebar.Inset class="relative bg-neutral-100">
 			<div
 				bind:clientHeight={chromeHeight}
-				class="bg-background/95 sticky top-0 z-20 border-b border-border shadow-sm backdrop-blur-md"
+				class="bg-background/95 sticky top-0 z-30 border-b border-border shadow-sm backdrop-blur-md"
 			>
 				<div class="flex items-center justify-between gap-3 px-4 py-2">
 					<div class="flex items-center gap-2">
@@ -107,5 +137,19 @@
 
 			<JsonPanel bind:open={jsonPanelOpen} json={jsonPreview} />
 		</Sidebar.Inset>
+		<!-- nested=contents: context only — avoids a second w-full wrapper stealing layout -->
+		<Sidebar.Provider
+			open={pageSettingsOpen}
+			onOpenChange={onPageSettingsOpenChange}
+			enableCookie={false}
+			enableShortcut={false}
+			nested
+		>
+			<PageSettingsSidebar
+				{editor}
+				revision={editorRevision}
+				pagePos={pageSettingsPos}
+			/>
+		</Sidebar.Provider>
 	{/if}
 </Sidebar.Provider>

@@ -5,17 +5,23 @@ import { SvelteNodeViewRenderer } from "svelte-tiptap";
 import {
 	emptyFooter,
 	emptyHeader,
+	type FooterConfig,
+	type HeaderConfig,
 	type LayoutApplyScope,
-	marginMmFromPreset,
+	type MarginMm,
 	type PageDefaults,
 	type PageLayout,
+	type TypographyScale,
 } from "../types";
 import { buildPageContentForColumns } from "../utils/columnStructure";
 import {
 	findPageDepth,
 	mergePageLayout,
+	mergeTypography,
+	normalizeMarginMm,
 	normalizePageDefaults,
 	normalizePageLayout,
+	normalizeTypography,
 } from "../utils/pageLayout";
 import PageView from "./PageView.svelte";
 
@@ -25,27 +31,45 @@ function applyLayoutToPageNode(
 	pagePos: number,
 	next: PageLayout,
 	columnsChanged: boolean,
+	options?: { writeLayoutAttr?: boolean },
 ) {
+	const writeLayoutAttr = options?.writeLayoutAttr !== false;
+	const nextAttrs = writeLayoutAttr
+		? { ...page.attrs, layout: next }
+		: { ...page.attrs };
+
 	if (columnsChanged) {
 		const content = buildPageContentForColumns(
 			tr.doc.type.schema,
 			page,
 			next.columns,
 		);
-		const nextPage = page.type.create({ ...page.attrs, layout: next }, content);
+		const nextPage = page.type.create(nextAttrs, content);
 		tr.replaceWith(pagePos, pagePos + page.nodeSize, nextPage);
 		return;
 	}
 
+	if (!writeLayoutAttr) return;
+
+	tr.setNodeMarkup(pagePos, undefined, nextAttrs);
+}
+
+function updatePageAtPos(
+	tr: Transaction,
+	pagePos: number,
+	partial: Record<string, unknown>,
+) {
+	const page = tr.doc.nodeAt(pagePos);
+	if (page?.type.name !== "page") return;
+
 	tr.setNodeMarkup(pagePos, undefined, {
 		...page.attrs,
-		layout: next,
+		...partial,
 	});
 }
 
 export const Page = Node.create({
 	name: "page",
-	// Intentionally NOT in group "block" — pages only nest under doc (content: page+).
 	content: "block+",
 	defining: true,
 	isolating: true,
@@ -77,6 +101,43 @@ export const Page = Node.create({
 						"data-layout": JSON.stringify(
 							normalizePageLayout(attributes.layout),
 						),
+					};
+				},
+			},
+			marginMm: {
+				default: null as MarginMm | null,
+				parseHTML: (element) => {
+					const raw = element.getAttribute("data-margin-mm");
+					if (!raw) return null;
+					try {
+						const parsed = JSON.parse(raw);
+						return normalizeMarginMm(parsed, { top: 0, right: 0, bottom: 0, left: 0 });
+					} catch {
+						return null;
+					}
+				},
+				renderHTML: (attributes) => {
+					if (!attributes.marginMm) return {};
+					return {
+						"data-margin-mm": JSON.stringify(attributes.marginMm),
+					};
+				},
+			},
+			typography: {
+				default: null as Partial<TypographyScale> | null,
+				parseHTML: (element) => {
+					const raw = element.getAttribute("data-typography");
+					if (!raw) return null;
+					try {
+						return JSON.parse(raw);
+					} catch {
+						return null;
+					}
+				},
+				renderHTML: (attributes) => {
+					if (!attributes.typography) return {};
+					return {
+						"data-typography": JSON.stringify(attributes.typography),
 					};
 				},
 			},
@@ -112,16 +173,13 @@ export const Page = Node.create({
 					const paragraph = state.schema.nodes.paragraph?.create();
 					if (!paragraph) return false;
 
+					// Inherit from pageDefaults: keep overrides null/empty so global edits apply.
 					const attrs = {
-						header: {
-							...emptyHeader(),
-							...defaults.header,
-						},
-						footer: {
-							...emptyFooter(),
-							...defaults.footer,
-						},
-						layout: { ...defaults.layout },
+						header: emptyHeader(),
+						footer: emptyFooter(),
+						layout: null,
+						marginMm: null,
+						typography: null,
 					};
 
 					const shell = state.schema.nodes.page.create(attrs, paragraph);
@@ -147,14 +205,25 @@ export const Page = Node.create({
 						.run();
 				},
 			deletePage:
-				() =>
+				(pos?: number) =>
 				({ state, dispatch, tr }) => {
-					const { $from } = state.selection;
-					const pageDepth = findPageDepth($from);
-					if (pageDepth === -1) return false;
+					let pageDepth = -1;
+					let pageStart = -1;
 
-					const page = $from.node(pageDepth);
-					const pageStart = $from.before(pageDepth);
+					if (typeof pos === "number") {
+						const page = state.doc.nodeAt(pos);
+						if (page?.type.name !== "page") return false;
+						pageStart = pos;
+					} else {
+						const { $from } = state.selection;
+						pageDepth = findPageDepth($from);
+						if (pageDepth === -1) return false;
+						pageStart = $from.before(pageDepth);
+					}
+
+					const page = state.doc.nodeAt(pageStart);
+					if (!page || page.type.name !== "page") return false;
+
 					const pageCount = state.doc.childCount;
 					if (pageCount <= 1) return false;
 
@@ -163,10 +232,36 @@ export const Page = Node.create({
 					}
 					return true;
 				},
+			setPageDefaults:
+				(partial: Partial<PageDefaults>) =>
+				({ state, dispatch, tr }) => {
+					const defaults = normalizePageDefaults(state.doc.attrs.pageDefaults);
+					const next: PageDefaults = {
+						...defaults,
+						...partial,
+						layout: partial.layout
+							? mergePageLayout(defaults.layout, partial.layout)
+							: defaults.layout,
+						marginMm: partial.marginMm
+							? normalizeMarginMm(partial.marginMm, defaults.marginMm)
+							: defaults.marginMm,
+						typography: partial.typography
+							? mergeTypography(defaults.typography, partial.typography)
+							: defaults.typography,
+						header: { ...defaults.header, ...(partial.header ?? {}) },
+						footer: { ...defaults.footer, ...(partial.footer ?? {}) },
+					};
+
+					if (dispatch) {
+						tr.setDocAttribute("pageDefaults", next);
+						dispatch(tr);
+					}
+					return true;
+				},
 			setPageLayout:
 				(
 					partial: Partial<PageLayout>,
-					options?: { scope?: LayoutApplyScope },
+					options?: { scope?: LayoutApplyScope; pagePos?: number },
 				) =>
 				({ state, dispatch, tr }) => {
 					const scope: LayoutApplyScope = options?.scope ?? "page";
@@ -182,7 +277,6 @@ export const Page = Node.create({
 							tr.setDocAttribute("pageDefaults", {
 								...defaults,
 								layout: next,
-								marginMm: marginMmFromPreset(next.marginPreset),
 							});
 
 							const pages: { node: PMNode; pos: number }[] = [];
@@ -198,15 +292,17 @@ export const Page = Node.create({
 								const currentPage = tr.doc.nodeAt(mappedPos);
 								if (currentPage?.type.name !== "page") continue;
 
-								const pageColumns = currentPage.attrs.layout
-									? normalizePageLayout(currentPage.attrs.layout).columns
-									: defaults.layout.columns;
+								// Pages with an explicit layout override keep their own columns.
+								if (currentPage.attrs.layout != null) continue;
+
+								const pageColumns = defaults.layout.columns;
 								applyLayoutToPageNode(
 									tr,
 									currentPage,
 									mappedPos,
 									next,
 									columnsChanged || pageColumns !== next.columns,
+									{ writeLayoutAttr: false },
 								);
 							}
 							dispatch(tr);
@@ -214,22 +310,201 @@ export const Page = Node.create({
 						return true;
 					}
 
-					const { $from } = state.selection;
-					const pageDepth = findPageDepth($from);
-					if (pageDepth === -1) return false;
+					let pagePos = options?.pagePos;
+					let page: PMNode | null = null;
 
-					const page = $from.node(pageDepth);
+					if (typeof pagePos === "number") {
+						page = state.doc.nodeAt(pagePos) ?? null;
+					} else {
+						const { $from } = state.selection;
+						const pageDepth = findPageDepth($from);
+						if (pageDepth === -1) return false;
+						page = $from.node(pageDepth);
+						pagePos = $from.before(pageDepth);
+					}
+
+					if (!page || page.type.name !== "page" || typeof pagePos !== "number") {
+						return false;
+					}
+
 					const current = page.attrs.layout
 						? normalizePageLayout(page.attrs.layout)
 						: { ...defaults.layout };
 					const next = mergePageLayout(current, partial);
-					const pagePos = $from.before(pageDepth);
 					const columnsChanged =
 						partial.columns !== undefined &&
 						partial.columns !== current.columns;
 
 					if (dispatch) {
 						applyLayoutToPageNode(tr, page, pagePos, next, columnsChanged);
+						dispatch(tr);
+					}
+					return true;
+				},
+			setPageMargins:
+				(
+					partial: Partial<MarginMm>,
+					options?: { scope?: LayoutApplyScope; pagePos?: number },
+				) =>
+				({ state, dispatch, tr }) => {
+					const scope: LayoutApplyScope = options?.scope ?? "page";
+					const defaults = normalizePageDefaults(state.doc.attrs.pageDefaults);
+
+					if (scope === "global") {
+						const marginMm = normalizeMarginMm(partial, defaults.marginMm);
+						if (dispatch) {
+							tr.setDocAttribute("pageDefaults", {
+								...defaults,
+								marginMm,
+							});
+							dispatch(tr);
+						}
+						return true;
+					}
+
+					let pagePos = options?.pagePos;
+					let page: PMNode | null = null;
+
+					if (typeof pagePos === "number") {
+						page = state.doc.nodeAt(pagePos) ?? null;
+					} else {
+						const { $from } = state.selection;
+						const pageDepth = findPageDepth($from);
+						if (pageDepth === -1) return false;
+						page = $from.node(pageDepth);
+						pagePos = $from.before(pageDepth);
+					}
+
+					if (!page || page.type.name !== "page" || typeof pagePos !== "number") {
+						return false;
+					}
+
+					const current = normalizeMarginMm(
+						page.attrs.marginMm ?? {},
+						defaults.marginMm,
+					);
+					const marginMm = normalizeMarginMm(partial, current);
+
+					if (dispatch) {
+						updatePageAtPos(tr, pagePos, { marginMm });
+						dispatch(tr);
+					}
+					return true;
+				},
+			setPageTypography:
+				(
+					partial: Partial<TypographyScale>,
+					options?: { scope?: LayoutApplyScope; pagePos?: number },
+				) =>
+				({ state, dispatch, tr }) => {
+					const scope: LayoutApplyScope = options?.scope ?? "page";
+					const defaults = normalizePageDefaults(state.doc.attrs.pageDefaults);
+
+					if (scope === "global") {
+						const typography = mergeTypography(defaults.typography, partial);
+						if (dispatch) {
+							tr.setDocAttribute("pageDefaults", {
+								...defaults,
+								typography,
+							});
+							dispatch(tr);
+						}
+						return true;
+					}
+
+					let pagePos = options?.pagePos;
+					let page: PMNode | null = null;
+
+					if (typeof pagePos === "number") {
+						page = state.doc.nodeAt(pagePos) ?? null;
+					} else {
+						const { $from } = state.selection;
+						const pageDepth = findPageDepth($from);
+						if (pageDepth === -1) return false;
+						page = $from.node(pageDepth);
+						pagePos = $from.before(pageDepth);
+					}
+
+					if (!page || page.type.name !== "page" || typeof pagePos !== "number") {
+						return false;
+					}
+
+					const current = mergeTypography(
+						defaults.typography,
+						(page.attrs.typography as Partial<TypographyScale> | null) ?? {},
+					);
+					const typography = mergeTypography(current, partial);
+
+					if (dispatch) {
+						updatePageAtPos(tr, pagePos, { typography });
+						dispatch(tr);
+					}
+					return true;
+				},
+			setPageHeader:
+				(
+					partial: Partial<HeaderConfig>,
+					options?: { pagePos?: number },
+				) =>
+				({ state, dispatch, tr }) => {
+					let pagePos = options?.pagePos;
+					let page: PMNode | null = null;
+
+					if (typeof pagePos === "number") {
+						page = state.doc.nodeAt(pagePos) ?? null;
+					} else {
+						const { $from } = state.selection;
+						const pageDepth = findPageDepth($from);
+						if (pageDepth === -1) return false;
+						page = $from.node(pageDepth);
+						pagePos = $from.before(pageDepth);
+					}
+
+					if (!page || page.type.name !== "page" || typeof pagePos !== "number") {
+						return false;
+					}
+
+					const header = {
+						...(page.attrs.header as HeaderConfig),
+						...partial,
+					};
+
+					if (dispatch) {
+						updatePageAtPos(tr, pagePos, { header });
+						dispatch(tr);
+					}
+					return true;
+				},
+			setPageFooter:
+				(
+					partial: Partial<FooterConfig>,
+					options?: { pagePos?: number },
+				) =>
+				({ state, dispatch, tr }) => {
+					let pagePos = options?.pagePos;
+					let page: PMNode | null = null;
+
+					if (typeof pagePos === "number") {
+						page = state.doc.nodeAt(pagePos) ?? null;
+					} else {
+						const { $from } = state.selection;
+						const pageDepth = findPageDepth($from);
+						if (pageDepth === -1) return false;
+						page = $from.node(pageDepth);
+						pagePos = $from.before(pageDepth);
+					}
+
+					if (!page || page.type.name !== "page" || typeof pagePos !== "number") {
+						return false;
+					}
+
+					const footer = {
+						...(page.attrs.footer as FooterConfig),
+						...partial,
+					};
+
+					if (dispatch) {
+						updatePageAtPos(tr, pagePos, { footer });
 						dispatch(tr);
 					}
 					return true;
@@ -242,10 +517,27 @@ declare module "@tiptap/core" {
 	interface Commands<ReturnType> {
 		page: {
 			insertPage: () => ReturnType;
-			deletePage: () => ReturnType;
+			deletePage: (pos?: number) => ReturnType;
+			setPageDefaults: (partial: Partial<PageDefaults>) => ReturnType;
 			setPageLayout: (
 				partial: Partial<PageLayout>,
-				options?: { scope?: LayoutApplyScope },
+				options?: { scope?: LayoutApplyScope; pagePos?: number },
+			) => ReturnType;
+			setPageMargins: (
+				partial: Partial<MarginMm>,
+				options?: { scope?: LayoutApplyScope; pagePos?: number },
+			) => ReturnType;
+			setPageTypography: (
+				partial: Partial<TypographyScale>,
+				options?: { scope?: LayoutApplyScope; pagePos?: number },
+			) => ReturnType;
+			setPageHeader: (
+				partial: Partial<HeaderConfig>,
+				options?: { pagePos?: number },
+			) => ReturnType;
+			setPageFooter: (
+				partial: Partial<FooterConfig>,
+				options?: { pagePos?: number },
 			) => ReturnType;
 		};
 	}

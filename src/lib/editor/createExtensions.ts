@@ -11,6 +11,7 @@ import {
 } from "./blockDragHandle";
 import { ExtendedDocument } from "./extensions/document";
 import { DragHandleHoverBridge } from "./extensions/dragHandleHoverBridge";
+import { PageSettingsUi } from "./extensions/pageSettingsUi";
 import { PageOverflowIndicator } from "./extensions/pageOverflowIndicator";
 import { ResizableColumnsCollapse } from "./extensions/resizableColumnsCollapse";
 import { SelectPage } from "./extensions/selectPage";
@@ -103,6 +104,7 @@ export function createEditorExtensions() {
 		Figure,
 		ActivityBlock,
 		PageOverflowIndicator,
+		PageSettingsUi,
 		ResizableColumnsCollapse,
 		DragHandleHoverBridge,
 		NodeRangeWithoutSelectAll,

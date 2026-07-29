@@ -54,6 +54,44 @@ export type PageLayout = {
 	spacingPreset: SpacingPreset;
 };
 
+export const HEADING_WEIGHTS = ["semibold", "bold"] as const;
+export type HeadingWeight = (typeof HEADING_WEIGHTS)[number];
+
+export const BODY_WEIGHTS = ["regular", "medium"] as const;
+export type BodyWeight = (typeof BODY_WEIGHTS)[number];
+
+export type TypographyEntry = {
+	sizePx: number;
+	weight: HeadingWeight | BodyWeight;
+};
+
+export type TypographyScale = {
+	h1: TypographyEntry & { weight: HeadingWeight };
+	h2: TypographyEntry & { weight: HeadingWeight };
+	h3: TypographyEntry & { weight: HeadingWeight };
+	h4: TypographyEntry & { weight: HeadingWeight };
+	body: TypographyEntry & { weight: BodyWeight };
+};
+
+export const TYPOGRAPHY_LEVELS = ["h1", "h2", "h3", "h4", "body"] as const;
+export type TypographyLevel = (typeof TYPOGRAPHY_LEVELS)[number];
+
+export const DEFAULT_TYPOGRAPHY: TypographyScale = {
+	h1: { sizePx: 26, weight: "bold" },
+	h2: { sizePx: 22, weight: "semibold" },
+	h3: { sizePx: 17, weight: "semibold" },
+	h4: { sizePx: 15, weight: "semibold" },
+	body: { sizePx: 14, weight: "regular" },
+};
+
+export type PageAttrs = {
+	layout?: PageLayout | null;
+	marginMm?: MarginMm | null;
+	typography?: Partial<TypographyScale> | null;
+	header?: HeaderConfig;
+	footer?: FooterConfig;
+};
+
 export const LAYOUT_APPLY_SCOPES = ["page", "global"] as const;
 export type LayoutApplyScope = (typeof LAYOUT_APPLY_SCOPES)[number];
 
@@ -73,6 +111,7 @@ export type PageDefaults = {
 	format: "A4";
 	marginMm: MarginMm;
 	layout: PageLayout;
+	typography: TypographyScale;
 	header: HeaderConfig;
 	footer: FooterConfig;
 };
@@ -138,10 +177,24 @@ export function marginMmFromPreset(preset: MarginPreset): MarginMm {
 	return { top: mm, right: mm, bottom: mm, left: mm };
 }
 
+export const DEFAULT_MARGIN_MM: MarginMm = {
+	top: 5,
+	right: 5,
+	bottom: 10,
+	left: 5,
+};
+
 export const DEFAULT_PAGE_DEFAULTS: PageDefaults = {
 	format: "A4",
-	marginMm: marginMmFromPreset(DEFAULT_PAGE_LAYOUT.marginPreset),
+	marginMm: { ...DEFAULT_MARGIN_MM },
 	layout: { ...DEFAULT_PAGE_LAYOUT },
+	typography: {
+		h1: { ...DEFAULT_TYPOGRAPHY.h1 },
+		h2: { ...DEFAULT_TYPOGRAPHY.h2 },
+		h3: { ...DEFAULT_TYPOGRAPHY.h3 },
+		h4: { ...DEFAULT_TYPOGRAPHY.h4 },
+		body: { ...DEFAULT_TYPOGRAPHY.body },
+	},
 	header: {
 		left: "Matemática · 6º ano",
 		center: "",

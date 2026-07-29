@@ -17,10 +17,22 @@
 		class: className,
 		style,
 		children,
+		/** Persist open state in a cookie. Disable for nested/controlled sidebars. */
+		enableCookie = true,
+		/** Register Ctrl/Cmd+B toggle. Disable on nested providers to avoid double-toggle. */
+		enableShortcut = true,
+		/**
+		 * Nested dual-sidebar: no layout box (`display: contents`) so this provider
+		 * only supplies context and does not steal flex width from the inset.
+		 */
+		nested = false,
 		...restProps
 	}: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
 		open?: boolean;
 		onOpenChange?: (open: boolean) => void;
+		enableCookie?: boolean;
+		enableShortcut?: boolean;
+		nested?: boolean;
 	} = $props();
 
 	const sidebar = setSidebar({
@@ -29,20 +41,29 @@
 			open = value;
 			onOpenChange(value);
 
+			if (!enableCookie) return;
+
 			// This sets the cookie to keep the sidebar state.
 			document.cookie = `${SIDEBAR_COOKIE_NAME}=${open}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
 		},
 	});
+
+	function onWindowKeydown(e: KeyboardEvent) {
+		if (!enableShortcut) return;
+		sidebar.handleShortcutKeydown(e);
+	}
 </script>
 
-<svelte:window onkeydown={sidebar.handleShortcutKeydown} />
+<svelte:window onkeydown={onWindowKeydown} />
 
 <Tooltip.Provider delayDuration={0}>
 	<div
 		data-slot="sidebar-wrapper"
 		style="--sidebar-width: {SIDEBAR_WIDTH}; --sidebar-width-icon: {SIDEBAR_WIDTH_ICON}; {style}"
 		class={cn(
-			"group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full",
+			nested
+				? "contents"
+				: "group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full",
 			className
 		)}
 		bind:this={ref}

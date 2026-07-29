@@ -1,0 +1,750 @@
+<!-- OpenSpec visual reference — not production -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sidebar de página — referência visual</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e8e8e8;
+      color: #1a1a1a;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    /* ── Chrome mock (A4 + triggers) ── */
+    .chrome-mock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .chrome-mock-caption {
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+      max-width: 220px;
+      line-height: 1.4;
+    }
+
+    .a4-outline {
+      position: relative;
+      width: 180px;
+      height: 254px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 2px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .a4-outline .content-line {
+      height: 3px;
+      background: #ebebeb;
+      border-radius: 2px;
+    }
+
+    .a4-outline .content-line:nth-child(1) { width: 90%; }
+    .a4-outline .content-line:nth-child(2) { width: 75%; }
+    .a4-outline .content-line:nth-child(3) { width: 85%; }
+    .a4-outline .content-line:nth-child(4) { width: 60%; }
+    .a4-outline .content-line:nth-child(5) { width: 80%; }
+
+    .page-triggers {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .trigger-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      padding: 0;
+    }
+
+    .trigger-btn:hover {
+      background: #f5f5f5;
+      border-color: #ccc;
+      color: #333;
+    }
+
+    .trigger-btn.active {
+      background: #fef9f6;
+      border-color: #c45c26;
+      color: #c45c26;
+    }
+
+    .trigger-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* ── Sidebar panel ── */
+    .panel {
+      width: 340px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .panel-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #ebebeb;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .section {
+      padding: 16px 20px;
+      border-bottom: 1px solid #ebebeb;
+    }
+
+    .section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    /* ── COLUNAS ── */
+    .columns-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .column-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 8px 10px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .column-card:hover { border-color: #ccc; }
+
+    .column-card.selected {
+      border-color: #c45c26;
+      background: #fef9f6;
+    }
+
+    .column-card .card-label {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .column-card.selected .card-label {
+      color: #c45c26;
+      font-weight: 500;
+    }
+
+    .column-icon {
+      width: 48px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .column-icon .bar {
+      height: 28px;
+      border-radius: 2px;
+      background: #d0d0d0;
+    }
+
+    .column-card.selected .column-icon .bar { background: #e8a882; }
+
+    .column-icon.cols-1 .bar { width: 32px; }
+    .column-icon.cols-2 .bar { width: 14px; }
+    .column-icon.cols-3 .bar { width: 9px; }
+
+    /* ── MARGENS ── */
+    .margins-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 8px 12px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .margin-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .margin-field label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #999;
+    }
+
+    .margin-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #fff;
+      overflow: hidden;
+      width: 56px;
+    }
+
+    .margin-input-wrap input {
+      width: 100%;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 2px;
+      font-family: inherit;
+      -moz-appearance: textfield;
+    }
+
+    .margin-input-wrap input::-webkit-outer-spin-button,
+    .margin-input-wrap input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .margin-input-wrap .spinners {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #eee;
+    }
+
+    .margin-input-wrap .spinners button {
+      border: none;
+      background: #f8f8f8;
+      cursor: pointer;
+      padding: 0 4px;
+      font-size: 8px;
+      line-height: 1;
+      color: #888;
+    }
+
+    .margin-input-wrap .spinners button:hover {
+      background: #eee;
+      color: #333;
+    }
+
+    .page-thumb {
+      width: 52px;
+      height: 68px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+    }
+
+    .page-thumb .line {
+      height: 2px;
+      background: #e0e0e0;
+      border-radius: 1px;
+    }
+
+    .page-thumb .line:nth-child(1) { width: 100%; }
+    .page-thumb .line:nth-child(2) { width: 80%; }
+    .page-thumb .line:nth-child(3) { width: 60%; }
+
+    .margin-top    { grid-column: 2; grid-row: 1; }
+    .margin-left   { grid-column: 1; grid-row: 2; justify-self: end; }
+    .margin-center { grid-column: 2; grid-row: 2; }
+    .margin-right  { grid-column: 3; grid-row: 2; justify-self: start; }
+    .margin-bottom { grid-column: 2; grid-row: 3; }
+
+    /* ── ESCALA TIPOGRÁFICA ── */
+    .type-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .type-row:last-child { margin-bottom: 0; }
+
+    .type-label {
+      width: 36px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .type-label.body-label {
+      font-weight: 400;
+      color: #666;
+      font-size: 12px;
+    }
+
+    .type-size-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .type-size-wrap input {
+      width: 36px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 2px;
+      font-family: inherit;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .type-size-wrap input::-webkit-outer-spin-button,
+    .type-size-wrap input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .type-size-wrap .unit {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .segmented {
+      display: flex;
+      flex: 1;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f5f5f5;
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      padding: 5px 4px;
+      cursor: pointer;
+      color: #888;
+      font-family: inherit;
+      transition: background 0.12s, color 0.12s;
+      white-space: nowrap;
+    }
+
+    .segmented button:hover { color: #555; }
+
+    .segmented button.active {
+      background: #fff;
+      color: #1a1a1a;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px #e0e0e0;
+      border-radius: 5px;
+      margin: 1px;
+    }
+
+    .type-divider {
+      height: 1px;
+      background: #ebebeb;
+      margin: 12px 0;
+    }
+
+    /* ── CABEÇALHO / RODAPÉ ── */
+    .triple-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .text-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .text-field label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .text-field input[type="text"] {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.12s;
+    }
+
+    .text-field input[type="text"]:focus {
+      border-color: #c45c26;
+    }
+
+    .text-field input[type="text"]::placeholder {
+      color: #bbb;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #c45c26;
+      cursor: pointer;
+    }
+
+    .checkbox-row label {
+      font-size: 12px;
+      color: #555;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* ── Footer note ── */
+    .panel-footer {
+      padding: 12px 20px 16px;
+      border-top: 1px solid #ebebeb;
+      background: #fafafa;
+    }
+
+    .panel-footer p {
+      font-size: 11px;
+      color: #999;
+      line-height: 1.45;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Chrome mock: A4 page + top-right triggers -->
+    <div class="chrome-mock">
+      <div class="a4-outline" aria-hidden="true">
+        <div class="page-triggers">
+          <button type="button" class="trigger-btn active" aria-label="Configurações da página" title="Configurações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+          <button type="button" class="trigger-btn" aria-label="Excluir página" title="Excluir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6"/><path d="M14 11v6"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="content-line"></div>
+        <div class="content-line"></div>
+        <div class="content-line"></div>
+        <div class="content-line"></div>
+        <div class="content-line"></div>
+      </div>
+      <p class="chrome-mock-caption">Gatilhos no canto superior direito da página</p>
+    </div>
+
+    <!-- Right-hand page settings sidebar -->
+    <aside class="panel" aria-label="Configurações da página">
+      <header class="panel-header">
+        <div class="panel-title">Página 2</div>
+        <div class="panel-subtitle">Configurações desta página</div>
+      </header>
+
+      <!-- 1. COLUNAS -->
+      <section class="section">
+        <div class="section-label">Colunas</div>
+        <div class="columns-row" role="radiogroup" aria-label="Número de colunas">
+          <button type="button" class="column-card selected" data-columns="1" role="radio" aria-checked="true">
+            <div class="column-icon cols-1"><div class="bar"></div></div>
+            <span class="card-label">1 coluna</span>
+          </button>
+          <button type="button" class="column-card" data-columns="2" role="radio" aria-checked="false">
+            <div class="column-icon cols-2"><div class="bar"></div><div class="bar"></div></div>
+            <span class="card-label">2 colunas</span>
+          </button>
+          <button type="button" class="column-card" data-columns="3" role="radio" aria-checked="false">
+            <div class="column-icon cols-3"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+            <span class="card-label">3 colunas</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. MARGENS -->
+      <section class="section">
+        <div class="section-label">Margens (mm)</div>
+        <div class="margins-grid">
+          <div class="margin-field margin-top">
+            <label for="margin-top">Superior</label>
+            <div class="margin-input-wrap">
+              <input type="number" id="margin-top" value="" placeholder="—" min="0" max="99" />
+              <div class="spinners">
+                <button type="button" data-target="margin-top" data-delta="1" aria-label="Aumentar superior">▲</button>
+                <button type="button" data-target="margin-top" data-delta="-1" aria-label="Diminuir superior">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="margin-field margin-left">
+            <label for="margin-left">Esquerda</label>
+            <div class="margin-input-wrap">
+              <input type="number" id="margin-left" value="" placeholder="—" min="0" max="99" />
+              <div class="spinners">
+                <button type="button" data-target="margin-left" data-delta="1" aria-label="Aumentar esquerda">▲</button>
+                <button type="button" data-target="margin-left" data-delta="-1" aria-label="Diminuir esquerda">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="margin-center">
+            <div class="page-thumb" aria-hidden="true">
+              <div class="line"></div>
+              <div class="line"></div>
+              <div class="line"></div>
+            </div>
+          </div>
+          <div class="margin-field margin-right">
+            <label for="margin-right">Direita</label>
+            <div class="margin-input-wrap">
+              <input type="number" id="margin-right" value="" placeholder="—" min="0" max="99" />
+              <div class="spinners">
+                <button type="button" data-target="margin-right" data-delta="1" aria-label="Aumentar direita">▲</button>
+                <button type="button" data-target="margin-right" data-delta="-1" aria-label="Diminuir direita">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="margin-field margin-bottom">
+            <label for="margin-bottom">Inferior</label>
+            <div class="margin-input-wrap">
+              <input type="number" id="margin-bottom" value="" placeholder="—" min="0" max="99" />
+              <div class="spinners">
+                <button type="button" data-target="margin-bottom" data-delta="1" aria-label="Aumentar inferior">▲</button>
+                <button type="button" data-target="margin-bottom" data-delta="-1" aria-label="Diminuir inferior">▼</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ESCALA TIPOGRÁFICA -->
+      <section class="section">
+        <div class="section-label">Escala tipográfica</div>
+
+        <div class="type-row" data-type="h1">
+          <span class="type-label">H1</span>
+          <div class="type-size-wrap">
+            <input type="number" value="" placeholder="—" min="1" max="200" aria-label="H1 tamanho" />
+            <span class="unit">px</span>
+          </div>
+          <div class="segmented" role="group" aria-label="H1 peso">
+            <button type="button" data-weight="semibold">Semibold</button>
+            <button type="button" data-weight="bold" class="active">Bold</button>
+          </div>
+        </div>
+
+        <div class="type-row" data-type="h2">
+          <span class="type-label">H2</span>
+          <div class="type-size-wrap">
+            <input type="number" value="" placeholder="—" min="1" max="200" aria-label="H2 tamanho" />
+            <span class="unit">px</span>
+          </div>
+          <div class="segmented" role="group" aria-label="H2 peso">
+            <button type="button" data-weight="semibold" class="active">Semibold</button>
+            <button type="button" data-weight="bold">Bold</button>
+          </div>
+        </div>
+
+        <div class="type-row" data-type="h3">
+          <span class="type-label">H3</span>
+          <div class="type-size-wrap">
+            <input type="number" value="" placeholder="—" min="1" max="200" aria-label="H3 tamanho" />
+            <span class="unit">px</span>
+          </div>
+          <div class="segmented" role="group" aria-label="H3 peso">
+            <button type="button" data-weight="semibold" class="active">Semibold</button>
+            <button type="button" data-weight="bold">Bold</button>
+          </div>
+        </div>
+
+        <div class="type-row" data-type="h4">
+          <span class="type-label">H4</span>
+          <div class="type-size-wrap">
+            <input type="number" value="" placeholder="—" min="1" max="200" aria-label="H4 tamanho" />
+            <span class="unit">px</span>
+          </div>
+          <div class="segmented" role="group" aria-label="H4 peso">
+            <button type="button" data-weight="semibold" class="active">Semibold</button>
+            <button type="button" data-weight="bold">Bold</button>
+          </div>
+        </div>
+
+        <div class="type-divider"></div>
+
+        <div class="type-row" data-type="body">
+          <span class="type-label body-label">Body</span>
+          <div class="type-size-wrap">
+            <input type="number" value="" placeholder="—" min="1" max="200" aria-label="Body tamanho" />
+            <span class="unit">px</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Body peso">
+            <button type="button" data-weight="regular" class="active">Regular</button>
+            <button type="button" data-weight="medium">Médio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CABEÇALHO -->
+      <section class="section">
+        <div class="section-label">Cabeçalho</div>
+        <div class="triple-fields">
+          <div class="text-field">
+            <label for="header-left">Esquerda</label>
+            <input type="text" id="header-left" placeholder="Herdar padrão" />
+          </div>
+          <div class="text-field">
+            <label for="header-center">Centro</label>
+            <input type="text" id="header-center" placeholder="Herdar padrão" />
+          </div>
+          <div class="text-field">
+            <label for="header-right">Direita</label>
+            <input type="text" id="header-right" placeholder="Herdar padrão" />
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="show-page-number" />
+            <label for="show-page-number">Exibir número da página</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RODAPÉ -->
+      <section class="section">
+        <div class="section-label">Rodapé</div>
+        <div class="triple-fields">
+          <div class="text-field">
+            <label for="footer-left">Esquerda</label>
+            <input type="text" id="footer-left" placeholder="Herdar padrão" />
+          </div>
+          <div class="text-field">
+            <label for="footer-center">Centro</label>
+            <input type="text" id="footer-center" placeholder="Herdar padrão" />
+          </div>
+          <div class="text-field">
+            <label for="footer-right">Direita</label>
+            <input type="text" id="footer-right" placeholder="Herdar padrão" />
+          </div>
+        </div>
+      </section>
+
+      <footer class="panel-footer">
+        <p>Campos vazios herdam o padrão do material.</p>
+      </footer>
+    </aside>
+  </div>
+
+  <script>
+    // Column cards
+    document.querySelectorAll('.column-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        document.querySelectorAll('.column-card').forEach(function (c) {
+          c.classList.remove('selected');
+          c.setAttribute('aria-checked', 'false');
+        });
+        card.classList.add('selected');
+        card.setAttribute('aria-checked', 'true');
+      });
+    });
+
+    // Margin spinners
+    document.querySelectorAll('.spinners button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.dataset.target);
+        var delta = parseInt(btn.dataset.delta, 10);
+        var val = parseInt(input.value, 10) || 0;
+        input.value = Math.max(0, val + delta);
+      });
+    });
+
+    // Type weight segmented controls
+    document.querySelectorAll('.type-row .segmented').forEach(function (group) {
+      group.querySelectorAll('button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          group.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        });
+      });
+    });
+
+    // Page trigger buttons (visual toggle only)
+    document.querySelectorAll('.trigger-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.trigger-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
