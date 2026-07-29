@@ -13,24 +13,68 @@
 		@apply outline-none;
 	}
 
+	/* Stable page spacing even when node views remount after column/layout changes */
+	.ProseMirror > .node-page {
+		@apply mb-6;
+	}
+
 	.ProseMirror h1 {
-		@apply mt-6 mb-3 text-3xl font-bold text-stone-900;
+		@apply mt-6 mb-3 text-stone-900;
 	}
 
 	.ProseMirror h2 {
-		@apply mt-5 mb-2 text-2xl font-bold text-stone-900;
+		@apply mt-5 mb-2 text-stone-900;
 	}
 
 	.ProseMirror h3 {
-		@apply mt-4 mb-2 text-xl font-semibold text-stone-800;
+		@apply mt-4 mb-2 text-stone-800;
 	}
 
 	.ProseMirror h4 {
-		@apply mt-3 mb-1.5 text-base font-semibold text-stone-800;
+		@apply mt-3 mb-1.5 text-stone-800;
 	}
 
 	.ProseMirror p {
 		@apply my-2;
+	}
+
+	/*
+	 * Page typography scale — must win over any leftover utility sizes/weights.
+	 * Vars are set on `.page-node` via resolvePageChrome.
+	 */
+	.ProseMirror .page-node .page-content h1 {
+		font-size: var(--page-type-h1-size);
+		font-weight: var(--page-type-h1-weight);
+	}
+
+	.ProseMirror .page-node .page-content h2 {
+		font-size: var(--page-type-h2-size);
+		font-weight: var(--page-type-h2-weight);
+	}
+
+	.ProseMirror .page-node .page-content h3 {
+		font-size: var(--page-type-h3-size);
+		font-weight: var(--page-type-h3-weight);
+	}
+
+	.ProseMirror .page-node .page-content h4 {
+		font-size: var(--page-type-h4-size);
+		font-weight: var(--page-type-h4-weight);
+	}
+
+	.ProseMirror .page-node .page-content p {
+		font-size: var(--page-type-body-size);
+		font-weight: var(--page-type-body-weight);
+	}
+
+	.ProseMirror .page-node header .page-chrome-text {
+		font-size: var(--page-type-header-size);
+		font-weight: var(--page-type-header-weight);
+	}
+
+	.ProseMirror .page-node footer .page-chrome-text {
+		font-size: var(--page-type-footer-size);
+		font-weight: var(--page-type-footer-weight);
 	}
 
 	.ProseMirror ul {

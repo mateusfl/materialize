@@ -83,9 +83,9 @@
 	class="page-node relative mx-auto mb-6 max-w-full"
 	style="{pageStyle}; width: {A4_PREVIEW_WIDTH_PX}px; height: {A4_PREVIEW_HEIGHT_PX}px;"
 >
-	<!-- Outside scale transform so controls stay readable and float over the page. -->
+	<!-- Float beside the page (not over the sheet), vertical column. -->
 	<div
-		class="absolute top-2 right-2 z-10 flex gap-1.5"
+		class="absolute top-2 left-full z-10 ml-2 flex flex-col gap-1.5"
 		contenteditable="false"
 	>
 		<Button
@@ -114,84 +114,64 @@
 		{/if}
 	</div>
 
-	<div
-		class="page-scale-root origin-top-left"
-		style="width: {A4_WIDTH_PX}px; height: {A4_HEIGHT_PX}px; transform: scale({PAGE_PREVIEW_SCALE});"
-	>
+	<!--
+		Keep the unscaled A4 box out of normal flow. CSS transform does not shrink
+		layout size — without this, remounts (e.g. column changes) let the full A4
+		height inflate the node and collapse the gap / misalign the side actions.
+	-->
+	<div class="absolute inset-0 overflow-hidden rounded-sm">
 		<div
-			class="page-shell relative flex flex-col overflow-hidden rounded-sm bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300"
-			style:height="{A4_HEIGHT_PX}px"
-			style:max-height="{A4_HEIGHT_PX}px"
+			class="page-scale-root origin-top-left"
+			style="width: {A4_WIDTH_PX}px; height: {A4_HEIGHT_PX}px; transform: scale({PAGE_PREVIEW_SCALE});"
 		>
-			<header
-				class="shrink-0 border-b border-stone-200 pt-6 pb-3"
-				style={headerFooterPadStyle}
-				contenteditable="false"
-			>
-				<div
-					class="mb-2 text-[10px] font-medium tracking-wide text-stone-400 uppercase"
-				>
-					Página {pageNumber}
-				</div>
-				<div
-					class="grid grid-cols-3 gap-2 font-serif text-[11px] text-stone-500"
-				>
-					<span>{headerParts.left}</span>
-					<span class="text-center">{headerParts.center}</span>
-					<span class="text-right">{headerParts.right}</span>
-				</div>
-			</header>
-
 			<div
-				class="page-body relative min-h-0 flex-1 overflow-hidden font-serif leading-relaxed text-stone-800"
-				style="{bodyPadStyle}; font-size: var(--page-type-body-size); font-weight: var(--page-type-body-weight);"
+				class="page-shell relative flex flex-col overflow-hidden rounded-sm bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300"
+				style:height="{A4_HEIGHT_PX}px"
+				style:max-height="{A4_HEIGHT_PX}px"
 			>
-				<div
-					class="page-overflow-hint pointer-events-none absolute inset-x-0 bottom-1 z-10 hidden text-center text-[10px] font-medium text-amber-700"
+				<header
+					class="shrink-0 border-b border-stone-200 pt-6 pb-3"
+					style={headerFooterPadStyle}
 					contenteditable="false"
-					aria-live="polite"
 				>
-					Conteúdo ultrapassa o espaço da página
-				</div>
-				<NodeViewContent class="page-content min-h-0 outline-none" />
-			</div>
+					<div
+						class="mb-2 text-[10px] font-medium tracking-wide text-stone-400 uppercase"
+					>
+						Página {pageNumber}
+					</div>
+					<div class="page-chrome-text grid grid-cols-3 gap-2 font-serif text-stone-500">
+						<span>{headerParts.left}</span>
+						<span class="text-center">{headerParts.center}</span>
+						<span class="text-right">{headerParts.right}</span>
+					</div>
+				</header>
 
-			<footer
-				class="shrink-0 border-t border-stone-200 pt-3 pb-6"
-				style={headerFooterPadStyle}
-				contenteditable="false"
-			>
 				<div
-					class="grid grid-cols-3 gap-2 font-serif text-[11px] text-stone-500"
+					class="page-body relative min-h-0 flex-1 overflow-hidden font-serif leading-relaxed text-stone-800"
+					style={bodyPadStyle}
 				>
-					<span>{footerParts.left}</span>
-					<span class="text-center">{footerParts.center}</span>
-					<span class="text-right">{footerParts.right}</span>
+					<div
+						class="page-overflow-hint pointer-events-none absolute inset-x-0 bottom-1 z-10 hidden text-center text-[10px] font-medium text-amber-700"
+						contenteditable="false"
+						aria-live="polite"
+					>
+						Conteúdo ultrapassa o espaço da página
+					</div>
+					<NodeViewContent class="page-content min-h-0 outline-none" />
 				</div>
-			</footer>
+
+				<footer
+					class="shrink-0 border-t border-stone-200 pt-3 pb-6"
+					style={headerFooterPadStyle}
+					contenteditable="false"
+				>
+					<div class="page-chrome-text grid grid-cols-3 gap-2 font-serif text-stone-500">
+						<span>{footerParts.left}</span>
+						<span class="text-center">{footerParts.center}</span>
+						<span class="text-right">{footerParts.right}</span>
+					</div>
+				</footer>
+			</div>
 		</div>
 	</div>
 </NodeViewWrapper>
-
-<style>
-	:global(.page-content h1) {
-		font-size: var(--page-type-h1-size);
-		font-weight: var(--page-type-h1-weight);
-	}
-	:global(.page-content h2) {
-		font-size: var(--page-type-h2-size);
-		font-weight: var(--page-type-h2-weight);
-	}
-	:global(.page-content h3) {
-		font-size: var(--page-type-h3-size);
-		font-weight: var(--page-type-h3-weight);
-	}
-	:global(.page-content h4) {
-		font-size: var(--page-type-h4-size);
-		font-weight: var(--page-type-h4-weight);
-	}
-	:global(.page-content p) {
-		font-size: var(--page-type-body-size);
-		font-weight: var(--page-type-body-weight);
-	}
-</style>

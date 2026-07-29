@@ -12,6 +12,7 @@
 		MarginMm,
 		TypographyScale,
 	} from "$lib/editor/types";
+	import { DEFAULT_TYPOGRAPHY } from "$lib/editor/types";
 	import { getPageNumberAtPos } from "$lib/editor/utils/pageNumber";
 	import {
 		getDocumentPageDefaults,
@@ -57,11 +58,13 @@
 				columns: 1 as ColumnCount,
 				marginMm: { top: 0, right: 0, bottom: 0, left: 0 },
 				typography: {
-					h1: { sizePx: 25, weight: "bold" as const },
-					h2: { sizePx: 24, weight: "semibold" as const },
-					h3: { sizePx: 16, weight: "semibold" as const },
-					h4: { sizePx: 14, weight: "semibold" as const },
-					body: { sizePx: 12, weight: "regular" as const },
+					h1: { ...DEFAULT_TYPOGRAPHY.h1 },
+					h2: { ...DEFAULT_TYPOGRAPHY.h2 },
+					h3: { ...DEFAULT_TYPOGRAPHY.h3 },
+					h4: { ...DEFAULT_TYPOGRAPHY.h4 },
+					body: { ...DEFAULT_TYPOGRAPHY.body },
+					header: { ...DEFAULT_TYPOGRAPHY.header },
+					footer: { ...DEFAULT_TYPOGRAPHY.footer },
 				},
 			};
 		}

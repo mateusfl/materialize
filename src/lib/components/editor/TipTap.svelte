@@ -7,7 +7,7 @@
 	import * as Sidebar from "$lib/components/ui/sidebar";
 	import { createEditorExtensions } from "$lib/editor/createExtensions";
 	import { demoContent } from "$lib/editor/demoContent";
-	import { A4_PREVIEW_WIDTH_PX } from "$lib/editor/types";
+	import { A4_PREVIEW_WIDTH_PX, PAGE_ACTIONS_RAIL_PX } from "$lib/editor/types";
 	import EditorSidebar from "./EditorSidebar.svelte";
 	import JsonPanel from "./JsonPanel.svelte";
 	import PageSettingsSidebar from "./PageSettingsSidebar.svelte";
@@ -20,7 +20,7 @@
 	let pageSettingsOpen = $state(false);
 	let pageSettingsPos = $state(0);
 
-	const canvasMaxWidth = A4_PREVIEW_WIDTH_PX + 48;
+	const canvasMaxWidth = A4_PREVIEW_WIDTH_PX + 48 + PAGE_ACTIONS_RAIL_PX;
 
 	const jsonPreview = $derived.by(() => {
 		if (!jsonPanelOpen || !editor) return "";

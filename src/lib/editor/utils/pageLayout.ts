@@ -20,8 +20,10 @@ import {
 	SPACING_PRESET_GAP_MM,
 	SPACING_PRESETS,
 	type SpacingPreset,
+	TYPOGRAPHY_LEVELS,
 	type TypographyLevel,
 	type TypographyScale,
+	isHeadingTypographyLevel,
 	HEADING_WEIGHTS,
 	BODY_WEIGHTS,
 	type HeadingWeight,
@@ -75,18 +77,20 @@ function readMm(value: unknown, fallback: number): number {
 function readTypographyEntry(
 	raw: unknown,
 	fallback: TypographyScale[TypographyLevel],
+	level: TypographyLevel,
 ): TypographyScale[TypographyLevel] {
 	const source =
-		raw && typeof raw === "object" ? (raw as Partial<TypographyScale[TypographyLevel]>) : {};
+		raw && typeof raw === "object"
+			? (raw as Partial<TypographyScale[TypographyLevel]>)
+			: {};
 	const sizePx = readMm(source.sizePx, fallback.sizePx);
-	const weight =
-		fallback.weight === "regular" || fallback.weight === "medium"
-			? isBodyWeight(source.weight)
-				? source.weight
-				: fallback.weight
-			: isHeadingWeight(source.weight)
-				? source.weight
-				: fallback.weight;
+	const weight = isHeadingTypographyLevel(level)
+		? isHeadingWeight(source.weight)
+			? source.weight
+			: fallback.weight
+		: isBodyWeight(source.weight)
+			? source.weight
+			: fallback.weight;
 
 	return { sizePx, weight } as TypographyScale[TypographyLevel];
 }
@@ -96,11 +100,25 @@ export function normalizeTypography(raw: unknown): TypographyScale {
 		raw && typeof raw === "object" ? (raw as Partial<TypographyScale>) : {};
 
 	return {
-		h1: readTypographyEntry(source.h1, DEFAULT_TYPOGRAPHY.h1) as TypographyScale["h1"],
-		h2: readTypographyEntry(source.h2, DEFAULT_TYPOGRAPHY.h2) as TypographyScale["h2"],
-		h3: readTypographyEntry(source.h3, DEFAULT_TYPOGRAPHY.h3) as TypographyScale["h3"],
-		h4: readTypographyEntry(source.h4, DEFAULT_TYPOGRAPHY.h4) as TypographyScale["h4"],
-		body: readTypographyEntry(source.body, DEFAULT_TYPOGRAPHY.body) as TypographyScale["body"],
+		h1: readTypographyEntry(source.h1, DEFAULT_TYPOGRAPHY.h1, "h1") as TypographyScale["h1"],
+		h2: readTypographyEntry(source.h2, DEFAULT_TYPOGRAPHY.h2, "h2") as TypographyScale["h2"],
+		h3: readTypographyEntry(source.h3, DEFAULT_TYPOGRAPHY.h3, "h3") as TypographyScale["h3"],
+		h4: readTypographyEntry(source.h4, DEFAULT_TYPOGRAPHY.h4, "h4") as TypographyScale["h4"],
+		body: readTypographyEntry(
+			source.body,
+			DEFAULT_TYPOGRAPHY.body,
+			"body",
+		) as TypographyScale["body"],
+		header: readTypographyEntry(
+			source.header,
+			DEFAULT_TYPOGRAPHY.header,
+			"header",
+		) as TypographyScale["header"],
+		footer: readTypographyEntry(
+			source.footer,
+			DEFAULT_TYPOGRAPHY.footer,
+			"footer",
+		) as TypographyScale["footer"],
 	};
 }
 
@@ -271,24 +289,7 @@ export type ResolvedPageChrome = {
 	marginMm: MarginMm;
 	typography: TypographyScale;
 	columnGapMm: number;
-	style: {
-		"--page-margin-top": string;
-		"--page-margin-right": string;
-		"--page-margin-bottom": string;
-		"--page-margin-left": string;
-		"--page-column-count": string;
-		"--page-column-gap": string;
-		"--page-type-h1-size": string;
-		"--page-type-h1-weight": string;
-		"--page-type-h2-size": string;
-		"--page-type-h2-weight": string;
-		"--page-type-h3-size": string;
-		"--page-type-h3-weight": string;
-		"--page-type-h4-size": string;
-		"--page-type-h4-weight": string;
-		"--page-type-body-size": string;
-		"--page-type-body-weight": string;
-	};
+	style: Record<string, string>;
 	bodyPaddingStyle: {
 		"padding-top": string;
 		"padding-right": string;
@@ -296,6 +297,17 @@ export type ResolvedPageChrome = {
 		"padding-left": string;
 	};
 };
+
+function typographyCssVars(typography: TypographyScale): Record<string, string> {
+	const vars: Record<string, string> = {};
+	for (const level of TYPOGRAPHY_LEVELS) {
+		vars[`--page-type-${level}-size`] = `${typography[level].sizePx}px`;
+		vars[`--page-type-${level}-weight`] = typographyWeightToCss(
+			typography[level].weight,
+		);
+	}
+	return vars;
+}
 
 export function resolvePageChrome(
 	pageAttrs: PageAttrs | unknown,
@@ -323,16 +335,7 @@ export function resolvePageChrome(
 			"--page-margin-left": `${left}px`,
 			"--page-column-count": String(layout.columns),
 			"--page-column-gap": `${mmToPx(gapMm)}px`,
-			"--page-type-h1-size": `${typography.h1.sizePx}px`,
-			"--page-type-h1-weight": typographyWeightToCss(typography.h1.weight),
-			"--page-type-h2-size": `${typography.h2.sizePx}px`,
-			"--page-type-h2-weight": typographyWeightToCss(typography.h2.weight),
-			"--page-type-h3-size": `${typography.h3.sizePx}px`,
-			"--page-type-h3-weight": typographyWeightToCss(typography.h3.weight),
-			"--page-type-h4-size": `${typography.h4.sizePx}px`,
-			"--page-type-h4-weight": typographyWeightToCss(typography.h4.weight),
-			"--page-type-body-size": `${typography.body.sizePx}px`,
-			"--page-type-body-weight": typographyWeightToCss(typography.body.weight),
+			...typographyCssVars(typography),
 		},
 		bodyPaddingStyle: {
 			"padding-top": `${top}px`,

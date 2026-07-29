@@ -71,10 +71,106 @@ export type TypographyScale = {
 	h3: TypographyEntry & { weight: HeadingWeight };
 	h4: TypographyEntry & { weight: HeadingWeight };
 	body: TypographyEntry & { weight: BodyWeight };
+	header: TypographyEntry & { weight: BodyWeight };
+	footer: TypographyEntry & { weight: BodyWeight };
 };
 
-export const TYPOGRAPHY_LEVELS = ["h1", "h2", "h3", "h4", "body"] as const;
+export const TYPOGRAPHY_LEVELS = [
+	"h1",
+	"h2",
+	"h3",
+	"h4",
+	"body",
+	"header",
+	"footer",
+] as const;
 export type TypographyLevel = (typeof TYPOGRAPHY_LEVELS)[number];
+
+export const HEADING_TYPOGRAPHY_LEVELS = ["h1", "h2", "h3", "h4"] as const;
+export type HeadingTypographyLevel = (typeof HEADING_TYPOGRAPHY_LEVELS)[number];
+
+export function isHeadingTypographyLevel(
+	level: TypographyLevel,
+): level is HeadingTypographyLevel {
+	return (HEADING_TYPOGRAPHY_LEVELS as readonly string[]).includes(level);
+}
+
+export type TypographyWeightOption = {
+	value: HeadingWeight | BodyWeight;
+	label: string;
+};
+
+/** UI metadata for rendering the typography scale — add a level here to extend the panel. */
+export const TYPOGRAPHY_UI: {
+	level: TypographyLevel;
+	label: string;
+	weights: readonly TypographyWeightOption[];
+	section: "content" | "chrome";
+}[] = [
+	{
+		level: "h1",
+		label: "H1",
+		section: "content",
+		weights: [
+			{ value: "semibold", label: "Semibold" },
+			{ value: "bold", label: "Bold" },
+		],
+	},
+	{
+		level: "h2",
+		label: "H2",
+		section: "content",
+		weights: [
+			{ value: "semibold", label: "Semibold" },
+			{ value: "bold", label: "Bold" },
+		],
+	},
+	{
+		level: "h3",
+		label: "H3",
+		section: "content",
+		weights: [
+			{ value: "semibold", label: "Semibold" },
+			{ value: "bold", label: "Bold" },
+		],
+	},
+	{
+		level: "h4",
+		label: "H4",
+		section: "content",
+		weights: [
+			{ value: "semibold", label: "Semibold" },
+			{ value: "bold", label: "Bold" },
+		],
+	},
+	{
+		level: "body",
+		label: "Body",
+		section: "content",
+		weights: [
+			{ value: "regular", label: "Regular" },
+			{ value: "medium", label: "Médio" },
+		],
+	},
+	{
+		level: "header",
+		label: "Cabeçalho",
+		section: "chrome",
+		weights: [
+			{ value: "regular", label: "Regular" },
+			{ value: "medium", label: "Médio" },
+		],
+	},
+	{
+		level: "footer",
+		label: "Rodapé",
+		section: "chrome",
+		weights: [
+			{ value: "regular", label: "Regular" },
+			{ value: "medium", label: "Médio" },
+		],
+	},
+];
 
 export const DEFAULT_TYPOGRAPHY: TypographyScale = {
 	h1: { sizePx: 26, weight: "bold" },
@@ -82,6 +178,8 @@ export const DEFAULT_TYPOGRAPHY: TypographyScale = {
 	h3: { sizePx: 17, weight: "semibold" },
 	h4: { sizePx: 15, weight: "semibold" },
 	body: { sizePx: 14, weight: "regular" },
+	header: { sizePx: 13, weight: "regular" },
+	footer: { sizePx: 12, weight: "regular" },
 };
 
 export type PageAttrs = {
@@ -134,6 +232,9 @@ export const A4_PREVIEW_HEIGHT_PX = Math.round(
 
 /** Extra left gutter so the drag handle sits inside the margin area. */
 export const DRAG_HANDLE_GUTTER_PX = 24;
+
+/** Space reserved beside the page for Settings/Trash action rail. */
+export const PAGE_ACTIONS_RAIL_PX = 44;
 
 export const MARGIN_PRESET_MM: Record<MarginPreset, number> = {
 	compact: 12,
@@ -194,6 +295,8 @@ export const DEFAULT_PAGE_DEFAULTS: PageDefaults = {
 		h3: { ...DEFAULT_TYPOGRAPHY.h3 },
 		h4: { ...DEFAULT_TYPOGRAPHY.h4 },
 		body: { ...DEFAULT_TYPOGRAPHY.body },
+		header: { ...DEFAULT_TYPOGRAPHY.header },
+		footer: { ...DEFAULT_TYPOGRAPHY.footer },
 	},
 	header: {
 		left: "Matemática · 6º ano",
