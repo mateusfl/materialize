@@ -2,24 +2,19 @@ import type { Editor } from "@tiptap/core";
 import {
 	COLUMN_COUNTS,
 	type ColumnCount,
+	DEFAULT_COLUMN_GAP_MM,
+	DEFAULT_MARGIN_MM,
 	DEFAULT_PAGE_DEFAULTS,
 	DEFAULT_PAGE_LAYOUT,
 	DEFAULT_TYPOGRAPHY,
 	DRAG_HANDLE_GUTTER_PX,
 	type FooterConfig,
 	type HeaderConfig,
-	MARGIN_PRESET_MM,
-	MARGIN_PRESETS,
 	type MarginMm,
-	type MarginPreset,
 	MM_TO_PX,
-	marginMmFromPreset,
 	type PageAttrs,
 	type PageDefaults,
 	type PageLayout,
-	SPACING_PRESET_GAP_MM,
-	SPACING_PRESETS,
-	type SpacingPreset,
 	TYPOGRAPHY_LEVELS,
 	type TypographyLevel,
 	type TypographyScale,
@@ -38,20 +33,6 @@ export function isColumnCount(value: unknown): value is ColumnCount {
 	return (
 		typeof value === "number" &&
 		(COLUMN_COUNTS as readonly number[]).includes(value)
-	);
-}
-
-export function isMarginPreset(value: unknown): value is MarginPreset {
-	return (
-		typeof value === "string" &&
-		(MARGIN_PRESETS as readonly string[]).includes(value)
-	);
-}
-
-export function isSpacingPreset(value: unknown): value is SpacingPreset {
-	return (
-		typeof value === "string" &&
-		(SPACING_PRESETS as readonly string[]).includes(value)
 	);
 }
 
@@ -145,21 +126,34 @@ export function normalizePageLayout(raw: unknown): PageLayout {
 		columns: isColumnCount(source.columns)
 			? source.columns
 			: DEFAULT_PAGE_LAYOUT.columns,
-		marginPreset: isMarginPreset(source.marginPreset)
-			? source.marginPreset
-			: DEFAULT_PAGE_LAYOUT.marginPreset,
-		spacingPreset: isSpacingPreset(source.spacingPreset)
-			? source.spacingPreset
-			: DEFAULT_PAGE_LAYOUT.spacingPreset,
 	};
+}
+
+/** One-shot read of legacy `layout.marginPreset` when `marginMm` is absent. */
+function legacyMarginMmFromLayout(layoutRaw: unknown): MarginMm | null {
+	if (!layoutRaw || typeof layoutRaw !== "object") return null;
+	const preset = (layoutRaw as { marginPreset?: unknown }).marginPreset;
+	const mm =
+		preset === "compact"
+			? 12
+			: preset === "normal"
+				? 20
+				: preset === "comfortable"
+					? 25
+					: null;
+	if (mm === null) return null;
+	return { top: mm, right: mm, bottom: mm, left: mm };
 }
 
 export function normalizePageDefaults(raw: unknown): PageDefaults {
 	const source =
 		raw && typeof raw === "object" ? (raw as Partial<PageDefaults>) : {};
 	const layout = normalizePageLayout(source.layout);
-	const presetMm = marginMmFromPreset(layout.marginPreset);
-	const marginMm = normalizeMarginMm(source.marginMm, presetMm);
+	const fallbackMargin =
+		source.marginMm == null
+			? (legacyMarginMmFromLayout(source.layout) ?? DEFAULT_MARGIN_MM)
+			: DEFAULT_MARGIN_MM;
+	const marginMm = normalizeMarginMm(source.marginMm, fallbackMargin);
 
 	return {
 		format: "A4",
@@ -191,12 +185,8 @@ export function mergeTypography(
 	return normalizeTypography({ ...current, ...partial });
 }
 
-export function layoutDerivedMarginMm(layout: PageLayout): MarginMm {
-	return marginMmFromPreset(layout.marginPreset);
-}
-
-export function columnGapMm(layout: PageLayout): number {
-	return SPACING_PRESET_GAP_MM[layout.spacingPreset];
+export function columnGapMm(): number {
+	return DEFAULT_COLUMN_GAP_MM;
 }
 
 export type ResolvedPageSettings = {
@@ -315,7 +305,7 @@ export function resolvePageChrome(
 ): ResolvedPageChrome {
 	const settings = resolvePageSettings(pageAttrs, pageDefaults);
 	const { layout, marginMm, typography } = settings;
-	const gapMm = columnGapMm(layout);
+	const gapMm = columnGapMm();
 
 	const top = mmToPx(marginMm.top);
 	const right = mmToPx(marginMm.right);
@@ -333,7 +323,6 @@ export function resolvePageChrome(
 			"--page-margin-right": `${right}px`,
 			"--page-margin-bottom": `${bottom}px`,
 			"--page-margin-left": `${left}px`,
-			"--page-column-count": String(layout.columns),
 			"--page-column-gap": `${mmToPx(gapMm)}px`,
 			...typographyCssVars(typography),
 		},

@@ -20,8 +20,6 @@ export const demoContent: JSONContent = {
 				footer: { center: "Material do aluno" },
 				layout: {
 					columns: 2,
-					marginPreset: "compact",
-					spacingPreset: "tight",
 				},
 			},
 			content: [
@@ -139,8 +137,6 @@ export const demoContent: JSONContent = {
 				footer: { center: "Material do aluno" },
 				layout: {
 					columns: 1,
-					marginPreset: "compact",
-					spacingPreset: "tight",
 				},
 			},
 			content: [
@@ -263,8 +259,6 @@ export const demoContent: JSONContent = {
 				footer: { center: "Sandbox — branch experiment/resizable-columns" },
 				layout: {
 					columns: 1,
-					marginPreset: "compact",
-					spacingPreset: "tight",
 				},
 			},
 			content: [

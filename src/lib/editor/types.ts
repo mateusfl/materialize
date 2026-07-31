@@ -24,12 +24,6 @@ export type FooterConfig = {
 export const COLUMN_COUNTS = [1, 2, 3] as const;
 export type ColumnCount = (typeof COLUMN_COUNTS)[number];
 
-export const MARGIN_PRESETS = ["compact", "normal", "comfortable"] as const;
-export type MarginPreset = (typeof MARGIN_PRESETS)[number];
-
-export const SPACING_PRESETS = ["tight", "normal", "relaxed"] as const;
-export type SpacingPreset = (typeof SPACING_PRESETS)[number];
-
 /** Lateral column side inside an `asideLayout` section. */
 export const ASIDE_SIDES = ["left", "right"] as const;
 export type AsideSide = (typeof ASIDE_SIDES)[number];
@@ -48,10 +42,9 @@ export const ASIDE_RATIO_LABELS: Record<AsideRatio, string> = {
 	"1-3": "1 : 3",
 };
 
+/** Page mancha layout — column count only; margins live in `marginMm`. */
 export type PageLayout = {
 	columns: ColumnCount;
-	marginPreset: MarginPreset;
-	spacingPreset: SpacingPreset;
 };
 
 export const HEADING_WEIGHTS = ["semibold", "bold"] as const;
@@ -236,34 +229,11 @@ export const DRAG_HANDLE_GUTTER_PX = 24;
 /** Space reserved beside the page for Settings/Trash action rail. */
 export const PAGE_ACTIONS_RAIL_PX = 44;
 
-export const MARGIN_PRESET_MM: Record<MarginPreset, number> = {
-	compact: 12,
-	normal: 20,
-	comfortable: 25,
-};
-
-export const SPACING_PRESET_GAP_MM: Record<SpacingPreset, number> = {
-	tight: 8,
-	normal: 12,
-	relaxed: 16,
-};
+/** Gap between mancha columns (mm). Fixed — no spacing preset UI. */
+export const DEFAULT_COLUMN_GAP_MM = 8;
 
 export const DEFAULT_PAGE_LAYOUT: PageLayout = {
 	columns: 1,
-	marginPreset: "compact",
-	spacingPreset: "tight",
-};
-
-export const MARGIN_PRESET_LABELS: Record<MarginPreset, string> = {
-	compact: "Compacta",
-	normal: "Normal",
-	comfortable: "Folgada",
-};
-
-export const SPACING_PRESET_LABELS: Record<SpacingPreset, string> = {
-	tight: "Justo",
-	normal: "Normal",
-	relaxed: "Amplo",
 };
 
 export type ActivityItem = {
@@ -272,11 +242,6 @@ export type ActivityItem = {
 	label: string;
 	lines: number;
 };
-
-export function marginMmFromPreset(preset: MarginPreset): MarginMm {
-	const mm = MARGIN_PRESET_MM[preset];
-	return { top: mm, right: mm, bottom: mm, left: mm };
-}
 
 export const DEFAULT_MARGIN_MM: MarginMm = {
 	top: 5,
