@@ -3,7 +3,9 @@
  *
  * Extending:
  * - Add a field to a schema in `schemas.ts` (key/attr/group/control/label/default).
- * - Groups `style` | `typography` | `spacing` are reserved; enable in UI via
+ * - Group `style` is edited via `BlockStyleSection` (dedicated UI), not `BlockConfigForm`.
+ *   Keep `UI_ENABLED_GROUPS` on `content` so style does not render as a text field.
+ * - Groups `typography` | `spacing` are reserved; enable in UI via
  *   `UI_ENABLED_GROUPS` when those editors ship.
  * - Escape hatch: pass a custom `form` snippet on `BlockConfigChrome` alone
  *   or together with `schema` (same draft/Salvar/Cancelar chrome).
@@ -18,7 +20,10 @@ export const BLOCK_CONFIG_GROUPS = [
 
 export type BlockConfigGroupId = (typeof BLOCK_CONFIG_GROUPS)[number];
 
-/** Groups rendered in the Dialog MVP (extend when style editors land). */
+/**
+ * Groups rendered by the generic BlockConfigForm.
+ * Style uses BlockStyleSection instead (see supportsBlockStyle).
+ */
 export const UI_ENABLED_GROUPS: readonly BlockConfigGroupId[] = ["content"];
 
 export const BLOCK_CONFIG_CONTROLS = [

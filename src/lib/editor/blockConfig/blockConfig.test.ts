@@ -12,6 +12,7 @@ describe("blockConfig round-trip", () => {
 			src: "https://example.com/a.png",
 			alt: "Diagrama",
 			caption: "Figura 1",
+			className: "bg-indigo-50 rounded-md",
 		};
 		const values = readBlockConfig("figure", attrs);
 		expect(values).toEqual(attrs);
@@ -20,7 +21,7 @@ describe("blockConfig round-trip", () => {
 
 	test("figure missing attrs use schema defaults", () => {
 		const values = readBlockConfig("figure", {});
-		expect(values).toEqual({ src: "", alt: "", caption: "" });
+		expect(values).toEqual({ src: "", alt: "", caption: "", className: "" });
 	});
 
 	test("callout invalid variant falls back to default", () => {
@@ -36,8 +37,9 @@ describe("blockConfig round-trip", () => {
 		const attrs = writeBlockConfig("callout", {
 			variant: "dica",
 			title: "   ",
+			className: "",
 		});
-		expect(attrs).toEqual({ variant: "dica", title: null });
+		expect(attrs).toEqual({ variant: "dica", title: null, className: "" });
 	});
 
 	test("figure requires alt", () => {
@@ -45,6 +47,7 @@ describe("blockConfig round-trip", () => {
 			src: "x",
 			alt: "  ",
 			caption: "",
+			className: "",
 		});
 		expect(result.ok).toBe(false);
 		expect(result.errors.alt).toBeTruthy();
@@ -57,15 +60,29 @@ describe("blockConfig round-trip", () => {
 		expect(BLOCK_CONFIG_SCHEMAS.asideLayout.nodeType).toBe("asideLayout");
 	});
 
+	test("mvp pedagogical schemas declare className style field", () => {
+		for (const key of ["figure", "callout", "activityBlock"] as const) {
+			const field = BLOCK_CONFIG_SCHEMAS[key].fields.find((f) => f.key === "className");
+			expect(field?.group).toBe("style");
+			expect(field?.attr).toBe("className");
+			expect(field?.default).toBe("");
+		}
+		expect(
+			BLOCK_CONFIG_SCHEMAS.asideLayout.fields.some((f) => f.key === "className"),
+		).toBe(false);
+	});
+
 	test("activity title round-trip and defaults", () => {
 		const values = readBlockConfig("activityBlock", { title: "Exercício 1" });
-		expect(values).toEqual({ title: "Exercício 1" });
+		expect(values).toEqual({ title: "Exercício 1", className: "" });
 		expect(writeBlockConfig("activityBlock", values)).toEqual({
 			title: "Exercício 1",
+			className: "",
 		});
 
 		const defaults = readBlockConfig("activityBlock", {});
 		expect(defaults.title).toBe("Agora é com você");
+		expect(defaults.className).toBe("");
 	});
 
 	test("aside side/ratio round-trip and invalid enum fallback", () => {

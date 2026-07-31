@@ -9,7 +9,18 @@ import {
 	type AsideSide,
 	type CalloutVariant,
 } from "../types";
-import type { BlockConfigSchema } from "./types";
+import type { BlockConfigField, BlockConfigSchema } from "./types";
+
+/** Shared style attr — edited via BlockStyleSection, not BlockConfigForm. */
+const CLASS_NAME_FIELD = {
+	key: "className",
+	attr: "className",
+	group: "style",
+	control: "text",
+	label: "Estilo",
+	required: false,
+	default: "",
+} as const satisfies BlockConfigField;
 
 export const FIGURE_CONFIG_SCHEMA = {
 	nodeType: "figure",
@@ -46,13 +57,14 @@ export const FIGURE_CONFIG_SCHEMA = {
 			default: "",
 			placeholder: "Figura 1 — ...",
 		},
+		CLASS_NAME_FIELD,
 	],
 } as const satisfies BlockConfigSchema;
 
 export const CALLOUT_CONFIG_SCHEMA = {
 	nodeType: "callout",
 	title: "Configurar callout",
-	description: "Variante e título do destaque pedagógico.",
+	description: "Variante, título e aparência do destaque pedagógico.",
 	fields: [
 		{
 			key: "variant",
@@ -77,6 +89,7 @@ export const CALLOUT_CONFIG_SCHEMA = {
 			default: "",
 			placeholder: "Deixe vazio para usar o rótulo da variante",
 		},
+		CLASS_NAME_FIELD,
 	],
 } as const satisfies BlockConfigSchema;
 
@@ -95,6 +108,7 @@ export const ACTIVITY_CONFIG_SCHEMA = {
 			default: "Agora é com você",
 			placeholder: "Título da atividade",
 		},
+		CLASS_NAME_FIELD,
 	],
 } as const satisfies BlockConfigSchema;
 

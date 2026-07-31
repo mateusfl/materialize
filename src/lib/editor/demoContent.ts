@@ -1,4 +1,9 @@
 import type { JSONContent } from "@tiptap/core";
+import {
+	ACTIVITY_DEFAULT_CLASS_NAME,
+	CALLOUT_VARIANT_CLASS_NAME,
+	FIGURE_DEFAULT_CLASS_NAME,
+} from "./blockStyle";
 import { DEFAULT_PAGE_DEFAULTS } from "./types";
 
 export const demoContent: JSONContent = {
@@ -55,7 +60,11 @@ export const demoContent: JSONContent = {
 								},
 								{
 									type: "callout",
-									attrs: { variant: "conceituacao", title: null },
+									attrs: {
+										variant: "conceituacao",
+										title: null,
+										className: CALLOUT_VARIANT_CLASS_NAME.conceituacao,
+									},
 									content: [
 										{
 											type: "paragraph",
@@ -84,12 +93,14 @@ export const demoContent: JSONContent = {
 										src: "https://picsum.photos/500/320",
 										alt: "Retângulo dividido em oitavos e quartos mostrando frações equivalentes",
 										caption: "Figura 1 — Frações equivalentes",
+										className: FIGURE_DEFAULT_CLASS_NAME,
 									},
 								},
 								{
 									type: "activityBlock",
 									attrs: {
 										title: "Agora é com você",
+										className: ACTIVITY_DEFAULT_CLASS_NAME,
 										items: [
 											{
 												id: "demo-item-1",
@@ -177,6 +188,7 @@ export const demoContent: JSONContent = {
 										src: "https://picsum.photos/280/360",
 										alt: "Capa sugerida de material de apoio",
 										caption: "Leitura complementar",
+										className: FIGURE_DEFAULT_CLASS_NAME,
 									},
 								},
 								{
@@ -197,6 +209,7 @@ export const demoContent: JSONContent = {
 									type: "activityBlock",
 									attrs: {
 										title: "Pratique",
+										className: ACTIVITY_DEFAULT_CLASS_NAME,
 										items: [
 											{
 												id: "demo-aside-1",
@@ -232,7 +245,11 @@ export const demoContent: JSONContent = {
 				},
 				{
 					type: "callout",
-					attrs: { variant: "dica", title: null },
+					attrs: {
+						variant: "dica",
+						title: null,
+						className: CALLOUT_VARIANT_CLASS_NAME.dica,
+					},
 					content: [
 						{
 							type: "paragraph",
@@ -328,7 +345,11 @@ export const demoContent: JSONContent = {
 								},
 								{
 									type: "callout",
-									attrs: { variant: "dica", title: null },
+									attrs: {
+										variant: "dica",
+										title: null,
+										className: CALLOUT_VARIANT_CLASS_NAME.dica,
+									},
 									content: [
 										{
 											type: "paragraph",

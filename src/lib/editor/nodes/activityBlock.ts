@@ -21,6 +21,14 @@ export const ActivityBlock = Node.create({
 					},
 				],
 			},
+			className: {
+				default: '',
+				parseHTML: (element) => element.getAttribute('data-classname') ?? '',
+				renderHTML: (attributes) =>
+					attributes.className
+						? { 'data-classname': attributes.className }
+						: {},
+			},
 		};
 	},
 

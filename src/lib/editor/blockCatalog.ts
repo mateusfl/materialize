@@ -1,4 +1,9 @@
 import type { JSONContent } from "@tiptap/core";
+import {
+	ACTIVITY_DEFAULT_CLASS_NAME,
+	CALLOUT_VARIANT_CLASS_NAME,
+	FIGURE_DEFAULT_CLASS_NAME,
+} from "./blockStyle";
 import { CALLOUT_LABELS, CALLOUT_VARIANTS, type CalloutVariant } from "./types";
 
 export type BlockCatalogEntry = {
@@ -25,7 +30,10 @@ const CALLOUT_HINTS: Record<CalloutVariant, string> = {
 function createCalloutContent(variant: CalloutVariant): JSONContent {
 	return {
 		type: "callout",
-		attrs: { variant },
+		attrs: {
+			variant,
+			className: CALLOUT_VARIANT_CLASS_NAME[variant],
+		},
 		content: [{ type: "paragraph" }],
 	};
 }
@@ -111,7 +119,12 @@ const PEDAGOGICAL_ENTRIES: BlockCatalogEntry[] = [
 		nodeType: "figure",
 		createContent: () => ({
 			type: "figure",
-			attrs: { src: "", alt: "", caption: "" },
+			attrs: {
+				src: "",
+				alt: "",
+				caption: "",
+				className: FIGURE_DEFAULT_CLASS_NAME,
+			},
 		}),
 	},
 	{
@@ -123,6 +136,7 @@ const PEDAGOGICAL_ENTRIES: BlockCatalogEntry[] = [
 			type: "activityBlock",
 			attrs: {
 				title: "Agora é com você",
+				className: ACTIVITY_DEFAULT_CLASS_NAME,
 				items: [
 					{
 						id: crypto.randomUUID(),

@@ -1,0 +1,877 @@
+<!-- OpenSpec visual reference — not production -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estilo de bloco — referência visual</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #d6d3d1;
+      color: #1c1917;
+      padding: 32px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .note {
+      max-width: 440px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #57534e;
+      text-align: center;
+    }
+
+    .note code {
+      font-size: 11px;
+      background: #f5f5f4;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #e7e5e4;
+    }
+
+    /* ── Dialog shell ── */
+    .dialog {
+      width: min(100%, 420px);
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 12px;
+      box-shadow:
+        0 10px 40px rgba(28, 25, 23, 0.12),
+        0 0 0 1px rgba(28, 25, 23, 0.03);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: min(90vh, 780px);
+    }
+
+    .dialog-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid #f5f5f4;
+    }
+
+    .dialog-title {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .dialog-desc {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #78716c;
+      line-height: 1.4;
+    }
+
+    .dialog-body {
+      padding: 0;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid #f5f5f4;
+      background: #fafaf9;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #d6d3d1;
+      background: #fff;
+      color: #1c1917;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #f5f5f4; }
+
+    .btn-primary {
+      background: #1c1917;
+      border-color: #1c1917;
+      color: #fafaf9;
+    }
+
+    .btn-primary:hover { background: #292524; }
+
+    .section {
+      padding: 16px 20px 18px;
+      border-bottom: 1px solid #f5f5f4;
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #a8a29e;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field > label,
+    .subfield-label {
+      font-size: 12px;
+      font-weight: 550;
+      color: #57534e;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: #a8a29e;
+      line-height: 1.35;
+      margin-top: -2px;
+    }
+
+    .field input[type="text"] {
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input[type="text"]:focus {
+      border-color: #a8a29e;
+      box-shadow: 0 0 0 3px rgba(168, 162, 158, 0.25);
+    }
+
+    /* Swatches */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .swatch:hover { transform: scale(1.06); }
+
+    .swatch.selected {
+      border-color: #1c1917;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1c1917;
+    }
+
+    .swatch.none {
+      background:
+        linear-gradient(135deg, #fff 46%, #ef4444 46%, #ef4444 54%, #fff 54%),
+        #fff;
+    }
+
+    .swatch[data-c="stone-50"] { background: #fafaf9; }
+    .swatch[data-c="indigo-50"] { background: #eef2ff; }
+    .swatch[data-c="green-50"] { background: #f0fdf4; }
+    .swatch[data-c="amber-50"] { background: #fffbeb; }
+    .swatch[data-c="rose-50"] { background: #fff1f2; }
+    .swatch[data-c="stone-200"] { background: #e7e5e4; }
+    .swatch[data-c="stone-400"] { background: #a8a29e; }
+    .swatch[data-c="indigo-500"] { background: #6366f1; }
+    .swatch[data-c="green-600"] { background: #16a34a; }
+    .swatch[data-c="orange-500"] { background: #f97316; }
+    .swatch[data-c="cyan-600"] { background: #0891b2; }
+
+    /* Segmented */
+    .seg {
+      display: flex;
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f5f5f4;
+    }
+
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      color: #78716c;
+      padding: 7px 4px;
+      cursor: pointer;
+    }
+
+    .seg button:hover { color: #1c1917; }
+
+    .seg button.selected {
+      background: #fff;
+      color: #1c1917;
+      box-shadow: 0 0 0 1px #e7e5e4;
+      border-radius: 7px;
+      margin: 1px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Border block */
+    .border-block {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f5f5f4;
+    }
+
+    .border-mode-panels [hidden] { display: none !important; }
+
+    /* Side compass (padding + border per-side) */
+    .compass {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 8px 10px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .side-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .side-field label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a8a29e;
+    }
+
+    .side-input {
+      display: flex;
+      align-items: center;
+      width: 64px;
+      border: 1px solid #e7e5e4;
+      border-radius: 7px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .side-input select {
+      width: 100%;
+      border: none;
+      outline: none;
+      text-align: center;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 6px 4px;
+      background: transparent;
+      cursor: pointer;
+      appearance: none;
+      text-align-last: center;
+    }
+
+    .side-hit {
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .side-hit:hover { background: #fafaf9; }
+
+    .side-hit.active {
+      border-color: #1c1917;
+      background: #f5f5f4;
+    }
+
+    .side-top { grid-column: 2; grid-row: 1; }
+    .side-left { grid-column: 1; grid-row: 2; justify-self: end; }
+    .side-center { grid-column: 2; grid-row: 2; }
+    .side-right { grid-column: 3; grid-row: 2; justify-self: start; }
+    .side-bottom { grid-column: 2; grid-row: 3; }
+
+    .box-preview {
+      width: 72px;
+      height: 56px;
+      background: #fafaf9;
+      position: relative;
+      border-style: solid;
+      border-color: #e7e5e4;
+      border-radius: 6px;
+      transition: border-width 0.12s, border-color 0.12s;
+    }
+
+    .box-preview-inner {
+      position: absolute;
+      inset: var(--pt, 8px) var(--pr, 8px) var(--pb, 8px) var(--pl, 8px);
+      background: #e0e7ff;
+      border: 1px solid #a5b4fc;
+      border-radius: 3px;
+      transition: inset 0.15s ease;
+    }
+
+    .padding-block { margin-top: 4px; }
+
+    .classname-out {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #1c1917;
+      color: #e7e5e4;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      word-break: break-word;
+      min-height: 2.6em;
+    }
+
+    .classname-out span {
+      color: #a8a29e;
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      font-family: system-ui, sans-serif;
+    }
+
+    .legend {
+      max-width: 420px;
+      width: 100%;
+      font-size: 11px;
+      color: #57534e;
+      background: #fafaf9;
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .legend strong { color: #1c1917; }
+
+    .legend table {
+      width: 100%;
+      margin-top: 6px;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .legend td {
+      padding: 2px 0;
+      vertical-align: top;
+    }
+
+    .legend td:first-child { color: #1c1917; width: 42%; }
+    .legend td:last-child {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #78716c;
+    }
+  </style>
+</head>
+<body>
+  <p class="note">
+    Referência OpenSpec · seção <strong>Estilo</strong> no Dialog de bloco.
+    Copys amigáveis na UI; tokens Tailwind no <code>attrs.className</code>.
+  </p>
+
+  <div class="dialog" role="dialog" aria-labelledby="dlg-title">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="dlg-title">Configurar callout</h1>
+      <p class="dialog-desc">Variante, título e aparência do destaque pedagógico.</p>
+    </div>
+
+    <div class="dialog-body">
+      <section class="section" aria-labelledby="sec-content">
+        <p class="section-label" id="sec-content">Conteúdo</p>
+        <div class="field">
+          <label>Variante</label>
+          <div class="seg" id="variant-seg" role="group" aria-label="Variante">
+            <button type="button" class="selected" data-v="conceituacao">Conceituação</button>
+            <button type="button" data-v="dica">Dica</button>
+            <button type="button" data-v="atencao">Atenção</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="title">Título</label>
+          <input id="title" type="text" value="Conceituação" placeholder="Rótulo da variante" />
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="sec-style">
+        <p class="section-label" id="sec-style">Estilo</p>
+
+        <div class="field">
+          <label>Cor de fundo</label>
+          <div class="swatch-row" id="bg-swatches" role="listbox" aria-label="Cor de fundo">
+            <button type="button" class="swatch none selected" data-token="none" title="Nenhum" aria-label="Sem fundo"></button>
+            <button type="button" class="swatch" data-token="stone-50" data-c="stone-50" title="Pedra clara" aria-label="Fundo pedra clara"></button>
+            <button type="button" class="swatch" data-token="indigo-50" data-c="indigo-50" title="Índigo claro" aria-label="Fundo índigo claro"></button>
+            <button type="button" class="swatch" data-token="green-50" data-c="green-50" title="Verde claro" aria-label="Fundo verde claro"></button>
+            <button type="button" class="swatch" data-token="amber-50" data-c="amber-50" title="Âmbar claro" aria-label="Fundo âmbar claro"></button>
+            <button type="button" class="swatch" data-token="rose-50" data-c="rose-50" title="Rosa claro" aria-label="Fundo rosa claro"></button>
+          </div>
+        </div>
+
+        <!-- Borda -->
+        <div class="border-block">
+          <div class="field">
+            <label>Aplicação da borda</label>
+            <p class="field-hint">Todas: mesma espessura e cor. Por lado: cada lado com valores próprios.</p>
+            <div class="seg" id="border-mode-seg" role="group" aria-label="Aplicação da borda">
+              <button type="button" class="selected" data-token="all">Todas as bordas</button>
+              <button type="button" data-token="sides">Por lado</button>
+            </div>
+          </div>
+
+          <div class="border-mode-panels">
+            <!-- Modo: todas -->
+            <div id="border-panel-all">
+              <div class="field">
+                <label>Espessura</label>
+                <div class="seg" id="bw-all-seg" role="group" aria-label="Espessura da borda">
+                  <button type="button" data-token="0">0</button>
+                  <button type="button" class="selected" data-token="1">1</button>
+                  <button type="button" data-token="2">2</button>
+                  <button type="button" data-token="4">4</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Cor da borda</label>
+                <div class="swatch-row" id="bc-all-swatches" role="listbox" aria-label="Cor da borda">
+                  <button type="button" class="swatch selected" data-token="stone-200" data-c="stone-200" title="Pedra" aria-label="Borda pedra"></button>
+                  <button type="button" class="swatch" data-token="stone-400" data-c="stone-400" title="Pedra média" aria-label="Borda pedra média"></button>
+                  <button type="button" class="swatch" data-token="indigo-500" data-c="indigo-500" title="Índigo" aria-label="Borda índigo"></button>
+                  <button type="button" class="swatch" data-token="green-600" data-c="green-600" title="Verde" aria-label="Borda verde"></button>
+                  <button type="button" class="swatch" data-token="orange-500" data-c="orange-500" title="Laranja" aria-label="Borda laranja"></button>
+                  <button type="button" class="swatch" data-token="cyan-600" data-c="cyan-600" title="Ciano" aria-label="Borda ciano"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modo: por lado -->
+            <div id="border-panel-sides" hidden>
+              <p class="field-hint" style="margin-bottom:10px">
+                Clique no lado para editar a cor. Espessura é por campo.
+              </p>
+              <div class="compass" id="border-compass">
+                <div class="side-hit side-field side-top active" data-side="t" tabindex="0" role="button" aria-pressed="true">
+                  <label for="bw-t">Superior</label>
+                  <div class="side-input">
+                    <select id="bw-t" aria-label="Espessura superior" data-side="t">
+                      <option value="0">0</option>
+                      <option value="1" selected>1</option>
+                      <option value="2">2</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="side-hit side-field side-left" data-side="l" tabindex="0" role="button" aria-pressed="false">
+                  <label for="bw-l">Esquerda</label>
+                  <div class="side-input">
+                    <select id="bw-l" aria-label="Espessura esquerda" data-side="l">
+                      <option value="0">0</option>
+                      <option value="1" selected>1</option>
+                      <option value="2">2</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="side-center" aria-hidden="true">
+                  <div class="box-preview" id="border-preview"></div>
+                </div>
+
+                <div class="side-hit side-field side-right" data-side="r" tabindex="0" role="button" aria-pressed="false">
+                  <label for="bw-r">Direita</label>
+                  <div class="side-input">
+                    <select id="bw-r" aria-label="Espessura direita" data-side="r">
+                      <option value="0">0</option>
+                      <option value="1" selected>1</option>
+                      <option value="2">2</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="side-hit side-field side-bottom" data-side="b" tabindex="0" role="button" aria-pressed="false">
+                  <label for="bw-b">Inferior</label>
+                  <div class="side-input">
+                    <select id="bw-b" aria-label="Espessura inferior" data-side="b">
+                      <option value="0">0</option>
+                      <option value="1" selected>1</option>
+                      <option value="2">2</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:12px">
+                <label id="bc-side-label">Cor da borda — Superior</label>
+                <div class="swatch-row" id="bc-side-swatches" role="listbox" aria-labelledby="bc-side-label">
+                  <button type="button" class="swatch selected" data-token="stone-200" data-c="stone-200" title="Pedra" aria-label="Borda pedra"></button>
+                  <button type="button" class="swatch" data-token="stone-400" data-c="stone-400" title="Pedra média" aria-label="Borda pedra média"></button>
+                  <button type="button" class="swatch" data-token="indigo-500" data-c="indigo-500" title="Índigo" aria-label="Borda índigo"></button>
+                  <button type="button" class="swatch" data-token="green-600" data-c="green-600" title="Verde" aria-label="Borda verde"></button>
+                  <button type="button" class="swatch" data-token="orange-500" data-c="orange-500" title="Laranja" aria-label="Borda laranja"></button>
+                  <button type="button" class="swatch" data-token="cyan-600" data-c="cyan-600" title="Ciano" aria-label="Borda ciano"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arredondamento (sempre geral) -->
+        <div class="field">
+          <label>Arredondamento</label>
+          <p class="field-hint">Aplica-se a todos os cantos (MVP).</p>
+          <div class="seg" id="rd-seg" role="group" aria-label="Arredondamento">
+            <button type="button" data-token="none">Nenhum</button>
+            <button type="button" class="selected" data-token="md">Médio</button>
+            <button type="button" data-token="lg">Grande</button>
+            <button type="button" data-token="full">Completo</button>
+          </div>
+        </div>
+
+        <!-- Padding -->
+        <div class="padding-block">
+          <div class="field">
+            <label>Padding interno</label>
+            <p class="field-hint">Cada lado vira uma utility (<code>pt-*</code>, <code>pr-*</code>, <code>pb-*</code>, <code>pl-*</code>).</p>
+          </div>
+
+          <div class="compass">
+            <div class="side-field side-top">
+              <label for="pad-t">Superior</label>
+              <div class="side-input">
+                <select id="pad-t" aria-label="Padding superior" data-pad="t">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="side-field side-left">
+              <label for="pad-l">Esquerda</label>
+              <div class="side-input">
+                <select id="pad-l" aria-label="Padding esquerda" data-pad="l">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="side-center" aria-hidden="true">
+              <div class="box-preview" id="pad-preview-box" style="border-width:0">
+                <div class="box-preview-inner" id="pad-preview-inner"></div>
+              </div>
+            </div>
+
+            <div class="side-field side-right">
+              <label for="pad-r">Direita</label>
+              <div class="side-input">
+                <select id="pad-r" aria-label="Padding direita" data-pad="r">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="side-field side-bottom">
+              <label for="pad-b">Inferior</label>
+              <div class="side-input">
+                <select id="pad-b" aria-label="Padding inferior" data-pad="b">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="classname-out" aria-live="polite">
+          <span>attrs.className (preview)</span>
+          <div id="classname-value"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" class="btn">Cancelar</button>
+      <button type="button" class="btn btn-primary">Salvar</button>
+    </div>
+  </div>
+
+  <aside class="legend">
+    <strong>Copy UI → token (wire)</strong>
+    <table>
+      <tr><td>Nenhum / Médio / Grande / Completo</td><td>none / md / lg / full → rounded-*</td></tr>
+      <tr><td>Todas as bordas</td><td>border + border-*</td></tr>
+      <tr><td>Por lado</td><td>border-t-* / border-r-* / …</td></tr>
+      <tr><td>Espessura 1 / 2 / 4</td><td>border / border-2 / border-4 (ou *-t-2 etc.)</td></tr>
+    </table>
+  </aside>
+
+  <script>
+    const SIDE_LABEL = { t: "Superior", r: "Direita", b: "Inferior", l: "Esquerda" };
+
+    const state = {
+      bg: "none",
+      borderMode: "all",
+      borderWidth: "1",
+      borderColor: "stone-200",
+      borderWidths: { t: "1", r: "1", b: "1", l: "1" },
+      borderColors: {
+        t: "stone-200",
+        r: "stone-200",
+        b: "stone-200",
+        l: "stone-200",
+      },
+      activeSide: "t",
+      rounded: "md",
+      pt: "3",
+      pr: "3",
+      pb: "3",
+      pl: "3",
+    };
+
+    const bgMap = {
+      none: null,
+      "stone-50": "bg-stone-50",
+      "indigo-50": "bg-indigo-50",
+      "green-50": "bg-green-50",
+      "amber-50": "bg-amber-50",
+      "rose-50": "bg-rose-50",
+    };
+
+    const bwAll = { "0": null, "1": "border", "2": "border-2", "4": "border-4" };
+    const bcAll = {
+      "stone-200": "border-stone-200",
+      "stone-400": "border-stone-400",
+      "indigo-500": "border-indigo-500",
+      "green-600": "border-green-600",
+      "orange-500": "border-orange-500",
+      "cyan-600": "border-cyan-600",
+    };
+
+    const sidePrefix = { t: "t", r: "r", b: "b", l: "l" };
+    const hex = {
+      "stone-200": "#e7e5e4",
+      "stone-400": "#a8a29e",
+      "indigo-500": "#6366f1",
+      "green-600": "#16a34a",
+      "orange-500": "#f97316",
+      "cyan-600": "#0891b2",
+    };
+    const widthPx = { "0": 0, "1": 1, "2": 2, "4": 4 };
+    const padPx = { "0": 2, "1": 4, "2": 6, "3": 8, "4": 10, "6": 14, "8": 18 };
+
+    const rdMap = {
+      none: null,
+      md: "rounded-md",
+      lg: "rounded-lg",
+      full: "rounded-full",
+    };
+
+    function sideWidthClass(side, w) {
+      if (w === "0") return null;
+      const p = sidePrefix[side];
+      if (w === "1") return `border-${p}`;
+      return `border-${p}-${w}`;
+    }
+
+    function sideColorClass(side, c) {
+      return `border-${sidePrefix[side]}-${c}`;
+    }
+
+    function selectInGroup(root, token) {
+      root.querySelectorAll("button[data-token]").forEach((b) => {
+        b.classList.toggle("selected", b.dataset.token === token);
+      });
+    }
+
+    function setActiveSide(side) {
+      state.activeSide = side;
+      document.querySelectorAll("#border-compass .side-hit").forEach((el) => {
+        const on = el.dataset.side === side;
+        el.classList.toggle("active", on);
+        el.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      document.getElementById("bc-side-label").textContent =
+        `Cor da borda — ${SIDE_LABEL[side]}`;
+      selectInGroup(
+        document.getElementById("bc-side-swatches"),
+        state.borderColors[side],
+      );
+    }
+
+    function updateBorderPreview() {
+      const box = document.getElementById("border-preview");
+      const sides = ["t", "r", "b", "l"];
+      const widths = sides.map((s) => widthPx[state.borderWidths[s]] + "px").join(" ");
+      const colors = sides.map((s) => hex[state.borderColors[s]]).join(" ");
+      box.style.borderWidth = widths;
+      box.style.borderColor = colors;
+    }
+
+    function rebuildClassName() {
+      const parts = [];
+      if (bgMap[state.bg]) parts.push(bgMap[state.bg]);
+
+      if (state.borderMode === "all") {
+        if (bwAll[state.borderWidth]) {
+          parts.push(bwAll[state.borderWidth]);
+          if (bcAll[state.borderColor]) parts.push(bcAll[state.borderColor]);
+        }
+      } else {
+        for (const s of ["t", "r", "b", "l"]) {
+          const w = sideWidthClass(s, state.borderWidths[s]);
+          if (w) {
+            parts.push(w);
+            parts.push(sideColorClass(s, state.borderColors[s]));
+          }
+        }
+      }
+
+      if (rdMap[state.rounded]) parts.push(rdMap[state.rounded]);
+      if (state.pt !== "0") parts.push(`pt-${state.pt}`);
+      if (state.pr !== "0") parts.push(`pr-${state.pr}`);
+      if (state.pb !== "0") parts.push(`pb-${state.pb}`);
+      if (state.pl !== "0") parts.push(`pl-${state.pl}`);
+
+      document.getElementById("classname-value").textContent =
+        parts.join(" ") || "(vazio)";
+
+      const inner = document.getElementById("pad-preview-inner");
+      inner.style.setProperty("--pt", padPx[state.pt] + "px");
+      inner.style.setProperty("--pr", padPx[state.pr] + "px");
+      inner.style.setProperty("--pb", padPx[state.pb] + "px");
+      inner.style.setProperty("--pl", padPx[state.pl] + "px");
+
+      updateBorderPreview();
+    }
+
+    function wireSwatches(id, onPick) {
+      const root = document.getElementById(id);
+      root.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-token]");
+        if (!btn) return;
+        onPick(btn.dataset.token);
+        selectInGroup(root, btn.dataset.token);
+        rebuildClassName();
+      });
+    }
+
+    function wireSeg(id, onPick) {
+      const root = document.getElementById(id);
+      root.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-token]");
+        if (!btn) return;
+        onPick(btn.dataset.token);
+        selectInGroup(root, btn.dataset.token);
+        rebuildClassName();
+      });
+    }
+
+    wireSwatches("bg-swatches", (t) => { state.bg = t; });
+    wireSeg("bw-all-seg", (t) => { state.borderWidth = t; });
+    wireSwatches("bc-all-swatches", (t) => { state.borderColor = t; });
+    wireSeg("rd-seg", (t) => { state.rounded = t; });
+
+    wireSeg("border-mode-seg", (t) => {
+      state.borderMode = t;
+      document.getElementById("border-panel-all").hidden = t !== "all";
+      document.getElementById("border-panel-sides").hidden = t !== "sides";
+    });
+
+    wireSwatches("bc-side-swatches", (t) => {
+      state.borderColors[state.activeSide] = t;
+    });
+
+    document.querySelectorAll("#border-compass .side-hit").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("select")) return;
+        setActiveSide(el.dataset.side);
+      });
+    });
+
+    document.querySelectorAll("#border-compass select[data-side]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        state.borderWidths[sel.dataset.side] = sel.value;
+        setActiveSide(sel.dataset.side);
+        rebuildClassName();
+      });
+      sel.addEventListener("focus", () => setActiveSide(sel.dataset.side));
+    });
+
+    document.querySelectorAll("select[data-pad]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const map = { t: "pt", r: "pr", b: "pb", l: "pl" };
+        state[map[sel.dataset.pad]] = sel.value;
+        rebuildClassName();
+      });
+    });
+
+    document.getElementById("variant-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      document.querySelectorAll("#variant-seg button").forEach((b) =>
+        b.classList.toggle("selected", b === btn),
+      );
+      document.getElementById("title").value = btn.textContent.trim();
+    });
+
+    setActiveSide("t");
+    rebuildClassName();
+  </script>
+</body>
+</html>

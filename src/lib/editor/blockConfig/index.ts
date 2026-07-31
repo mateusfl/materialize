@@ -3,8 +3,9 @@
  *
  * How to extend:
  * 1. Add/adjust fields in `schemas.ts` (attr names stay TipTap-compatible).
- * 2. Groups `style` | `typography` | `spacing` are reserved — flip
- *    `UI_ENABLED_GROUPS` in `types.ts` when those controls ship.
+ * 2. Group `style` is edited via `BlockStyleSection` (not BlockConfigForm).
+ *    Groups `typography` | `spacing` are reserved — flip `UI_ENABLED_GROUPS`
+ *    when those controls ship.
  * 3. Escape hatch: pass a custom `form` snippet on `BlockConfigChrome`
  *    alone or together with `schema` (both render in the same Dialog).
  */

@@ -27,6 +27,14 @@ export const Callout = Node.create({
 				renderHTML: (attributes) =>
 					attributes.title ? { 'data-title': attributes.title } : {},
 			},
+			className: {
+				default: '',
+				parseHTML: (element) => element.getAttribute('data-classname') ?? '',
+				renderHTML: (attributes) =>
+					attributes.className
+						? { 'data-classname': attributes.className }
+						: {},
+			},
 		};
 	},
 

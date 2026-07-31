@@ -277,14 +277,6 @@ export const CALLOUT_LABELS: Record<CalloutVariant, string> = {
 	dica: "Dica",
 };
 
-export const CALLOUT_VARIANT_CLASSES: Record<CalloutVariant, string> = {
-	objetivo: "border-blue-500 bg-blue-50 text-slate-800",
-	conceituacao: "border-green-500 bg-green-50 text-green-950",
-	glossario: "border-purple-500 bg-purple-50 text-purple-950",
-	atencao: "border-orange-500 bg-orange-50 text-orange-950",
-	dica: "border-cyan-500 bg-cyan-50 text-cyan-950",
-};
-
 export function isCalloutVariant(value: unknown): value is CalloutVariant {
 	return (
 		typeof value === "string" &&

@@ -3,9 +3,9 @@
 	import { NodeViewContent, NodeViewWrapper } from 'svelte-tiptap';
 	import BlockConfigChrome from '$lib/components/editor/BlockConfigChrome.svelte';
 	import { BLOCK_CONFIG_SCHEMAS } from '$lib/editor/blockConfig';
+	import { mergeBlockClassName } from '$lib/editor/blockStyle';
 	import {
 		CALLOUT_LABELS,
-		CALLOUT_VARIANT_CLASSES,
 		type CalloutVariant,
 		isCalloutVariant,
 	} from '../types';
@@ -21,9 +21,11 @@
 	);
 
 	const titleAttr = $derived((node.attrs.title as string | null) ?? null);
+	const className = $derived((node.attrs.className as string) ?? '');
 	const defaultLabel = $derived(CALLOUT_LABELS[variant]);
 	const displayTitle = $derived(titleAttr ?? defaultLabel);
 	const ariaLabel = $derived(`Callout: ${displayTitle}`);
+	const shellClass = $derived(mergeBlockClassName('my-4 min-w-0', className));
 
 	function handleSave(attrs?: Record<string, unknown>): boolean {
 		if (!attrs) return false;
@@ -35,13 +37,13 @@
 <NodeViewWrapper>
 	<BlockConfigChrome
 		{schema}
-		nodeAttrs={{ variant, title: titleAttr }}
+		nodeAttrs={{ variant, title: titleAttr, className }}
 		title={schema.title}
 		description={schema.description}
 		onSave={handleSave}
 	>
 		<aside
-			class="my-4 min-w-0 rounded-lg border-l-4 px-4 py-3 {CALLOUT_VARIANT_CLASSES[variant]}"
+			class={shellClass}
 			role="note"
 			aria-label={ariaLabel}
 			data-variant={variant}

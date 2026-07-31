@@ -13,6 +13,14 @@ export const Figure = Node.create({
 			src: { default: '' },
 			alt: { default: '' },
 			caption: { default: '' },
+			className: {
+				default: '',
+				parseHTML: (element) => element.getAttribute('data-classname') ?? '',
+				renderHTML: (attributes) =>
+					attributes.className
+						? { 'data-classname': attributes.className }
+						: {},
+			},
 		};
 	},
 
