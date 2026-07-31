@@ -96,8 +96,11 @@
 			class="size-8 rounded-md bg-background/95 shadow-sm backdrop-blur-sm {settingsActive
 				? 'border-primary bg-primary/5 text-primary'
 				: ''}"
-			aria-label="Configurações da página"
-			title="Configurações"
+			aria-label={settingsActive
+				? 'Fechar configurações da página'
+				: 'Configurações da página'}
+			aria-pressed={settingsActive}
+			title={settingsActive ? 'Fechar configurações' : 'Configurações'}
 			onclick={openPageSettings}
 		>
 			<SettingsIcon class="size-4" />

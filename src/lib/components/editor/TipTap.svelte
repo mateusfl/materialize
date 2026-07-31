@@ -50,6 +50,17 @@
 
 		const storage = instance.storage.pageSettingsUi;
 		storage.openPageSettings = (pos: number) => {
+			const closing =
+				pageSettingsOpen && storage.activePagePos === pos;
+			if (closing) {
+				pageSettingsOpen = false;
+				storage.activePagePos = null;
+				instance.view.dispatch(
+					instance.state.tr.setMeta("pageSettingsUi", { activePagePos: null }),
+				);
+				return;
+			}
+
 			pageSettingsPos = pos;
 			storage.activePagePos = pos;
 			pageSettingsOpen = true;
