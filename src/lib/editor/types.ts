@@ -223,9 +223,6 @@ export const A4_PREVIEW_HEIGHT_PX = Math.round(
 	A4_HEIGHT_PX * PAGE_PREVIEW_SCALE,
 );
 
-/** Extra left gutter so the drag handle sits inside the margin area. */
-export const DRAG_HANDLE_GUTTER_PX = 24;
-
 /** Space reserved beside the page for Settings/Trash action rail. */
 export const PAGE_ACTIONS_RAIL_PX = 44;
 

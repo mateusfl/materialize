@@ -7,7 +7,6 @@ import {
 	DEFAULT_PAGE_DEFAULTS,
 	DEFAULT_PAGE_LAYOUT,
 	DEFAULT_TYPOGRAPHY,
-	DRAG_HANDLE_GUTTER_PX,
 	type FooterConfig,
 	type HeaderConfig,
 	type MarginMm,
@@ -280,6 +279,11 @@ export type ResolvedPageChrome = {
 	typography: TypographyScale;
 	columnGapMm: number;
 	style: Record<string, string>;
+	/** Horizontal inset only — vertical chrome spacing stays fixed on the header. */
+	headerFooterPaddingStyle: {
+		"padding-right": string;
+		"padding-left": string;
+	};
 	bodyPaddingStyle: {
 		"padding-top": string;
 		"padding-right": string;
@@ -310,7 +314,7 @@ export function resolvePageChrome(
 	const top = mmToPx(marginMm.top);
 	const right = mmToPx(marginMm.right);
 	const bottom = mmToPx(marginMm.bottom);
-	const left = mmToPx(marginMm.left) + DRAG_HANDLE_GUTTER_PX;
+	const left = mmToPx(marginMm.left);
 
 	// Font sizes stay at print px; PAGE_PREVIEW_SCALE is applied via CSS transform on the page shell.
 	return {
@@ -325,6 +329,10 @@ export function resolvePageChrome(
 			"--page-margin-left": `${left}px`,
 			"--page-column-gap": `${mmToPx(gapMm)}px`,
 			...typographyCssVars(typography),
+		},
+		headerFooterPaddingStyle: {
+			"padding-right": `${right}px`,
+			"padding-left": `${left}px`,
 		},
 		bodyPaddingStyle: {
 			"padding-top": `${top}px`,

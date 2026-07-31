@@ -70,7 +70,9 @@
 	);
 
 	const headerFooterPadStyle = $derived(
-		`padding-left: ${chrome.bodyPaddingStyle['padding-left']}; padding-right: ${chrome.bodyPaddingStyle['padding-right']}`,
+		Object.entries(chrome.headerFooterPaddingStyle)
+			.map(([key, value]) => `${key}: ${value}`)
+			.join('; '),
 	);
 
 	function openPageSettings() {

@@ -17,7 +17,10 @@ export function getPagePositions(doc: PMNode): number[] {
 export function getPageBodyLimitBottom(pageDom: HTMLElement): number | null {
 	const body = pageDom.querySelector(".page-body");
 	if (!(body instanceof HTMLElement)) return null;
-	return body.getBoundingClientRect().bottom - OVERFLOW_TOLERANCE_PX;
+	const rect = body.getBoundingClientRect();
+	// Limit is the content-box bottom so padding-bottom (marginMm.bottom) counts as mancha.
+	const paddingBottom = parseFloat(getComputedStyle(body).paddingBottom) || 0;
+	return rect.bottom - paddingBottom - OVERFLOW_TOLERANCE_PX;
 }
 
 export function getPageDom(
