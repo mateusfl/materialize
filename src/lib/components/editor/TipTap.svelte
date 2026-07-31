@@ -146,7 +146,14 @@
 				</div>
 			</main>
 
-			<JsonPanel bind:open={jsonPanelOpen} json={jsonPreview} />
+			<JsonPanel
+				bind:open={jsonPanelOpen}
+				json={jsonPreview}
+				onImport={(doc) => {
+					if (!editor) return false;
+					return editor.commands.setContent(doc);
+				}}
+			/>
 		</Sidebar.Inset>
 		<!-- nested=contents: context only — avoids a second w-full wrapper stealing layout -->
 		<Sidebar.Provider

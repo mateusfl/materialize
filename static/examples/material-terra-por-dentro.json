@@ -1,0 +1,2224 @@
+{
+  "type": "doc",
+  "attrs": {
+    "version": 1,
+    "pageDefaults": {
+      "format": "A4",
+      "marginMm": {
+        "top": 5,
+        "right": 5,
+        "bottom": 10,
+        "left": 5
+      },
+      "layout": {
+        "columns": 1
+      },
+      "typography": {
+        "h1": {
+          "sizePx": 26,
+          "weight": "bold"
+        },
+        "h2": {
+          "sizePx": 22,
+          "weight": "semibold"
+        },
+        "h3": {
+          "sizePx": 17,
+          "weight": "semibold"
+        },
+        "h4": {
+          "sizePx": 15,
+          "weight": "semibold"
+        },
+        "body": {
+          "sizePx": 14,
+          "weight": "regular"
+        },
+        "header": {
+          "sizePx": 13,
+          "weight": "regular"
+        },
+        "footer": {
+          "sizePx": 12,
+          "weight": "regular"
+        }
+      },
+      "header": {
+        "left": "Ciências · 6º ano",
+        "center": "A Terra por dentro",
+        "right": "{page}",
+        "showPageNumber": true
+      },
+      "footer": {
+        "center": "Material do aluno · Unidade 3"
+      }
+    }
+  },
+  "content": [
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Abertura",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "A Terra por dentro"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Placas, terremotos e vulcões"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "O chão parece firme, imóvel, confiável. Você pisa nele todos os dias sem desconfiar de nada. Mas, neste exato momento, o continente onde você está se move — devagar, mais ou menos na velocidade em que suas unhas crescem. Alguns centímetros por ano. Ao longo de milhões de anos, esses centímetros formaram montanhas, abriram oceanos e mudaram o desenho do planeta."
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "attrs": {
+            "src": "https://picsum.photos/seed/terra-interior-abertura/640/300",
+            "alt": "Vista de uma cadeia de montanhas rochosas com camadas de rocha inclinadas, mostrando dobras formadas pela pressão do interior da Terra.",
+            "caption": "Figura 1 — Camadas de rocha dobradas: uma pista de que a Terra se movimenta.",
+            "className": "border-4 border-stone-200 rounded-none pt-2 pr-2 pb-2 pl-2"
+          }
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "objetivo",
+            "title": "Nesta unidade você vai aprender a",
+            "className": "bg-indigo-50 border-2 border-indigo-500 rounded-lg pt-6 pr-6 pb-6 pl-6"
+          },
+          "content": [
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Identificar as camadas internas da Terra e suas principais características."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Explicar o que são placas tectônicas e como elas se movimentam."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Relacionar o movimento das placas à formação de montanhas, terremotos e vulcões."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Reconhecer por que o Brasil quase não registra grandes terremotos."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "dica",
+            "title": "Antes de começar",
+            "className": "bg-stone-50 border-b-4 border-b-cyan-600 rounded-none pt-2 pr-3 pb-2 pl-3"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Guarde esta pergunta na cabeça enquanto lê: se ninguém nunca desceu até o centro da Terra, como os cientistas sabem o que existe lá embaixo? A resposta aparece na página 4."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "As camadas da Terra",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "1. Um planeta em camadas"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Imagine cortar a Terra ao meio, como se corta um pêssego. Você não encontraria pedra maciça do começo ao fim. Encontraria camadas — cada uma com temperatura, material e comportamento diferentes."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "conceituacao",
+            "title": null,
+            "className": "bg-green-50 border-l-4 border-l-green-600 rounded-md pt-3 pr-4 pb-3 pl-8"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Crosta"
+                },
+                {
+                  "type": "text",
+                  "text": " é a camada mais externa e mais fina da Terra, feita de rocha sólida. É sobre ela que vivemos, construímos e plantamos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "columnLayout",
+          "attrs": {
+            "columns": 2,
+            "widths": null,
+            "resizable": false
+          },
+          "content": [
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Crosta"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Espessura de 5 km a 70 km. Sólida e quebradiça. Comparada ao planeta inteiro, é tão fina quanto a casca de uma maçã."
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Manto"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Cerca de 2.900 km de espessura. É a camada mais volumosa. A rocha ali é quente e se move muito lentamente, como massa de pão sendo sovada em câmera extremamente lenta."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Núcleo externo"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Metal líquido, principalmente ferro e níquel, a cerca de 4.000 °C. Seu movimento gera o campo magnético que faz a agulha da bússola apontar para o norte."
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Núcleo interno"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Uma esfera de metal sólido no centro do planeta. É ainda mais quente — perto de 5.500 °C —, mas a pressão gigantesca o mantém sólido."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "atencao",
+            "title": "Cuidado com esta confusão",
+            "className": "bg-amber-50 border-2 border-orange-500 rounded-full pt-3 pr-8 pb-3 pl-8"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "O manto não é um oceano de lava. A maior parte dele é rocha sólida — apenas quente o bastante para deformar-se com muita lentidão, sem derreter."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "attrs": {
+            "src": "https://picsum.photos/seed/camadas-da-terra-corte/560/300",
+            "alt": "Esquema em corte do planeta Terra mostrando quatro camadas concêntricas: crosta fina na superfície, manto espesso, núcleo externo e núcleo interno.",
+            "caption": "Figura 2 — Corte esquemático da Terra e suas quatro camadas principais.",
+            "className": "bg-stone-50 border border-stone-200 rounded-lg pt-4 pr-4 pb-4 pl-4"
+          }
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Placas tectônicas",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "2. A crosta é um quebra-cabeça"
+            }
+          ]
+        },
+        {
+          "type": "asideLayout",
+          "attrs": {
+            "side": "right",
+            "ratio": "1-3"
+          },
+          "content": [
+            {
+              "type": "aside",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Para saber mais"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Em 1912, o cientista alemão Alfred Wegener notou que a costa do Brasil encaixava na costa da África, como duas peças de quebra-cabeça."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Ele propôs que os continentes já estiveram unidos. Foi ridicularizado por décadas. Só nos anos 1960, com o mapeamento do fundo do mar, sua ideia foi aceita."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "main",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A crosta terrestre não é uma casca inteira e contínua. Ela está rachada em grandes pedaços que se encaixam uns nos outros e flutuam sobre o manto quente. Esses pedaços são as placas tectônicas."
+                    }
+                  ]
+                },
+                {
+                  "type": "callout",
+                  "attrs": {
+                    "variant": "conceituacao",
+                    "title": null,
+                    "className": "bg-green-50 border-t-4 border-t-green-600 rounded-md pt-4 pr-4 pb-4 pl-4"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Placas tectônicas"
+                        },
+                        {
+                          "type": "text",
+                          "text": " são grandes blocos rígidos da crosta e da parte superior do manto que se deslocam lentamente sobre o material quente do interior da Terra."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Existem cerca de 15 placas principais, além de dezenas de placas menores. Algumas carregam continentes inteiros; outras estão quase totalmente cobertas por oceanos. Veja alguns exemplos:"
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Placa Sul-Americana"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — carrega todo o Brasil e boa parte do Atlântico Sul."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Placa de Nazca"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — fica no Oceano Pacífico e empurra a América do Sul pelo oeste."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Placa do Pacífico"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — a maior de todas, quase inteiramente oceânica."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Placa Indo-Australiana"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — sua colisão com a Placa Euroasiática ergueu o Himalaia."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "attrs": {
+            "src": "https://picsum.photos/seed/mapa-placas-tectonicas/620/280",
+            "alt": "Mapa-múndi com linhas destacando os limites entre as principais placas tectônicas do planeta.",
+            "caption": "Figura 3 — Limites das principais placas tectônicas. As linhas marcam as bordas onde as placas se encontram.",
+            "className": "border-b-4 border-b-stone-400 rounded-none pb-2"
+          }
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Como as placas se movem",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "3. Três maneiras de se encontrar"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "O calor do interior da Terra faz a rocha do manto circular em correntes muito lentas. Essas correntes arrastam as placas apoiadas sobre elas. Quando duas placas se encontram, uma de três coisas acontece."
+            }
+          ]
+        },
+        {
+          "type": "columnLayout",
+          "attrs": {
+            "columns": 3,
+            "widths": null,
+            "resizable": false
+          },
+          "content": [
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Elas colidem"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Uma placa empurra a outra. A rocha se dobra e se ergue, formando cadeias de montanhas. Foi assim que nasceram os Andes e o Himalaia."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "italic"
+                        }
+                      ],
+                      "text": "Limite convergente"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Elas se afastam"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Um vão se abre entre as placas e magma sobe para preenchê-lo, criando crosta nova. É o que acontece no meio do Oceano Atlântico, que aumenta a cada ano."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "italic"
+                        }
+                      ],
+                      "text": "Limite divergente"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Elas deslizam"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Uma raspa na outra, de lado. Não formam montanhas nem crosta nova, mas travam e liberam energia de repente — provocando terremotos."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "italic"
+                        }
+                      ],
+                      "text": "Limite transformante"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "dica",
+            "title": "Resposta da pergunta da página 1",
+            "className": "bg-stone-50 border-2 border-cyan-600 rounded-lg pt-3 pr-4 pb-3 pl-4"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ninguém desceu ao centro da Terra — o buraco mais profundo já perfurado tem cerca de 12 km, menos de 0,2% do caminho. Os cientistas estudam o interior pelas ondas dos terremotos: elas atravessam o planeta e mudam de velocidade e direção conforme o material que encontram. É como bater na parede para descobrir onde ela é oca."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "glossario",
+            "title": "Glossário",
+            "className": "bg-rose-50 border-l-2 border-l-stone-400 rounded-none pt-4 pr-6 pb-4 pl-6"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Magma"
+                },
+                {
+                  "type": "text",
+                  "text": " — rocha derretida que está no interior da Terra."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Lava"
+                },
+                {
+                  "type": "text",
+                  "text": " — o mesmo material depois de chegar à superfície. Muda de nome ao sair."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Falha geológica"
+                },
+                {
+                  "type": "text",
+                  "text": " — rachadura na crosta ao longo da qual blocos de rocha deslizam."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Sismógrafo"
+                },
+                {
+                  "type": "text",
+                  "text": " — aparelho que registra as vibrações da crosta terrestre."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Tsunami"
+                },
+                {
+                  "type": "text",
+                  "text": " — série de ondas gigantes provocada por um terremoto no fundo do mar."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Pangeia"
+                },
+                {
+                  "type": "text",
+                  "text": " — supercontinente que reunia todas as terras emersas há cerca de 250 milhões de anos."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Terremotos",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "4. Quando a rocha se rompe"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Pegue um graveto seco e vá dobrando devagar. Nada acontece por um tempo — a madeira apenas acumula tensão. Até que, de repente, ela estala e a energia guardada se libera de uma vez. A crosta terrestre faz exatamente isso, em escala gigantesca."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "conceituacao",
+            "title": null,
+            "className": "bg-green-50 border-4 border-green-600 rounded-lg pt-4 pr-4 pb-4 pl-4"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Terremoto"
+                },
+                {
+                  "type": "text",
+                  "text": " (ou abalo sísmico) é a vibração da crosta terrestre provocada pela liberação repentina da energia acumulada quando blocos de rocha deslizam ao longo de uma falha."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Duas palavras que confundem"
+            }
+          ]
+        },
+        {
+          "type": "columnLayout",
+          "attrs": {
+            "columns": 2,
+            "widths": null,
+            "resizable": false
+          },
+          "content": [
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Hipocentro"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — o ponto lá embaixo, dentro da crosta, onde a rocha efetivamente se rompeu. É onde tudo começa."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Epicentro"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — o ponto da superfície que fica exatamente acima do hipocentro. Costuma ser o lugar mais sacudido."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Medindo o tamanho do abalo"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A força de um terremoto é expressa por um número chamado magnitude. O detalhe importante: a escala não cresce de um em um como uma régua comum. Cada ponto a mais representa uma liberação de energia cerca de 30 vezes maior."
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Magnitude até 3 — em geral só os aparelhos percebem."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Entre 4 e 5 — as pessoas sentem, objetos balançam, danos são raros."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Entre 6 e 7 — construções mal preparadas podem ser danificadas ou desabar."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Acima de 8 — destruição ampla, sentida a centenas de quilômetros."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "atencao",
+            "title": "Não confunda",
+            "className": "bg-amber-50 border-l-4 border-l-orange-500 rounded-none pt-2 pr-3 pb-2 pl-3"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um terremoto de magnitude 6 não é o dobro de um de magnitude 3. É cerca de 27 mil vezes mais energia liberada."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Vulcões",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "5. Portas para o interior"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Nas bordas das placas, a rocha do interior pode derreter e encontrar caminho até a superfície. Onde esse caminho existe, nasce um vulcão."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "conceituacao",
+            "title": null,
+            "className": "bg-green-50 border border-green-600 rounded-full pt-3 pr-6 pb-3 pl-6"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Vulcão"
+                },
+                {
+                  "type": "text",
+                  "text": " é uma abertura na crosta terrestre por onde saem magma, gases e cinzas vindos do interior do planeta."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "attrs": {
+            "src": "https://picsum.photos/seed/vulcao-cone-erupcao/600/300",
+            "alt": "Montanha em forma de cone com uma abertura no topo liberando uma coluna de fumaça e cinzas contra o céu.",
+            "caption": "Figura 4 — O cone vulcânico se forma pelo acúmulo de lava e cinzas de erupções sucessivas.",
+            "className": "border-2 border-stone-400 rounded-lg pt-1 pr-1 pb-1 pl-1"
+          }
+        },
+        {
+          "type": "asideLayout",
+          "attrs": {
+            "side": "left",
+            "ratio": "1-2"
+          },
+          "content": [
+            {
+              "type": "aside",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Nem sempre é ruim"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "As cinzas vulcânicas são riquíssimas em nutrientes. Por isso, algumas das terras mais férteis do mundo ficam perto de vulcões — e milhões de pessoas escolhem viver lá, mesmo sabendo do risco."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "main",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 3
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Partes de um vulcão"
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Câmara magmática"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — reservatório subterrâneo onde o magma se acumula sob pressão."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Chaminé"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — o canal por onde o magma sobe."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Cratera"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — a abertura no topo, por onde o material sai."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
+                              "text": "Cone"
+                            },
+                            {
+                              "type": "text",
+                              "text": " — a montanha construída pelo acúmulo do que já foi expelido."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Um vulcão pode ser classificado como ativo (entrou em erupção recentemente), adormecido (está quieto, mas pode voltar) ou extinto (não há mais magma alimentando-o)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "O Círculo de Fogo",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "6. Onde tudo isso acontece"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Terremotos e vulcões não se espalham ao acaso pelo planeta. Se você marcar num mapa todos os que ocorreram no último século, os pontos formam linhas — e essas linhas coincidem com as bordas das placas tectônicas. Não é coincidência: é a prova de que o movimento das placas causa esses fenômenos."
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "attrs": {
+            "src": "https://picsum.photos/seed/circulo-de-fogo-pacifico/620/290",
+            "alt": "Mapa do Oceano Pacífico com pontos vermelhos marcando vulcões ativos ao longo de suas bordas, formando um traçado em forma de ferradura.",
+            "caption": "Figura 5 — O Círculo de Fogo do Pacífico concentra a maior parte da atividade vulcânica do mundo.",
+            "className": "bg-indigo-50 rounded-lg pt-4 pr-4 pb-4 pl-4"
+          }
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "conceituacao",
+            "title": null,
+            "className": "bg-green-50 border-l-4 border-l-green-600 border-r-4 border-r-green-600 rounded-md pt-3 pr-4 pb-3 pl-4"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Círculo de Fogo do Pacífico"
+                },
+                {
+                  "type": "text",
+                  "text": " é a faixa em forma de ferradura que contorna o Oceano Pacífico e concentra cerca de 75% dos vulcões ativos e a maioria dos grandes terremotos do planeta."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "E o Brasil?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "O Brasil fica no meio da Placa Sul-Americana, longe de qualquer borda. É por isso que aqui não há vulcões ativos e os terremotos são raros e fracos — quando ocorrem, quase sempre passam despercebidos. Estar no centro de uma placa é como estar no meio de uma folha de papel: as rachaduras aparecem nas bordas."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "dica",
+            "title": "Observe",
+            "className": "bg-stone-50 border-t-2 border-t-cyan-600 border-b-2 border-b-cyan-600 rounded-none pt-3 pr-3 pb-3 pl-3"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Compare a Figura 3 (limites das placas) com a Figura 5 (Círculo de Fogo). O que as duas linhas têm em comum? Anote sua observação — ela será útil na atividade da próxima página."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Síntese e atividades",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "7. Amarrando as ideias"
+            }
+          ]
+        },
+        {
+          "type": "columnLayout",
+          "attrs": {
+            "columns": 2,
+            "widths": null,
+            "resizable": false
+          },
+          "content": [
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "O que já sabemos"
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A Terra tem quatro camadas: crosta, manto, núcleo externo e núcleo interno."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "A crosta é dividida em placas tectônicas que se movem sobre o manto."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Nas bordas, as placas colidem, se afastam ou deslizam lateralmente."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Terremotos e vulcões se concentram nessas bordas — e o Brasil está longe delas."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Glossário da unidade"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Crosta"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — camada rochosa externa da Terra."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Placa tectônica"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — bloco rígido da crosta que se desloca lentamente."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Epicentro"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — ponto da superfície acima de onde a rocha se rompeu."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Magnitude"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — número que expressa a energia liberada por um terremoto."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
+                      "text": "Cratera"
+                    },
+                    {
+                      "type": "text",
+                      "text": " — abertura no topo do vulcão."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "8. Agora é com você"
+            }
+          ]
+        },
+        {
+          "type": "activityBlock",
+          "attrs": {
+            "title": "Compreensão e explicação",
+            "className": "bg-indigo-50 border-4 border-indigo-500 rounded-lg pt-6 pr-6 pb-6 pl-6",
+            "items": [
+              {
+                "id": "terra-q1",
+                "type": "open",
+                "label": "Descreva, com suas palavras, as quatro camadas da Terra na ordem da superfície para o centro. Cite uma característica de cada uma.",
+                "lines": 5
+              },
+              {
+                "id": "terra-q2",
+                "type": "open",
+                "label": "Explique por que a comparação entre a crosta terrestre e a casca de uma maçã ajuda a entender a espessura dessa camada.",
+                "lines": 3
+              },
+              {
+                "id": "terra-q3",
+                "type": "open",
+                "label": "Qual é a diferença entre magma e lava? Use uma frase para cada termo.",
+                "lines": 3
+              },
+              {
+                "id": "terra-q4",
+                "type": "open",
+                "label": "Retome a comparação das Figuras 3 e 5 que você anotou na página anterior. O que a coincidência entre as duas linhas nos permite concluir?",
+                "lines": 4
+              }
+            ]
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Responda no caderno ou nas linhas abaixo. Consulte as páginas anteriores sempre que precisar — reler faz parte de estudar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "dica",
+            "title": "Como responder bem",
+            "className": "bg-stone-50 border-l-4 border-l-cyan-600 rounded-md pt-2 pr-3 pb-2 pl-6"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nas questões que pedem explicação, não basta dar o nome do fenômeno. Diga o que acontece, por que acontece e, se possível, dê um exemplo."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Investigação prática",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "9. Mãos à obra: placas de biscoito"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Você vai simular os três tipos de limite entre placas usando materiais simples. Faça em dupla e registre o que observar."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Você vai precisar de"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "2 biscoitos retangulares tipo maisena (as placas)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "1 colher de creme de avelã, doce de leite ou requeijão (o manto)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "1 prato raso e guardanapos"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Passo a passo"
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Espalhe o creme no prato formando uma camada de mais ou menos meio centímetro. Essa é a camada quente e maleável do manto."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Apoie os dois biscoitos lado a lado sobre o creme, encostados um no outro."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Empurre os dois biscoitos um contra o outro, devagar. Observe: a borda se ergue? Um passa por baixo do outro? Anote."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Agora afaste os biscoitos lentamente. Veja o creme subir e preencher o vão entre eles."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Por fim, deslize um biscoito para a frente e o outro para trás, mantendo-os encostados. Preste atenção na resistência e nos pequenos solavancos."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "atencao",
+            "title": "Limites do modelo",
+            "className": "bg-amber-50 border-2 border-orange-500 rounded-md pt-3 pr-4 pb-3 pl-4"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Todo modelo simplifica. Aqui, você move os biscoitos com as mãos; na Terra, quem move as placas é o calor do interior do planeta. E o que leva segundos na sua mesa leva milhões de anos lá fora."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "activityBlock",
+          "attrs": {
+            "title": "Registro da investigação",
+            "className": "bg-stone-50 border border-cyan-600 rounded-lg pt-8 pr-6 pb-8 pl-6",
+            "items": [
+              {
+                "id": "terra-inv1",
+                "type": "open",
+                "label": "No passo 3, o que aconteceu com a borda dos biscoitos? Que acidente geográfico do mundo real isso representa?",
+                "lines": 3
+              },
+              {
+                "id": "terra-inv2",
+                "type": "open",
+                "label": "No passo 4, o creme que subiu representa qual material da Terra? Que tipo de limite entre placas foi simulado ali?",
+                "lines": 3
+              },
+              {
+                "id": "terra-inv3",
+                "type": "open",
+                "label": "No passo 5, os solavancos que você sentiu se parecem com qual fenômeno estudado nesta unidade? Justifique.",
+                "lines": 3
+              }
+            ]
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Registre suas observações logo depois do experimento, enquanto estão frescas na memória."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "attrs": {
+        "header": {
+          "left": "Ciências · 6º ano",
+          "center": "Atividades — parte 2",
+          "right": "{page}",
+          "showPageNumber": true
+        },
+        "footer": {
+          "center": "Material do aluno · Unidade 3"
+        },
+        "layout": {
+          "columns": 1
+        },
+        "marginMm": null,
+        "typography": null
+      },
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "10. Aplicando o que você aprendeu"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "As questões a seguir pedem mais do que memória: pedem que você use as ideias da unidade para explicar situações novas."
+            }
+          ]
+        },
+        {
+          "type": "activityBlock",
+          "attrs": {
+            "title": "Desafio final",
+            "className": "bg-amber-50 border-4 border-orange-500 rounded-lg pt-4 pr-6 pb-4 pl-6",
+            "items": [
+              {
+                "id": "terra-final1",
+                "type": "open",
+                "label": "Um colega afirma: 'O Brasil não tem terremotos porque nosso solo é mais resistente'. Usando o que você aprendeu sobre placas tectônicas, explique por que essa afirmação está errada.",
+                "lines": 5
+              },
+              {
+                "id": "terra-final2",
+                "type": "open",
+                "label": "O Japão fica sobre o encontro de várias placas. Cite duas consequências disso para quem vive lá — uma negativa e uma positiva.",
+                "lines": 4
+              },
+              {
+                "id": "terra-final3",
+                "type": "open",
+                "label": "A cordilheira dos Andes fica na borda oeste da América do Sul, onde a Placa de Nazca encontra a Placa Sul-Americana. Explique a relação entre esses dois fatos.",
+                "lines": 4
+              },
+              {
+                "id": "terra-final4",
+                "type": "open",
+                "label": "Escreva um pequeno texto (5 a 8 linhas) para alguém que nunca estudou o assunto, respondendo: por que a Terra não é um planeta parado?",
+                "lines": 8
+              }
+            ]
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Leia cada enunciado até o fim antes de começar a escrever."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "objetivo",
+            "title": "Autoavaliação",
+            "className": "bg-indigo-50 border-b-4 border-b-indigo-500 rounded-none pt-3 pr-4 pb-3 pl-4"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ao terminar, verifique: consigo nomear as camadas da Terra? Sei explicar os três tipos de limite entre placas? Consigo dizer por que vulcões e terremotos aparecem sempre nos mesmos lugares do mapa?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": {
+            "variant": "dica",
+            "title": "Para pensar em casa",
+            "className": "bg-rose-50 border-l-4 border-l-stone-400 rounded-md pt-3 pr-4 pb-3 pl-4"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "O Oceano Atlântico cresce alguns centímetros por ano. Se isso continuar por milhões de anos, como será o mapa-múndi no futuro? Desenhe sua hipótese."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
