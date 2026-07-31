@@ -29,6 +29,19 @@
 		@apply outline-none;
 	}
 
+	/* Empty textblock placeholder (slash-command hint) */
+	.ProseMirror p.is-empty::before,
+	.ProseMirror h1.is-empty::before,
+	.ProseMirror h2.is-empty::before,
+	.ProseMirror h3.is-empty::before,
+	.ProseMirror h4.is-empty::before {
+		content: attr(data-placeholder);
+		float: left;
+		height: 0;
+		pointer-events: none;
+		@apply text-stone-400;
+	}
+
 	/* Stable page spacing even when node views remount after column/layout changes */
 	.ProseMirror > .node-page {
 		@apply mb-6;

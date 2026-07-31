@@ -35,13 +35,16 @@
 		"vite": "^8.0.16"
 	},
 	"dependencies": {
+		"@floating-ui/dom": "^1.6.0",
 		"@lucide/svelte": "^0.577.0",
 		"@tiptap/core": "^3.29.0",
 		"@tiptap/extension-bubble-menu": "^3.29.0",
 		"@tiptap/extension-drag-handle": "3.29.0",
 		"@tiptap/extension-node-range": "3.29.0",
+		"@tiptap/extension-placeholder": "3.29.0",
 		"@tiptap/pm": "^3.29.0",
 		"@tiptap/starter-kit": "^3.29.0",
+		"@tiptap/suggestion": "3.29.0",
 		"svelte-tiptap": "^3.0.1"
 	}
 }

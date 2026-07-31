@@ -2,6 +2,7 @@ import { offset } from "@floating-ui/dom";
 import type { Editor } from "@tiptap/core";
 import { DragHandle } from "@tiptap/extension-drag-handle";
 import { NodeRange } from "@tiptap/extension-node-range";
+import { Placeholder } from "@tiptap/extension-placeholder";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 import {
@@ -15,6 +16,10 @@ import { PageSettingsUi } from "./extensions/pageSettingsUi";
 import { PageOverflowIndicator } from "./extensions/pageOverflowIndicator";
 import { ResizableColumnsCollapse } from "./extensions/resizableColumnsCollapse";
 import { SelectPage } from "./extensions/selectPage";
+import {
+	SLASH_PLACEHOLDER,
+	SlashCommands,
+} from "./extensions/slashCommands";
 import { ActivityBlock } from "./nodes/activityBlock";
 import { Aside, AsideLayout, Main } from "./nodes/aside";
 import { Callout } from "./nodes/callout";
@@ -109,6 +114,13 @@ export function createEditorExtensions() {
 		DragHandleHoverBridge,
 		NodeRangeWithoutSelectAll,
 		SelectPage,
+		Placeholder.configure({
+			placeholder: SLASH_PLACEHOLDER,
+			showOnlyWhenEditable: true,
+			showOnlyCurrent: true,
+			includeChildren: true,
+		}),
+		SlashCommands,
 		DragHandle.configure({
 			render: () => {
 				dragHandleEl = createBlockDragHandleElement();
