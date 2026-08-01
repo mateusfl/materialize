@@ -6,9 +6,9 @@
 	import Copy from '@lucide/svelte/icons/copy';
 	import Download from '@lucide/svelte/icons/download';
 	import FileUp from '@lucide/svelte/icons/file-up';
-	import Upload from '@lucide/svelte/icons/upload';
 	import { Button } from '$lib/components/ui/button';
 	import * as Drawer from '$lib/components/ui/drawer';
+	import { FileDropZone } from '$lib/components/ui/file-drop-zone';
 	import { Label } from '$lib/components/ui/label';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import {
@@ -16,7 +16,6 @@
 		type DocumentExample,
 	} from '$lib/editor/examples/catalog';
 	import { parseDocumentJson } from '$lib/editor/utils/parseDocumentJson';
-	import { cn } from '$lib/utils';
 
 	type Props = {
 		open?: boolean;
@@ -32,7 +31,6 @@
 	let importError = $state<string | null>(null);
 	let importOk = $state(false);
 	let importOkTimeout: ReturnType<typeof setTimeout> | undefined;
-	let dragging = $state(false);
 	let dropFileName = $state<string | null>(null);
 	let loadingExampleId = $state<string | null>(null);
 
@@ -80,20 +78,6 @@
 			importError = 'Não foi possível ler o arquivo.';
 			dropFileName = null;
 		}
-	}
-
-	function onFileInputChange(e: Event) {
-		const input = e.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		void applyFile(file);
-		input.value = '';
-	}
-
-	function onDrop(e: DragEvent) {
-		e.preventDefault();
-		dragging = false;
-		const file = e.dataTransfer?.files?.[0];
-		void applyFile(file);
 	}
 
 	function importJson(raw = importText) {
@@ -172,48 +156,16 @@
 						Importar
 					</p>
 
-					<!-- shadcn-svelte não tem FileDropZone oficial; dropzone local -->
-					<label
-						class={cn(
-							'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-3 py-5 text-center transition-colors',
-							dragging
-								? 'border-foreground bg-muted/60'
-								: 'border-border bg-muted/30 hover:bg-muted/50',
-						)}
-						ondragenter={(e) => {
-							e.preventDefault();
-							dragging = true;
+					<!-- shadcn-svelte não tem FileDropZone oficial; componente local -->
+					<FileDropZone
+						accept="application/json,.json"
+						fileName={dropFileName}
+						emptyLabel="Solte um .json aqui ou clique para escolher"
+						emptyHint="O conteúdo preenche a área de texto abaixo"
+						onFile={(file) => {
+							void applyFile(file);
 						}}
-						ondragover={(e) => {
-							e.preventDefault();
-							dragging = true;
-						}}
-						ondragleave={() => {
-							dragging = false;
-						}}
-						ondrop={onDrop}
-					>
-						<input
-							type="file"
-							accept="application/json,.json"
-							class="sr-only"
-							onchange={onFileInputChange}
-						/>
-						<Upload class="text-muted-foreground size-5" aria-hidden="true" />
-						{#if dropFileName}
-							<p class="text-foreground text-xs font-medium">{dropFileName}</p>
-							<p class="text-muted-foreground text-[11px]">
-								Solte outro arquivo ou clique para trocar
-							</p>
-						{:else}
-							<p class="text-foreground text-xs font-medium">
-								Solte um .json aqui ou clique para escolher
-							</p>
-							<p class="text-muted-foreground text-[11px]">
-								O conteúdo preenche a área de texto abaixo
-							</p>
-						{/if}
-					</label>
+					/>
 
 					<div class="flex flex-col gap-1.5">
 						<Label for="json-import-text" class="text-xs font-medium">

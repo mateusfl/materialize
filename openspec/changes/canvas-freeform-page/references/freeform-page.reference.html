@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Referência — freeform texto/imagem</title>
+		<style>
+			:root {
+				--page-w: 794px;
+				--page-h: 1123px;
+				--ink: #1c1917;
+				--muted: #78716c;
+				--line: #e7e5e4;
+				--select: #0ea5e9;
+				--danger: #b91c1c;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				font-family: "Noto Sans", "Segoe UI", system-ui, sans-serif;
+				background: #f5f5f4;
+				color: var(--ink);
+			}
+			header {
+				max-width: calc(var(--page-w) + 2rem);
+				margin: 0 auto;
+				padding: 1.25rem 1rem 0.75rem;
+			}
+			header h1 {
+				margin: 0 0 0.35rem;
+				font-size: 1.15rem;
+				font-weight: 650;
+			}
+			header p {
+				margin: 0;
+				font-size: 0.875rem;
+				color: var(--muted);
+				line-height: 1.45;
+			}
+			.toolbar {
+				display: flex;
+				gap: 0.5rem;
+				margin-top: 0.75rem;
+			}
+			.toolbar button {
+				font: inherit;
+				font-size: 0.8rem;
+				padding: 0.4rem 0.75rem;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: #fff;
+				cursor: pointer;
+			}
+			.stage {
+				padding: 0 1rem 2rem;
+				display: flex;
+				justify-content: center;
+			}
+			.page {
+				position: relative;
+				width: var(--page-w);
+				height: var(--page-h);
+				background: #fff;
+				border: 1px solid var(--line);
+				box-shadow: 0 12px 40px rgb(0 0 0 / 8%);
+				overflow: hidden;
+				user-select: none;
+				touch-action: none;
+			}
+			.page::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background-image:
+					linear-gradient(to right, rgb(0 0 0 / 4%) 1px, transparent 1px),
+					linear-gradient(to bottom, rgb(0 0 0 / 4%) 1px, transparent 1px);
+				background-size: 24px 24px;
+				pointer-events: none;
+			}
+			.item {
+				position: absolute;
+				min-width: 40px;
+				min-height: 32px;
+			}
+			.item.selected .frame,
+			.item.editing .frame,
+			.item.will-delete .frame {
+				position: absolute;
+				inset: 0;
+				border: 2px solid var(--select);
+				pointer-events: none;
+			}
+			.item.will-delete .frame {
+				border-color: var(--danger);
+			}
+			.item.will-delete {
+				opacity: 0.55;
+			}
+			.item .body-text {
+				font-size: 15px;
+				line-height: 1.35;
+				padding: 2px 4px;
+				white-space: pre-wrap;
+				word-break: break-word;
+				outline: none;
+			}
+			.item.editing .body-text {
+				cursor: text;
+				user-select: text;
+			}
+			.item:not(.editing) {
+				cursor: grab;
+			}
+			.item img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				pointer-events: none;
+			}
+			.handle {
+				position: absolute;
+				right: 0;
+				bottom: 0;
+				width: 12px;
+				height: 12px;
+				border: 2px solid var(--select);
+				border-radius: 999px;
+				background: #fff;
+				transform: translate(50%, 50%);
+				cursor: se-resize;
+				display: none;
+			}
+			.item.selected:not(.editing) .handle {
+				display: block;
+			}
+			.hint {
+				max-width: calc(var(--page-w) + 2rem);
+				margin: 0 auto;
+				padding: 0 1rem 2rem;
+				font-size: 0.8rem;
+				color: var(--muted);
+			}
+			.status {
+				min-height: 1.2em;
+				margin-top: 0.5rem;
+				font-size: 0.8rem;
+				color: var(--danger);
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>Freeform — texto e imagem (sem TipTap)</h1>
+			<p>
+				Pivot MVP: objetos espaciais. Clique seleciona (bbox). Duplo clique no
+				texto edita. Arraste para mover; handle SE redimensiona. Bbox inteiro
+				fora → delete. Coords negativas ok.
+			</p>
+			<div class="toolbar">
+				<button type="button" id="add-text">+ Texto</button>
+				<button type="button" id="add-image">+ Imagem</button>
+			</div>
+			<p class="status" id="status" aria-live="polite"></p>
+		</header>
+		<div class="stage">
+			<div class="page" id="page"></div>
+		</div>
+		<p class="hint">
+			Alinhado à demo gravada (Canva-like). Sem slash TipTap. Ver
+			<code>search/06-freeform-text-image-pivot.md</code>.
+		</p>
+		<script>
+			const page = document.getElementById("page");
+			const statusEl = document.getElementById("status");
+			const pageW = () => page.clientWidth;
+			const pageH = () => page.clientHeight;
+
+			/** @type {HTMLElement | null} */
+			let selected = null;
+			/** @type {HTMLElement | null} */
+			let editing = null;
+			/** @type {{ el: HTMLElement, mode: 'move'|'resize', ox:number, oy:number, ow:number, oh:number, sx:number, sy:number } | null} */
+			let drag = null;
+
+			function isFullyOutside(x, y, w, h) {
+				return x + w <= 0 || y + h <= 0 || x >= pageW() || y >= pageH();
+			}
+
+			function clearSelect() {
+				exitEdit();
+				selected?.classList.remove("selected");
+				selected = null;
+			}
+
+			function select(el) {
+				if (selected === el) return;
+				clearSelect();
+				selected = el;
+				el.classList.add("selected");
+			}
+
+			function exitEdit() {
+				if (!editing) return;
+				const body = editing.querySelector(".body-text");
+				if (body) {
+					editing.dataset.text = body.innerText;
+				}
+				editing.classList.remove("editing");
+				if (body) body.contentEditable = "false";
+				editing = null;
+			}
+
+			function enterEdit(el) {
+				if (el.dataset.kind !== "text") return;
+				select(el);
+				exitEdit();
+				editing = el;
+				el.classList.add("editing");
+				const body = el.querySelector(".body-text");
+				body.contentEditable = "true";
+				body.focus();
+			}
+
+			function applyGeom(el, x, y, w, h) {
+				el.dataset.x = String(x);
+				el.dataset.y = String(y);
+				el.dataset.w = String(w);
+				el.dataset.h = String(h);
+				el.style.left = `${x}px`;
+				el.style.top = `${y}px`;
+				el.style.width = `${w}px`;
+				if (el.dataset.kind === "image") el.style.height = `${h}px`;
+				else el.style.minHeight = `${h}px`;
+				const doomed = isFullyOutside(x, y, w, h);
+				el.classList.toggle("will-delete", doomed && drag?.el === el);
+			}
+
+			function removeEl(el) {
+				if (selected === el) selected = null;
+				if (editing === el) editing = null;
+				el.remove();
+				statusEl.textContent = "Removido: bbox inteiro fora da página.";
+				setTimeout(() => {
+					if (statusEl.textContent.startsWith("Removido"))
+						statusEl.textContent = "";
+				}, 2800);
+			}
+
+			function makeItem(spec) {
+				const el = document.createElement("div");
+				el.className = "item";
+				el.dataset.kind = spec.kind;
+				el.innerHTML =
+					spec.kind === "image"
+						? `<div class="frame"></div><img alt="" src="${spec.src}" /><div class="handle"></div>`
+						: `<div class="frame"></div><div class="body-text"></div><div class="handle"></div>`;
+				if (spec.kind === "text") {
+					el.dataset.text = spec.text;
+					el.querySelector(".body-text").textContent = spec.text;
+				}
+				applyGeom(el, spec.x, spec.y, spec.w, spec.h);
+
+				el.addEventListener("pointerdown", (e) => {
+					if (el.classList.contains("editing")) return;
+					if (e.button !== 0) return;
+					if (e.target.classList?.contains("handle")) return;
+					e.preventDefault();
+					select(el);
+					el.setPointerCapture(e.pointerId);
+					drag = {
+						el,
+						mode: "move",
+						ox: +el.dataset.x,
+						oy: +el.dataset.y,
+						ow: +el.dataset.w,
+						oh: +el.dataset.h,
+						sx: e.clientX,
+						sy: e.clientY,
+					};
+				});
+
+				el.querySelector(".handle").addEventListener("pointerdown", (e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					select(el);
+					e.currentTarget.setPointerCapture(e.pointerId);
+					drag = {
+						el,
+						mode: "resize",
+						ox: +el.dataset.x,
+						oy: +el.dataset.y,
+						ow: +el.dataset.w,
+						oh: +el.dataset.h,
+						sx: e.clientX,
+						sy: e.clientY,
+					};
+				});
+
+				el.addEventListener("pointermove", (e) => {
+					if (!drag || drag.el !== el) return;
+					const dx = e.clientX - drag.sx;
+					const dy = e.clientY - drag.sy;
+					if (drag.mode === "move") {
+						applyGeom(el, drag.ox + dx, drag.oy + dy, drag.ow, drag.oh);
+					} else {
+						applyGeom(
+							el,
+							drag.ox,
+							drag.oy,
+							Math.max(40, drag.ow + dx),
+							Math.max(32, drag.oh + dy),
+						);
+					}
+				});
+
+				const endDrag = () => {
+					if (!drag || drag.el !== el) return;
+					const x = +el.dataset.x;
+					const y = +el.dataset.y;
+					const w = +el.dataset.w;
+					const h = +el.dataset.h;
+					drag = null;
+					el.classList.remove("will-delete");
+					if (isFullyOutside(x, y, w, h)) removeEl(el);
+				};
+				el.addEventListener("pointerup", endDrag);
+				el.addEventListener("pointercancel", endDrag);
+				el.addEventListener("dblclick", (e) => {
+					e.stopPropagation();
+					enterEdit(el);
+				});
+
+				return el;
+			}
+
+			page.appendChild(
+				makeItem({
+					kind: "text",
+					x: 120,
+					y: 180,
+					w: 420,
+					h: 72,
+					text: "ESSE É UM TEXTO DE TESTES, CLICAR\nDUAS VEZES HABILITA EDIÇÃO",
+				}),
+			);
+
+			document.getElementById("add-text").onclick = () => {
+				page.appendChild(
+					makeItem({
+						kind: "text",
+						x: 48,
+						y: 64,
+						w: 280,
+						h: 64,
+						text: "Novo texto",
+					}),
+				);
+			};
+			document.getElementById("add-image").onclick = () => {
+				page.appendChild(
+					makeItem({
+						kind: "image",
+						x: 200,
+						y: 360,
+						w: 240,
+						h: 160,
+						src: "https://placehold.co/480x320/e7e5e4/57534e?text=Imagem",
+					}),
+				);
+			};
+
+			page.addEventListener("pointerdown", (e) => {
+				if (e.target === page) clearSelect();
+			});
+			document.addEventListener("keydown", (e) => {
+				if (e.key === "Escape") exitEdit();
+			});
+		</script>
+	</body>
+</html>

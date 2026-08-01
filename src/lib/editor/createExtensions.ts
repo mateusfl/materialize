@@ -25,6 +25,7 @@ import { Aside, AsideLayout, Main } from "./nodes/aside";
 import { Callout } from "./nodes/callout";
 import { Column, ColumnLayout } from "./nodes/columns";
 import { Figure } from "./nodes/figure";
+import { FreeformBlock } from "./nodes/freeformBlock";
 import { Page } from "./nodes/page";
 
 /**
@@ -42,6 +43,14 @@ const NESTED_DRAG_HANDLE = {
 			id: "skipPageContainers",
 			evaluate: ({ node }: { node: PMNode }) => {
 				if (node.type.name === "page") return 1000;
+				return 0;
+			},
+		},
+		{
+			id: "skipFreeformBlocks",
+			evaluate: ({ node }: { node: PMNode }) => {
+				// Freeform blocks use their own drag chrome.
+				if (node.type.name === "freeformBlock") return 1000;
 				return 0;
 			},
 		},
@@ -108,6 +117,7 @@ export function createEditorExtensions() {
 		Callout,
 		Figure,
 		ActivityBlock,
+		FreeformBlock,
 		PageOverflowIndicator,
 		PageSettingsUi,
 		ResizableColumnsCollapse,

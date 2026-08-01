@@ -243,6 +243,14 @@ export const SlashCommands = Extension.create({
 					const { $from } = state.selection;
 					if (!$from.parent.isTextblock) return false;
 					if (!editor.isEditable) return false;
+					for (let d = $from.depth; d > 0; d--) {
+						const n = $from.node(d);
+						if (n.type.name === "page" && n.attrs.mode === "freeform") {
+							// Slash catalog is flow-oriented; freeform uses its own insert.
+							return false;
+						}
+						if (n.type.name === "freeformBlock") return false;
+					}
 					return true;
 				},
 				render: createSlashMenuRenderer,

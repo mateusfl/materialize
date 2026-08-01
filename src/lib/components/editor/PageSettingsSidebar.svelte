@@ -18,6 +18,7 @@
 		getDocumentPageDefaults,
 		resolvePageSettings,
 	} from "$lib/editor/utils/pageLayout";
+	import { isFreeformMode } from "$lib/editor/freeform/geometry";
 
 	type Props = {
 		editor: Editor;
@@ -43,6 +44,7 @@
 			defaults,
 			resolved,
 			pageNumber,
+			isFreeform: isFreeformMode(page.attrs.mode),
 			header: (page.attrs.header as HeaderConfig) ?? {},
 			footer: (page.attrs.footer as FooterConfig) ?? {},
 			overrides: {
@@ -107,7 +109,8 @@
 				<Sidebar.MenuItem>
 					<div>
 						<p class="text-[15px] font-semibold leading-snug">
-							Página {pageState.pageNumber}
+							Página {pageState.pageNumber}{#if pageState.isFreeform}
+								<span class="text-teal-700"> · livre</span>{/if}
 						</p>
 						<p class="text-xs text-muted-foreground">Configurações desta página</p>
 					</div>
@@ -116,20 +119,29 @@
 		</Sidebar.Header>
 
 		<Sidebar.Content class="gap-0 overflow-y-auto overscroll-contain p-0">
-			<DiagramacaoPanel
-				value={diagramValue}
-				mode="page"
-				resolved={{
-					columns: pageState.defaults.layout.columns,
-					marginMm: pageState.defaults.marginMm,
-					typography: pageState.defaults.typography,
-				}}
-				overrides={pageState.overrides}
-				showHeader={false}
-				onColumnsChange={setColumns}
-				onMarginMmChange={setMarginMm}
-				onTypographyChange={setTypography}
-			/>
+			{#if pageState.isFreeform}
+				<section class="shrink-0 border-b border-sidebar-border px-5 py-4">
+					<p class="text-xs leading-relaxed text-muted-foreground">
+						Página livre: posicionamento absoluto dos blocos. Controles de colunas
+						tipográficas e indicador de overflow A4 não se aplicam.
+					</p>
+				</section>
+			{:else}
+				<DiagramacaoPanel
+					value={diagramValue}
+					mode="page"
+					resolved={{
+						columns: pageState.defaults.layout.columns,
+						marginMm: pageState.defaults.marginMm,
+						typography: pageState.defaults.typography,
+					}}
+					overrides={pageState.overrides}
+					showHeader={false}
+					onColumnsChange={setColumns}
+					onMarginMmChange={setMarginMm}
+					onTypographyChange={setTypography}
+				/>
+			{/if}
 
 			<section class="shrink-0 border-t border-sidebar-border px-5 py-4">
 				<p class="mb-3 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">

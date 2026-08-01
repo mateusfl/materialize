@@ -8,6 +8,7 @@
 	import * as Collapsible from "$lib/components/ui/collapsible";
 	import * as Sidebar from "$lib/components/ui/sidebar";
 	import PageLayoutSection from "./PageLayoutSection.svelte";
+	import PagesSection from "./PagesSection.svelte";
 	import SidebarSearchForm from "./SidebarSearchForm.svelte";
 	import SidebarVersionSwitcher from "./SidebarVersionSwitcher.svelte";
 
@@ -25,6 +26,11 @@
 		<SidebarSearchForm />
 	</Sidebar.Header>
 	<Sidebar.Content class="gap-0 overflow-y-auto overscroll-contain">
+		<Sidebar.Group class="p-0">
+			<Sidebar.GroupContent class="min-w-0 px-2 pb-2">
+				<PagesSection {editor} />
+			</Sidebar.GroupContent>
+		</Sidebar.Group>
 		<Collapsible.Root open class="group/collapsible shrink-0">
 			<!-- p-0: Sidebar.Group default p-2 was eating width and cropping DiagramacaoPanel -->
 			<Sidebar.Group class="p-0">

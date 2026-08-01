@@ -67,6 +67,29 @@
 		@apply my-2;
 	}
 
+	/* Freeform page: absolute blocks inside a fixed viewport */
+	.ProseMirror .page-content--freeform {
+		@apply relative h-full min-h-full w-full;
+		/* Flow drag-handle / padding do not apply on freeform surfaces */
+		padding-left: 0;
+	}
+
+	/*
+	 * `.page-content > * { position: relative }` must NOT win here —
+	 * freeform objects are absolutely positioned by x/y attrs.
+	 */
+	.ProseMirror .page-content--freeform > .freeform-block,
+	.ProseMirror .page-content--freeform > [data-type="freeform-block"],
+	.ProseMirror .page-content--freeform > [data-node-view-wrapper] {
+		position: absolute;
+		margin: 0;
+	}
+
+	.ProseMirror .page-content--freeform .ProseMirror-selectednode::before,
+	.ProseMirror .page-content--freeform .ProseMirror-selectednoderange::before {
+		display: none;
+	}
+
 	/*
 	 * Page typography scale — must win over any leftover utility sizes/weights.
 	 * Vars are set on `.page-node` via resolvePageChrome.

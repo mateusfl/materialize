@@ -13,6 +13,7 @@ import {
 	type PageLayout,
 	type TypographyScale,
 } from "../types";
+import { normalizePageMode, type PageMode, DEFAULT_FREEFORM_GEOM, DEFAULT_FREEFORM_TEXT } from "../freeform/geometry";
 import { buildPageContentForColumns } from "../utils/columnStructure";
 import {
 	findPageDepth,
@@ -70,7 +71,12 @@ function updatePageAtPos(
 
 export const Page = Node.create({
 	name: "page",
-	content: "block+",
+	/**
+	 * Flow pages hold regular `block+` (paragraph, callout, …).
+	 * Freeform pages hold only `freeformBlock+` (atom text/image objects).
+	 * Mixing is rejected by the schema; see also FreeformPageGuard plugin.
+	 */
+	content: "freeformBlock+ | block+",
 	defining: true,
 	isolating: true,
 	selectable: true,
@@ -78,6 +84,16 @@ export const Page = Node.create({
 
 	addAttributes() {
 		return {
+			mode: {
+				default: "flow" as PageMode,
+				parseHTML: (element) =>
+					normalizePageMode(element.getAttribute("data-mode")),
+				renderHTML: (attributes) => {
+					const mode = normalizePageMode(attributes.mode);
+					if (mode === "flow") return {};
+					return { "data-mode": mode };
+				},
+			},
 			header: {
 				default: emptyHeader,
 			},
@@ -175,6 +191,7 @@ export const Page = Node.create({
 
 					// Inherit from pageDefaults: keep overrides null/empty so global edits apply.
 					const attrs = {
+						mode: "flow" as PageMode,
 						header: emptyHeader(),
 						footer: emptyFooter(),
 						layout: null,
@@ -202,6 +219,42 @@ export const Page = Node.create({
 						.chain()
 						.insertContentAt(pagePos, json)
 						.focus(pagePos + 2)
+						.run();
+				},
+			insertFreeformPage:
+				() =>
+				({ editor, commands, state }) => {
+					const { $from } = state.selection;
+					const pageDepth = findPageDepth($from);
+					const freeformType = state.schema.nodes.freeformBlock;
+					if (!freeformType) return false;
+
+					const block = freeformType.create({
+						kind: "text",
+						...DEFAULT_FREEFORM_GEOM,
+						text: DEFAULT_FREEFORM_TEXT,
+						src: "",
+						alt: "",
+					});
+					const attrs = {
+						mode: "freeform" as PageMode,
+						header: emptyHeader(),
+						footer: emptyFooter(),
+						layout: null,
+						marginMm: null,
+						typography: null,
+					};
+					const json = state.schema.nodes.page.create(attrs, block).toJSON();
+
+					if (pageDepth === -1) {
+						return commands.insertContent(json);
+					}
+
+					const pagePos = $from.after(pageDepth);
+					return editor
+						.chain()
+						.insertContentAt(pagePos, json)
+						.focus(pagePos + 1)
 						.run();
 				},
 			deletePage:
@@ -291,6 +344,9 @@ export const Page = Node.create({
 								const mappedPos = tr.mapping.map(pos);
 								const currentPage = tr.doc.nodeAt(mappedPos);
 								if (currentPage?.type.name !== "page") continue;
+								if (normalizePageMode(currentPage.attrs.mode) === "freeform") {
+									continue;
+								}
 
 								// Pages with an explicit layout override keep their own columns.
 								if (currentPage.attrs.layout != null) continue;
@@ -324,6 +380,10 @@ export const Page = Node.create({
 					}
 
 					if (!page || page.type.name !== "page" || typeof pagePos !== "number") {
+						return false;
+					}
+
+					if (normalizePageMode(page.attrs.mode) === "freeform") {
 						return false;
 					}
 
@@ -517,6 +577,7 @@ declare module "@tiptap/core" {
 	interface Commands<ReturnType> {
 		page: {
 			insertPage: () => ReturnType;
+			insertFreeformPage: () => ReturnType;
 			deletePage: (pos?: number) => ReturnType;
 			setPageDefaults: (partial: Partial<PageDefaults>) => ReturnType;
 			setPageLayout: (

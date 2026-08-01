@@ -125,6 +125,15 @@
 							Nova página
 						</Button>
 						<Button
+							variant="outline"
+							size="sm"
+							aria-label="Inserir página livre"
+							onclick={() => editor?.chain().focus().insertFreeformPage().run()}
+						>
+							<FilePlus class="size-3.5" />
+							Página livre
+						</Button>
+						<Button
 							variant={jsonPanelOpen ? "secondary" : "outline"}
 							size="sm"
 							aria-pressed={jsonPanelOpen}

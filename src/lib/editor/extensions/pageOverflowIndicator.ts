@@ -12,6 +12,7 @@ import {
 	getPagePositions,
 	OVERFLOW_TOLERANCE_PX,
 } from "../utils/pageGeometry";
+import { isFreeformMode } from "../freeform/geometry";
 import { normalizePageDefaults, normalizePageLayout } from "../utils/pageLayout";
 
 const OVERFLOW_CLASS = "editor-block--overflow";
@@ -180,6 +181,8 @@ function measureOverflow(view: EditorView): {
 	for (let pageIndex = 0; pageIndex < doc.childCount; pageIndex++) {
 		const pagePos = positions[pageIndex];
 		const page = doc.child(pageIndex);
+		if (isFreeformMode(page.attrs.mode)) continue;
+
 		const pageDom = getPageDom(view, pagePos);
 		if (!pageDom) continue;
 
