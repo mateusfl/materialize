@@ -15,9 +15,21 @@
 
 - [x] 3.1 Botões inserir texto / imagem na página freeform (rail ou sidebar)
 - [x] 3.2 Manter isolamento diagramação flow / overflow
+- [x] 3.3 Modal de imagem (URL + FileDropZone) e insert com `src` real
 
-## 4. Demo e docs
+## 4. Demo e docs (MVP espacial)
 
 - [x] 4.1 Atualizar `references/freeform-page.reference.html` para texto/imagem (sem TipTap)
 - [x] 4.2 Notar demo de vídeo + frames em `references/demo-frames/`
 - [x] 4.3 `bun run check` + testes freeform
+
+## 5. Dynamic layout (texto × imagens)
+
+- [x] 5.1 Adicionar `@chenglou/pretext` e facade `$lib/editor/freeform/pretext.ts` (font CSS → string Pretext; prepare cache)
+- [x] 5.2 Implementar carve local (intervalos por banda + slots) para obstáculos retangulares; testes unitários
+- [x] 5.3 Layout de um bloco texto: `layoutNextLine` + lista de imagens da página → linhas `{x,y,text,width}` + `h` sugerido
+- [x] 5.4 FreeformBlockView (texto): modo view renderiza linhas wrap; edit continua retangular; blur dispara reflow
+- [x] 5.5 Ao mover/redimensionar imagem (ou texto), reflowar textos da mesma página freeform
+- [x] 5.6 Auto-height: persistir `h` atualizado quando o layout exigir
+- [x] 5.7 Atualizar `references/freeform-page.reference.html` + `search/04` com o comportamento wrap
+- [x] 5.8 `bun run check` + testes de layout/carve; smoke manual texto+imagem intersectando

@@ -23,7 +23,7 @@ O sistema SHALL renderizar a página freeform com viewport fixo. As coordenadas 
 - **AND** arrastar o fundo da página MUST NOT deslocar a origem
 
 ### Requirement: Objetos texto e imagem com geometria absoluta
-O sistema SHALL representar o conteúdo da página freeform como objetos atom (`freeformBlock`) com `kind` `text` ou `image`, geometria `x,y,w,h,zIndex` (coords negativas permitidas) e payload em attrs (`text` ou `src`), **sem** filhos TipTap (parágrafos/callouts) dentro do objeto.
+O sistema SHALL representar o conteúdo da página freeform como objetos atom (`freeformBlock`) com `kind` `text` ou `image`, geometria `x,y,w,h` (e `zIndex` opcional para empilhamento visual), coords negativas permitidas, e payload em attrs (`text` ou `src`), **sem** filhos TipTap (parágrafos/callouts) dentro do objeto. O fluxo tipográfico do texto ao redor de imagens é especificado em `freeform-dynamic-layout`.
 
 #### Scenario: Mover objeto
 - **WHEN** o autor arrasta um objeto freeform

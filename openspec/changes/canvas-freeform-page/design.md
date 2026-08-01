@@ -2,11 +2,11 @@
 
 Materialize: `doc > page+` tipográfico A4. Change freeform adiciona página com posicionamento livre.
 
-**Spike anterior:** `freeformBlock` com `content: paragraph+` (TipTap aninhado). Mover/coords funcionaram; edição TipTap e slash **não**. Custo alto vs valor nesta etapa.
+**Spike / pivot:** objetos atom texto/imagem (sem TipTap aninhado). Move, resize, edição contenteditable e insert de imagem já funcionam.
 
-**Demo de expectativa** (`~/Videos/screenrecording-2026-07-31_22-05-58.mp4`, frames em `references/demo-frames/`): objeto de texto em canvas estilo Canva/Figma — bbox azul, handles de canto/lado, double-click habilita caret/edição, toolbar de formatação flutuante (referência de produto; toolbar completa é follow-up). Sem “card” TipTap nem slash.
+**Próximo salto:** replicar o comportamento do demo Pretext **`dynamic-layout`**: texto que flui ao redor de obstáculos. No Materialize freeform, obstáculos = **sempre imagens**; **sempre** os textos reagem a elas.
 
-**Pivot:** freeform = manipulação espacial de **texto e imagens**; documento TipTap continua sendo o container da página, mas o *conteúdo do objeto* não é um mini-editor TipTap.
+Fontes: `search/04-pretext-canvas-page.md`, pacote npm `@chenglou/pretext` (demos de referência no repo Pretext: `wrap-geometry.ts` / `dynamic-layout.ts`).
 
 ## Goals / Non-Goals
 
@@ -15,15 +15,20 @@ Materialize: `doc > page+` tipográfico A4. Change freeform adiciona página com
 - Página freeform + viewport fixo + coords (negativas ok) + delete se bbox total fora
 - Objetos `text` e `image` com geometria persistida
 - Texto: double-click → `contenteditable` → commit em `attrs.text`
-- Imagem: posicionar/redimensionar; `attrs.src` (inserção MVP com placeholder ou URL)
-- Seleção visual com bbox + resize handles (padrão da demo)
-- JSON round-trip estável
+- Imagem: posicionar/redimensionar; `attrs.src` via modal URL/upload
+- Seleção visual com bbox + resize handles
+- **View de texto com wrap ao redor dos bboxes das imagens que intersectam a região do texto** (padrão band + `layoutNextLine`)
+- Reflow ao mover/redimensionar imagem ou ao alterar texto/largura do bloco de texto
+- JSON round-trip estável (geometria + attrs; linhas derivadas)
 
 **Non-Goals:**
 
 - TipTap / slash / callout / activity dentro do objeto freeform
-- Toolbar rica tipo Canva (font picker completo) na v1 — texto plano + resize bastam; toolbar = follow-up
-- Rotação; câmera; Pretext; PDF
+- Toolbar rica tipo Canva na v1
+- Rotação; câmera; PDF
+- Hull poligonal / shape-outside por alpha da imagem (v1 = retângulo `x,y,w,h` da imagem)
+- Texto como obstáculo de outro texto
+- Forçar remoção de camadas/`zIndex` no schema (não priorizar)
 
 ## Decisions
 
@@ -35,57 +40,67 @@ Materialize: `doc > page+` tipográfico A4. Change freeform adiciona página com
 
 Sem câmera; origem topo-esquerdo; clip `overflow: hidden`.
 
-### 3. Objeto espacial atom (pivot)
+### 3. Objeto espacial atom (mantido)
 
-- **Decisão:** `freeformBlock` é **atom** (`atom: true`, sem `content` TipTap). Attrs: `kind: "text" | "image"`, `x,y,w,h,zIndex`, `text` (texto), `src`/`alt` (imagem).
-- **Por quê:** elimina nesting TipTap; alinha à demo (objeto único); serialização simples.
-- **Alternativa rejeitada (spike):** `content: paragraph+` + NodeViewContent — edição/slash frágeis.
+`freeformBlock` atom: `kind: "text" | "image"`, `x,y,w,h,zIndex`, `text` / `src`/`alt`.
 
-### 4. Edição de texto = DOM simples
+### 4. Edição de texto = DOM simples (mantido, com modo view wrap)
 
-- **Decisão:** double-click → `contenteditable` no bloco; Esc/blur grava `attrs.text`. Sem Suggestion/slash.
-- **Por quê:** comportamento da demo (“clicar duas vezes habilita edição”) com custo baixo.
+- Double-click → `contenteditable`; Esc/blur grava `attrs.text`.
+- **View (não editando):** render das linhas produzidas pelo layout wrap (posições absolutas por linha dentro do bloco).
+- **Edit:** região retangular simples (largura do bbox do texto), sem carve ao vivo; ao sair da edição, reflow com obstáculos. Evita caret frágil em linhas fragmentadas.
 
 ### 5. Geometria + delete (mantido)
 
-Coords negativas; delete só se bbox inteiro fora (`x+w<=0 || y+h<=0 || x>=pageW || y>=pageH`).
+Coords negativas; delete só se bbox inteiro fora.
 
-### 6. Seleção e resize
+### 6. Dynamic layout (novo)
 
-- **Decisão:** com NodeSelection / `selected`, mostrar bbox + handles; arrastar move; handles redimensionam (reflow visual do texto via width).
-- **Rotação:** follow-up (aparece na demo externa).
+- **Decisão:** integrar `@chenglou/pretext` (`prepareWithSegments` + `layoutNextLine`). Obstáculos = todos os `kind: image` da **mesma** página freeform cuja bbox intersecta a banda da linha dentro da região do texto (`x,y,w,h` do bloco texto).
+- **Carve:** portar/adaptar lógica dos demos (`getRectIntervalsForBand` + `carveTextLineSlots`) para `$lib/editor/freeform/` (demos Pretext **não** estão no `exports` do pacote).
+- **Região de fluxo:** o bbox do objeto texto é a coluna/área base; por faixa `[lineTop, lineTop+lineHeight)` calcula slots livres e escolhe o slot (v1: o mais largo; se vários, preferir o da esquerda).
+- **Altura:** se o texto não couber em `h` após wrap, **crescer `h`** do bloco texto o suficiente para as linhas (auto-height); ao encolher conteúdo/largura, pode reduzir `h` até um mínimo.
+- **Padding:** padding horizontal/vertical pequeno ao redor do rect da imagem (constante) para o texto não colar na foto.
+- **Por quê Pretext:** métricas estáveis sem DOM; mesmo padrão do demo editorial; `prepare` só quando texto/fonte mudam, `layoutNextLine` no resize/move.
 
-### 7. Imagens
+### 7. Camadas / zIndex
 
-- **Decisão:** `kind: "image"` com `src`; botão “Inserir imagem” cria placeholder ou pede URL no MVP.
-- Upload de arquivo / asset pipeline = follow-up.
+Wrap por geometria torna “quem está por cima” menos relevante para leitura. **Não** priorizar remover `zIndex` nem impedir overlap visual de imagens entre si nesta etapa. Texto em view é pintado nas linhas; imagens continuam `<img>` absolutas.
 
-### 8. Demo `references/`
+### 8. Imagens (mantido + trigger de reflow)
 
-Atualizar HTML para texto/imagem sem TipTap; manter regras de coords/delete.
+Insert via modal; move/resize de imagem dispara reflow de **todos** os textos da página.
+
+### 9. Demo `references/`
+
+Atualizar HTML de referência para mostrar texto contornando ao menos uma imagem (mesmo algoritmo simplificado ou nota de paridade).
 
 ## Risks / Trade-offs
 
-- [Formatação rica adiada] → Mitigação: follow-up toolbar; MVP texto plano
-- [Autores esperam callout freeform] → Mitigação: non-goal explícito; páginas flow cobrem blocos pedagógicos
-- [Atom sem PM text selection cross-block] → Aceitável; um objeto por vez
+- [Caret vs wrap] → Mitigação: wrap só em view; edit retangular + reflow no blur
+- [Fonte CSS ≠ fonte Pretext] → Mitigação: facade `resolveCanvasFontFromCss` alinhada ao CSS do bloco (evitar `system-ui` divergente)
+- [Performance com muitos textos/imagens] → Mitigação: prepare cacheado por `(text, font)`; reflow só na página afetada
+- [Dependência Pretext 0.0.x] → Mitigação: pin de versão; facade local isola API
+- [Overlap imagem-sobre-imagem] → Aceito; não é foco
 
 ## Migration Plan
 
-1. Docs/JSON do spike com `paragraph` dentro de freeformBlock: normalizar na leitura ou recriar página freeform (feature ainda não em main)
-2. Branch `feat/canvas-freeform-page`
+1. Docs/JSON já no pivot atom — sem mudança de schema obrigatória para wrap (layout derivado)
+2. Adicionar dep Pretext; reflow em runtime
+3. Branch `feat/canvas-freeform-page`
 
 ## Open Questions
 
-- Copy UI (texto vs imagem)
-- `src` inicial da imagem (URL vs file input)
-- Quando trazer toolbar de formatação / rotação
+- Múltiplos slots na mesma linha (texto dos dois lados da imagem) vs um único slot — **default v1: um slot (mais largo)**; multi-slot = follow-up se o demo exigir paridade total
+- Line-height / font-size editáveis pelo autor (hoje fixos no CSS do bloco)
+- Cache de linhas no JSON (provavelmente não)
 
 ## Follow-ups
 
-- Toolbar Canva-like (fonte, tamanho, cor, alinhamento)
+- Toolbar Canva-like
 - Rotação
-- Pretext / auto-height
+- Multi-slot por linha; **hull / caminho externo de SVG** como obstáculo (além do bbox)
 - PDF snapshot
-- Câmera (só se produto pedir)
-- TipTap aninhado / blocos pedagógicos no freeform — **reavaliar só se houver necessidade clara** (spike mostrou custo alto)
+- Câmera
+- TipTap aninhado — só se necessidade clara
+- Filtrar reflow por página/attrs (performance)

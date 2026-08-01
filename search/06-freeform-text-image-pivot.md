@@ -18,6 +18,10 @@ Fonte: spike `canvas-freeform-page` + demo gravada `screenrecording-2026-07-31_2
 | Slash / catálogo de blocos | Fora de escopo no freeform |
 | Foco “qualquer bloco TipTap” | Foco **texto + imagem** espaciais |
 
+## Próximo (mesma change): dynamic layout
+
+Texto em **view** flui ao redor dos bboxes das **imagens** (Pretext `layoutNextLine` + carve por banda), no espírito do demo `dynamic-layout`. Spec: `freeform-dynamic-layout`. Camadas/`zIndex` não são prioridade.
+
 ## Contexto do spike (não reabrir agora)
 
 Mover/coords OK; TipTap/slash dentro do card não. Custo da integração TipTap aninhada não vale nesta etapa.

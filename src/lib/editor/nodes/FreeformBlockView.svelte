@@ -7,6 +7,20 @@
 		normalizeFreeformGeom,
 		normalizeFreeformKind,
 	} from "../freeform/geometry";
+	import {
+		layoutFreeformText,
+		toLocalLines,
+		type PositionedLine,
+	} from "../freeform/layoutText";
+	import {
+		collectImageRects,
+		findFreeformPageAt,
+	} from "../freeform/pageObstacles";
+	import {
+		FREEFORM_TEXT_FONT,
+		FREEFORM_TEXT_LINE_HEIGHT,
+		resolveCanvasFontFromCss,
+	} from "../freeform/pretext";
 
 	let {
 		node,
@@ -20,6 +34,9 @@
 	let editing = $state(false);
 	let willDelete = $state(false);
 	let textEl = $state<HTMLElement | null>(null);
+	/** Bumps when any editor transaction may change sibling obstacles. */
+	let layoutEpoch = $state(0);
+	let wrapFont = $state(FREEFORM_TEXT_FONT);
 
 	const kind = $derived(normalizeFreeformKind(node.attrs.kind));
 	const geom = $derived(
@@ -73,6 +90,62 @@
 		return { w: 794, h: 900 };
 	}
 
+	function resolveFont(): string {
+		if (typeof window === "undefined") return FREEFORM_TEXT_FONT;
+		const probe = textEl ?? document.body;
+		if (!(probe instanceof HTMLElement)) return FREEFORM_TEXT_FONT;
+		return resolveCanvasFontFromCss(getComputedStyle(probe));
+	}
+
+	const wrapLayout = $derived.by(() => {
+		layoutEpoch;
+		if (kind !== "text") {
+			return {
+				lines: [] as PositionedLine[],
+				suggestedH: geom.h,
+				lineHeight: FREEFORM_TEXT_LINE_HEIGHT,
+				font: wrapFont,
+			};
+		}
+		const pos = typeof getPos === "function" ? getPos() : null;
+		const imageRects =
+			typeof pos === "number" && editor
+				? (() => {
+						const page = findFreeformPageAt(editor.state.doc, pos);
+						return page ? collectImageRects(page) : [];
+					})()
+				: [];
+		const result = layoutFreeformText(
+			text,
+			{ x: geom.x, y: geom.y, w: geom.w, h: geom.h },
+			imageRects,
+			{ font: wrapFont },
+		);
+		return {
+			...result,
+			lines: toLocalLines(result.lines, geom.x, geom.y),
+		};
+	});
+
+	$effect(() => {
+		if (!editor || kind !== "text") return;
+		const onTx = () => {
+			layoutEpoch += 1;
+		};
+		editor.on("transaction", onTx);
+		return () => {
+			editor.off("transaction", onTx);
+		};
+	});
+
+	$effect(() => {
+		if (kind !== "text" || editing || drag) return;
+		const nextH = wrapLayout.suggestedH;
+		if (Math.abs(nextH - geom.h) >= 1) {
+			updateAttributes({ h: nextH });
+		}
+	});
+
 	function commitText() {
 		if (!textEl) return;
 		const next = textEl.innerText.replace(/\u00a0/g, " ").trimEnd();
@@ -83,6 +156,10 @@
 		if (!editing) return;
 		commitText();
 		editing = false;
+		queueMicrotask(() => {
+			wrapFont = resolveFont();
+			layoutEpoch += 1;
+		});
 	}
 
 	function enterEdit(event: MouseEvent) {
@@ -105,8 +182,15 @@
 	}
 
 	$effect(() => {
-		if (editing) return;
-		if (textEl) textEl.textContent = text;
+		if (editing || kind !== "text") return;
+		if (textEl) textEl.textContent = "";
+	});
+
+	$effect(() => {
+		if (kind !== "text") return;
+		queueMicrotask(() => {
+			wrapFont = resolveFont();
+		});
 	});
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -196,6 +280,30 @@
 			return;
 		}
 		willDelete = false;
+		if (kind === "text") {
+			layoutEpoch += 1;
+			queueMicrotask(() => {
+				const page =
+					typeof getPos === "function" && editor
+						? findFreeformPageAt(editor.state.doc, getPos()!)
+						: null;
+				const images = page ? collectImageRects(page) : [];
+				const laid = layoutFreeformText(
+					String(node.attrs.text ?? ""),
+					{
+						x: Number(node.attrs.x),
+						y: Number(node.attrs.y),
+						w: Number(node.attrs.w),
+						h: Number(node.attrs.h),
+					},
+					images,
+					{ font: wrapFont },
+				);
+				if (Math.abs(laid.suggestedH - Number(node.attrs.h)) >= 1) {
+					updateAttributes({ h: laid.suggestedH });
+				}
+			});
+		}
 	}
 
 	$effect(() => {
@@ -246,8 +354,8 @@
 	{#if kind === "image"}
 		{#if src}
 			<img
-				src={src}
-				alt={alt}
+				{src}
+				{alt}
 				class="pointer-events-none h-full w-full rounded-sm object-contain"
 				draggable="false"
 			/>
@@ -258,20 +366,39 @@
 				Imagem
 			</div>
 		{/if}
-	{:else}
+	{:else if editing}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div
 			bind:this={textEl}
 			class="freeform-block__text relative z-[1] h-full overflow-hidden px-1 py-0.5 font-sans text-[15px] leading-snug text-stone-900 whitespace-pre-wrap break-words outline-none"
-			contenteditable={editing ? "true" : "false"}
+			contenteditable="true"
 			role="textbox"
-			aria-readonly={!editing}
-			tabindex={editing ? 0 : -1}
+			tabindex={0}
 			onblur={() => {
 				if (editing) exitEdit();
 			}}
 		></div>
+	{:else}
+		<!-- Hidden probe for computed font (prepare must match CSS). -->
+		<div
+			bind:this={textEl}
+			class="pointer-events-none absolute -left-[9999px] top-0 font-sans text-[15px] leading-snug"
+			aria-hidden="true"
+		></div>
+		<div
+			class="freeform-block__wrap relative z-[1] h-full w-full overflow-hidden font-sans text-[15px] leading-snug text-stone-900"
+			contenteditable="false"
+		>
+			{#each wrapLayout.lines as line, i (i)}
+				<span
+					class="absolute whitespace-pre"
+					style="left: {line.x}px; top: {line.y}px; line-height: {wrapLayout.lineHeight}px;"
+				>
+					{line.text}
+				</span>
+			{/each}
+		</div>
 	{/if}
 
 	{#if showChrome && !editing}
