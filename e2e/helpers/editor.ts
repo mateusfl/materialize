@@ -166,6 +166,13 @@ export function extractManchaColumns(doc: TipTapNode): TipTapNode[] {
 	return layout.content.filter((n) => n.type === "column");
 }
 
+/** Texts of block children per mancha column (empty paragraph → ""). */
+export function columnBlockTexts(doc: TipTapNode): string[][] {
+	return extractManchaColumns(doc).map((col) =>
+		(col.content ?? []).map((block) => nodeText(block)),
+	);
+}
+
 /**
  * Move the first block whose text contains `marker` from one mancha column
  * into another, leaving an empty paragraph when the source would be empty.
@@ -217,9 +224,122 @@ export async function importDocJson(page: Page, doc: unknown) {
 	await closeJsonPanel(page);
 }
 
-/** Texts of block children per mancha column (empty paragraph → ""). */
-export function columnBlockTexts(doc: TipTapNode): string[][] {
-	return extractManchaColumns(doc).map((col) =>
-		(col.content ?? []).map((block) => nodeText(block)),
-	);
+/** Texts of top-level blocks on the first page (flat mancha, no columns). */
+export function pageTopLevelBlockTexts(doc: TipTapNode): string[] {
+	const page = doc.content?.find((n) => n.type === "page");
+	if (!page?.content) return [];
+	return page.content.map((block) => nodeText(block));
+}
+
+/** TipTap doc: one flow page with N paragraphs (for drag-reorder smokes). */
+export function buildFlatParagraphDoc(...paragraphs: string[]): TipTapNode {
+	return {
+		type: "doc",
+		attrs: {
+			version: 1,
+			pageDefaults: {
+				format: "A4",
+				marginMm: { top: 20, right: 18, bottom: 20, left: 18 },
+				layout: { columns: 1 },
+				typography: {
+					h1: { sizePx: 28, weight: "bold" },
+					h2: { sizePx: 22, weight: "semibold" },
+					h3: { sizePx: 18, weight: "semibold" },
+					h4: { sizePx: 16, weight: "semibold" },
+					body: { sizePx: 14, weight: "regular" },
+					header: { sizePx: 11, weight: "regular" },
+					footer: { sizePx: 10, weight: "regular" },
+				},
+				header: {
+					left: "E2E",
+					center: "",
+					right: "{page}",
+					showPageNumber: true,
+				},
+				footer: { center: "fixture flat-paragraphs" },
+			},
+		},
+		content: [
+			{
+				type: "page",
+				attrs: {
+					mode: "flow",
+					header: {
+						left: "",
+						center: "",
+						right: "",
+						showPageNumber: true,
+					},
+					footer: { left: "", center: "", right: "" },
+					layout: { columns: 1 },
+				},
+				content: paragraphs.map((text) =>
+					text
+						? {
+								type: "paragraph",
+								content: [{ type: "text", text }],
+							}
+						: { type: "paragraph" },
+				),
+			},
+		],
+	};
+}
+
+function blockByMarker(page: Page, marker: string) {
+	return editorCanvas(page)
+		.locator(".ProseMirror p")
+		.filter({ hasText: marker })
+		.first();
+}
+
+/** Hover a block until the TipTap drag grip is visible. */
+export async function revealBlockDragGrip(page: Page, marker: string) {
+	await closeJsonPanel(page);
+	const block = blockByMarker(page, marker);
+	await expect(block).toBeVisible({ timeout: 10_000 });
+	await block.scrollIntoViewIfNeeded();
+	await block.hover();
+	const grip = page.getByTestId("block-drag-grip");
+	await expect(grip).toBeVisible({ timeout: 8_000 });
+	return grip;
+}
+
+/**
+ * Drag the block containing `fromMarker` relative to the block with `toMarker`
+ * using the TipTap drag-handle grip (real pointer gesture).
+ *
+ * Uses mouse coordinates (not dragTo alone): TipTap dropcursor resolves
+ * before/after from Y vs the block box — "after" must land *past* the bottom edge.
+ */
+export async function dragBlockRelativeTo(
+	page: Page,
+	fromMarker: string,
+	toMarker: string,
+	where: "before" | "after",
+) {
+	const grip = await revealBlockDragGrip(page, fromMarker);
+	const gripBox = await grip.boundingBox();
+	if (!gripBox) throw new Error("no bounding box for drag grip");
+
+	const target = blockByMarker(page, toMarker);
+	await expect(target).toBeVisible();
+	await target.scrollIntoViewIfNeeded();
+	const box = await target.boundingBox();
+	if (!box) throw new Error(`no bounding box for marker "${toMarker}"`);
+
+	const startX = gripBox.x + gripBox.width / 2;
+	const startY = gripBox.y + gripBox.height / 2;
+	const dropX = box.x + Math.min(48, Math.max(8, box.width / 2));
+	// Past bottom edge so NodeRange drop lands after the target (not mid-block → before).
+	const dropY =
+		where === "before" ? box.y + 2 : box.y + box.height + 16;
+
+	await page.mouse.move(startX, startY);
+	await page.mouse.down();
+	// Grip click opens the menu unless the pointer moves >4px first.
+	await page.mouse.move(startX, startY + 10, { steps: 4 });
+	await page.mouse.move(dropX, dropY, { steps: 32 });
+	await page.mouse.up();
+	await page.waitForTimeout(200);
 }

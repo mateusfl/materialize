@@ -375,6 +375,7 @@ export function createBlockDragHandleElement(): HTMLElement {
 	grip.setAttribute("aria-label", "Menu do bloco");
 	grip.setAttribute("aria-haspopup", "menu");
 	grip.setAttribute("aria-expanded", "false");
+	grip.setAttribute("data-testid", "block-drag-grip");
 	grip.innerHTML = GRIP_SVG;
 
 	const menu = document.createElement("div");

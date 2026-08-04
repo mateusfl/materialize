@@ -25,6 +25,7 @@ Objetivo: smokes determinísticos + contrato legível por agentes. TipTap é fr�
 - `page-node`
 - `toggle-json-panel`, `doc-json-import`, `doc-json-preview`
 - `insert-page`, `insert-freeform-page`
+- `block-drag-grip` (TipTap drag-handle grip)
 
 ## Comandos
 
@@ -43,3 +44,4 @@ Env úteis: `PW_WEB_SERVER=dev|preview`, `PW_REUSE=1`, `PW_BASE_URL=…`.
 
 - `e2e/smoke-new-page.e2e.ts` — fixture blank → nova página → digitar → JSON.
 - `e2e/smoke-columns-move.e2e.ts` — blank → 2 colunas (page settings) → texto por coluna → move bloco (JSON) → origem vazia, destino com ambos.
+- `e2e/smoke-block-drag-reorder.e2e.ts` — 3 parágrafos flat → **gesto** drag-handle (A após C) → ordem B,C,A.
