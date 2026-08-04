@@ -3,16 +3,32 @@
 	import LayoutTemplate from "@lucide/svelte/icons/layout-template";
 	import type { Editor } from "svelte-tiptap";
 	import { Button } from "$lib/components/ui/button";
-	import EditorSidebarSection from "./EditorSidebarSection.svelte";
+	import {
+		buildDocumentOutline,
+		scrollPageIntoView,
+		type OutlineNode,
+	} from "$lib/editor/outline";
+	import DocumentTree from "./document-tree/DocumentTree.svelte";
+	import OutlineNodes from "./document-tree/OutlineNodes.svelte";
 
 	type Props = {
 		editor: Editor;
+		revision: number;
 	};
 
-	let { editor }: Props = $props();
+	let { editor, revision }: Props = $props();
+
+	const outline = $derived.by((): OutlineNode[] => {
+		void revision;
+		return buildDocumentOutline(editor.state.doc);
+	});
+
+	function onNavigatePage(pagePos: number) {
+		scrollPageIntoView(editor, pagePos);
+	}
 </script>
 
-<EditorSidebarSection title="Páginas">
+<div class="flex flex-col gap-3 px-2 pb-2">
 	<div class="flex flex-col gap-2">
 		<Button
 			class="w-full"
@@ -30,4 +46,10 @@
 			<span>Nova página livre</span>
 		</Button>
 	</div>
-</EditorSidebarSection>
+
+	{#if outline.length > 0}
+		<DocumentTree>
+			<OutlineNodes nodes={outline} {onNavigatePage} />
+		</DocumentTree>
+	{/if}
+</div>
