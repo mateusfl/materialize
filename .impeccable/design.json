@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-04T22:49:47Z",
+  "title": "Design System: Materialize",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Barro Didático",
+        "canonical": "oklch(0.553 0.195 38.402)",
+        "tonalRamp": [
+          "oklch(0.22 0.08 38)",
+          "oklch(0.32 0.12 38)",
+          "oklch(0.42 0.16 38)",
+          "oklch(0.553 0.195 38.402)",
+          "oklch(0.68 0.14 45)",
+          "oklch(0.8 0.09 50)",
+          "oklch(0.9 0.05 55)",
+          "oklch(0.96 0.02 70)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "primary",
+        "displayName": "Crema Clara",
+        "canonical": "oklch(0.98 0.016 73.684)",
+        "tonalRamp": [
+          "oklch(0.55 0.08 70)",
+          "oklch(0.65 0.06 72)",
+          "oklch(0.75 0.04 73)",
+          "oklch(0.85 0.03 73)",
+          "oklch(0.92 0.02 73)",
+          "oklch(0.95 0.018 73)",
+          "oklch(0.98 0.016 73.684)",
+          "oklch(0.995 0.008 74)"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Lavanda Neutra",
+        "canonical": "oklch(0.967 0.001 286.375)",
+        "tonalRamp": [
+          "oklch(0.35 0.01 286)",
+          "oklch(0.45 0.008 286)",
+          "oklch(0.55 0.006 286)",
+          "oklch(0.7 0.004 286)",
+          "oklch(0.82 0.003 286)",
+          "oklch(0.9 0.002 286)",
+          "oklch(0.967 0.001 286.375)",
+          "oklch(0.99 0.001 286)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Papel Absoluto",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.25 0 0)",
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.97 0 0)",
+          "oklch(1 0 0)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Tinta Quase Preta",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.35 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Névoa Muted",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.3 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.97 0 0)",
+          "oklch(0.99 0 0)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Cinza Legenda",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.25 0 0)",
+          "oklch(0.35 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.75 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "oklch(0.922 0 0)",
+        "tonalRamp": [
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.8 0 0)",
+          "oklch(0.88 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.96 0 0)",
+          "oklch(0.99 0 0)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Cinza de Bancada",
+        "canonical": "#f5f5f5",
+        "tonalRamp": [
+          "#404040",
+          "#737373",
+          "#a3a3a3",
+          "#d4d4d4",
+          "#e5e5e5",
+          "#f5f5f5",
+          "#fafafa",
+          "#ffffff"
+        ]
+      },
+      "page-paper": {
+        "role": "neutral",
+        "displayName": "Folha A4",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#e7e5e4",
+          "#f5f5f4",
+          "#fafaf9",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "overflow-amber": {
+        "role": "tertiary",
+        "displayName": "Âmbar de Overflow",
+        "canonical": "rgb(251 191 36)",
+        "tonalRamp": [
+          "oklch(0.45 0.12 85)",
+          "oklch(0.55 0.14 85)",
+          "oklch(0.65 0.15 85)",
+          "oklch(0.75 0.15 85)",
+          "oklch(0.82 0.14 85)",
+          "rgb(251 191 36)",
+          "oklch(0.92 0.08 90)",
+          "oklch(0.97 0.04 95)"
+        ]
+      },
+      "destructive": {
+        "role": "tertiary",
+        "displayName": "Vermelho Destrutivo",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.3 0.12 27)",
+          "oklch(0.4 0.16 27)",
+          "oklch(0.5 0.2 27)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.68 0.18 25)",
+          "oklch(0.8 0.1 25)",
+          "oklch(0.9 0.05 25)",
+          "oklch(0.96 0.02 25)"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Sidebar Papel",
+        "canonical": "oklch(0.985 0 0)",
+        "tonalRamp": [
+          "oklch(0.3 0 0)",
+          "oklch(0.5 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.96 0 0)",
+          "oklch(0.985 0 0)",
+          "oklch(1 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body UI",
+        "purpose": "Buttons, menus, sidebar copy — Roboto Variable."
+      },
+      "title": {
+        "displayName": "Chrome Title",
+        "purpose": "Product name and section headers — Inter Variable semibold."
+      },
+      "label": {
+        "displayName": "Chrome Label",
+        "purpose": "11px helper lines under wordmark and overflow hints."
+      },
+      "page-body": {
+        "displayName": "Page Body",
+        "purpose": "In-document paragraphs via --page-type-body-*."
+      },
+      "page-h1": {
+        "displayName": "Page H1",
+        "purpose": "In-document title via --page-type-h1-*."
+      }
+    },
+    "shadows": [
+      {
+        "name": "page-structural",
+        "value": "0 8px 30px rgb(0 0 0 / 0.12)",
+        "purpose": "Only on .page-shell — the paper object lift."
+      },
+      {
+        "name": "chrome-whisper",
+        "value": "0 1px 2px rgb(0 0 0 / 0.05)",
+        "purpose": "shadow-xs/sm on sticky header, outline buttons, inputs."
+      },
+      {
+        "name": "transient-float",
+        "value": "0 4px 12px rgb(0 0 0 / 0.1)",
+        "purpose": "Menus, freeform toolbar, dropdowns."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-control",
+        "value": "transition-all / duration-100–150ms",
+        "purpose": "Button and menu state changes (Vega defaults)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sidebar-mobile", "value": "sheet / 18rem width" },
+      { "name": "helper-visible", "value": "lg — chrome helper copy shows" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Barro Didático commitment action — rare in chrome.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Salvar</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 2.25rem; padding: 0.5rem 0.625rem; border: 1px solid transparent; border-radius: 0.5rem; background: oklch(0.553 0.195 38.402); color: oklch(0.98 0.016 73.684); font-family: 'Roboto Variable', sans-serif; font-size: 0.875rem; font-weight: 500; transition: background 0.15s ease; cursor: pointer; } .ds-btn-primary:hover { background: oklch(0.553 0.195 38.402 / 0.8); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.708 0 0 / 0.5); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary chrome action with whisper shadow.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">JSON</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding: 0.375rem 0.625rem; border: 1px solid oklch(0.922 0 0); border-radius: 0.5rem; background: oklch(1 0 0); color: oklch(0.145 0 0); font-family: 'Roboto Variable', sans-serif; font-size: 0.875rem; font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); cursor: pointer; } .ds-btn-outline:hover { background: oklch(0.97 0 0); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.708 0 0 / 0.5); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Toolbar / icon affordances without fill.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">···</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; height: 2.25rem; min-width: 2.25rem; padding: 0.5rem; border: none; border-radius: 0.5rem; background: transparent; color: oklch(0.145 0 0); font-family: 'Roboto Variable', sans-serif; font-size: 0.875rem; cursor: pointer; } .ds-btn-ghost:hover { background: oklch(0.97 0 0); } .ds-btn-ghost:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.708 0 0 / 0.5); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Transparent field with filete border and focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Buscar…\" />",
+      "css": ".ds-input { width: 100%; height: 2.25rem; padding: 0.25rem 0.625rem; border: 1px solid oklch(0.922 0 0); border-radius: 0.5rem; background: transparent; color: oklch(0.145 0 0); font-family: 'Roboto Variable', sans-serif; font-size: 0.875rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); } .ds-input::placeholder { color: oklch(0.556 0 0); } .ds-input:focus-visible { outline: none; border-color: oklch(0.708 0 0); box-shadow: 0 0 0 3px oklch(0.708 0 0 / 0.5); }"
+    },
+    {
+      "name": "Sidebar Rail",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "16rem paper tool rail — workbench, not dashboard.",
+      "html": "<nav class=\"ds-sidebar\"><p class=\"ds-sidebar-label\">Páginas</p><button class=\"ds-sidebar-item ds-sidebar-item--active\">1 · Frações</button><button class=\"ds-sidebar-item\">2 · Exercícios</button></nav>",
+      "css": ".ds-sidebar { width: 16rem; padding: 0.75rem; background: oklch(0.985 0 0); color: oklch(0.145 0 0); font-family: 'Roboto Variable', sans-serif; border-right: 1px solid oklch(0.922 0 0); } .ds-sidebar-label { margin: 0 0 0.5rem; font-size: 0.6875rem; color: oklch(0.556 0 0); text-transform: uppercase; letter-spacing: 0.04em; } .ds-sidebar-item { display: block; width: 100%; margin-bottom: 0.25rem; padding: 0.5rem 0.625rem; border: none; border-radius: 0.5rem; background: transparent; text-align: left; font-size: 0.875rem; cursor: pointer; color: inherit; } .ds-sidebar-item:hover { background: oklch(0.97 0 0); } .ds-sidebar-item--active { background: oklch(0.97 0 0); font-weight: 500; } .ds-sidebar-item:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.708 0 0 / 0.5); }"
+    },
+    {
+      "name": "Page Shell",
+      "kind": "custom",
+      "refersTo": "page-shell",
+      "description": "A4 paper workpiece — structural shadow, nearly sharp corners.",
+      "html": "<article class=\"ds-page-shell\"><header class=\"ds-page-chrome\">Unidade 2</header><div class=\"ds-page-body\"><h1>Frações equivalentes</h1><p>Duas frações são equivalentes quando representam a mesma parte do todo.</p></div><footer class=\"ds-page-chrome\">2</footer></article>",
+      "css": ".ds-page-shell { width: 675px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: #ffffff; border-radius: 0.125rem; box-shadow: 0 8px 30px rgb(0 0 0 / 0.12); outline: 1px solid #d6d3d1; font-family: 'Roboto Variable', sans-serif; color: #1c1917; } .ds-page-chrome { padding: 0.5rem 1.25rem; font-size: 0.75rem; color: #57534e; } .ds-page-body { flex: 1; padding: 1.25rem 1.5rem; min-height: 12rem; } .ds-page-body h1 { margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 700; color: #1c1917; } .ds-page-body p { margin: 0; font-size: 1rem; line-height: 1.5; color: #292524; }"
+    },
+    {
+      "name": "Pedagogical Callout",
+      "kind": "custom",
+      "refersTo": "callout",
+      "description": "Semantic aside with uppercase label — color via author styles.",
+      "html": "<aside class=\"ds-callout\" role=\"note\" aria-label=\"Callout: Conceituação\"><p class=\"ds-callout-label\">Conceituação</p><div class=\"ds-callout-body\"><p>Frações equivalentes representam a mesma quantidade.</p></div></aside>",
+      "css": ".ds-callout { margin: 1rem 0; padding: 0.75rem 1rem; background: #fafaf9; border-left: 4px solid #a8a29e; border-radius: 0.375rem; font-family: 'Roboto Variable', sans-serif; color: #1c1917; } .ds-callout-label { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; } .ds-callout-body p { margin: 0.25rem 0; font-size: 0.9375rem; line-height: 1.5; }"
+    },
+    {
+      "name": "Overflow Signal",
+      "kind": "custom",
+      "refersTo": "overflow-amber",
+      "description": "Amber inset underline / outline — warning, not brand.",
+      "html": "<div class=\"ds-overflow\"><span class=\"ds-overflow-hint\">Conteúdo ultrapassa a página</span></div>",
+      "css": ".ds-overflow { position: relative; padding: 1rem; background: #ffffff; box-shadow: inset 0 -2px 0 0 rgb(251 191 36 / 0.85); font-family: 'Roboto Variable', sans-serif; } .ds-overflow-hint { display: inline-block; margin-top: 0.5rem; font-size: 0.6875rem; color: #a16207; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Bancada Pedagógica",
+    "overview": "Materialize is an Operate surface: the chrome is a workbench, the A4 page is the workpiece. shadcn-svelte (preset Vega) supplies restrained controls—Roboto for UI body, Inter for compact headings—while the document canvas uses neutral stone paper metaphors so teachers stay inside the material, not the tool chrome.\n\nPersonality is precise and quiet. Accent color is scarce in the app shell and deliberate on the page (callout styles, overflow amber, selection sky). Depth is mostly tonal: flat panels, hairline borders, and one structural lift reserved for the printed page object.",
+    "keyCharacteristics": [
+      "Workbench chrome recedes; the A4 page is the hero object",
+      "Warm clay primary used as action signal, not wallpaper",
+      "Flat UI elevation; page shell carries the only structural shadow",
+      "Semantic pedagogical blocks (callouts, activity, figure) over decorative cards",
+      "Stone/neutral document typography inside the page; Inter only for chrome titles"
+    ],
+    "rules": [
+      {
+        "name": "The One Clay Rule",
+        "body": "Barro Didático appears for commitment (primary button, key toggle, brand wordmark accent). Decorative orange washes on chrome are out of system.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper/Chrome Split",
+        "body": "Color that teaches (callout variants, overflow amber) lives on the page. The workbench stays neutral stone/Vega.",
+        "section": "colors"
+      },
+      {
+        "name": "The Page Owns Scale",
+        "body": "Do not hard-code rem sizes on in-page headings; use --page-type-* so diagramação stays authoritative.",
+        "section": "typography"
+      },
+      {
+        "name": "The Workpiece Rule",
+        "body": "New UI must not steal horizontal priority from the A4 stack. Panels dock to edges; the page stays centered.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Workbench Rule",
+        "body": "App chrome stays flat at rest. Lift is for the paper object or momentary floating UI—not for cards decorating the canvas.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Paper Corner Rule",
+        "body": "Soften chrome; keep the page nearly squared. Do not apply rounded-xl to .page-shell.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do treat the A4 stack as the visual hero of every Operate screen.",
+      "Do keep Barro Didático for primary commitment actions.",
+      "Do put pedagogical color on document blocks (callouts, overflow), not on the canvas background.",
+      "Do use Inter only for compact chrome titles; Roboto everywhere else in UI.",
+      "Do prefer borders and muted fills over new shadow tiers in chrome."
+    ],
+    "donts": [
+      "Don't wrap the canvas in dashboard card grids or marketing hero layouts.",
+      "Don't repaint the workbench with purple/indigo gradients or glow aesthetics—Vega clay + stone is the incumbent.",
+      "Don't soft-round the page shell to match buttons.",
+      "Don't invent display serifs or decorative type for the editor chrome.",
+      "Don't fabricate PNLD-faithful print chrome; MVP paper is A4 preview, not editorial proof."
+    ]
+  }
+}
