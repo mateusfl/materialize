@@ -5,9 +5,13 @@ import { SvelteNodeViewRenderer } from "svelte-tiptap";
 import {
 	DEFAULT_FREEFORM_GEOM,
 	DEFAULT_FREEFORM_TEXT,
+	DEFAULT_FREEFORM_TYPOGRAPHY,
+	DEFAULT_ROTATION,
 	isFreeformMode,
 	normalizeFreeformGeom,
 	normalizeFreeformKind,
+	normalizeRotation,
+	normalizeTextAlign,
 	type FreeformKind,
 } from "../freeform/geometry";
 import FreeformBlockView from "./FreeformBlockView.svelte";
@@ -124,6 +128,83 @@ export const FreeformBlock = Node.create({
 					"data-z-index": String(attributes.zIndex),
 				}),
 			},
+			rotation: {
+				default: DEFAULT_ROTATION,
+				parseHTML: (element) =>
+					normalizeRotation(element.getAttribute("data-rotation")),
+				renderHTML: (attributes) => {
+					const r = normalizeRotation(attributes.rotation);
+					return r === 0 ? {} : { "data-rotation": String(r) };
+				},
+			},
+			fontFamily: {
+				default: DEFAULT_FREEFORM_TYPOGRAPHY.fontFamily,
+				parseHTML: (element) =>
+					element.getAttribute("data-font-family") ??
+					DEFAULT_FREEFORM_TYPOGRAPHY.fontFamily,
+				renderHTML: (attributes) => ({
+					"data-font-family": String(
+						attributes.fontFamily ?? DEFAULT_FREEFORM_TYPOGRAPHY.fontFamily,
+					),
+				}),
+			},
+			fontSize: {
+				default: DEFAULT_FREEFORM_TYPOGRAPHY.fontSize,
+				parseHTML: (element) => {
+					const n = Number.parseFloat(
+						element.getAttribute("data-font-size") ?? "",
+					);
+					return Number.isFinite(n)
+						? n
+						: DEFAULT_FREEFORM_TYPOGRAPHY.fontSize;
+				},
+				renderHTML: (attributes) => ({
+					"data-font-size": String(
+						attributes.fontSize ?? DEFAULT_FREEFORM_TYPOGRAPHY.fontSize,
+					),
+				}),
+			},
+			color: {
+				default: DEFAULT_FREEFORM_TYPOGRAPHY.color,
+				parseHTML: (element) =>
+					element.getAttribute("data-color") ??
+					DEFAULT_FREEFORM_TYPOGRAPHY.color,
+				renderHTML: (attributes) => ({
+					"data-color": String(
+						attributes.color ?? DEFAULT_FREEFORM_TYPOGRAPHY.color,
+					),
+				}),
+			},
+			textAlign: {
+				default: DEFAULT_FREEFORM_TYPOGRAPHY.textAlign,
+				parseHTML: (element) =>
+					normalizeTextAlign(element.getAttribute("data-text-align")),
+				renderHTML: (attributes) => ({
+					"data-text-align": normalizeTextAlign(attributes.textAlign),
+				}),
+			},
+			fontWeight: {
+				default: DEFAULT_FREEFORM_TYPOGRAPHY.fontWeight,
+				parseHTML: (element) =>
+					element.getAttribute("data-font-weight") ??
+					DEFAULT_FREEFORM_TYPOGRAPHY.fontWeight,
+				renderHTML: (attributes) => ({
+					"data-font-weight": String(
+						attributes.fontWeight ?? DEFAULT_FREEFORM_TYPOGRAPHY.fontWeight,
+					),
+				}),
+			},
+			fontStyle: {
+				default: DEFAULT_FREEFORM_TYPOGRAPHY.fontStyle,
+				parseHTML: (element) =>
+					element.getAttribute("data-font-style") ??
+					DEFAULT_FREEFORM_TYPOGRAPHY.fontStyle,
+				renderHTML: (attributes) => ({
+					"data-font-style": String(
+						attributes.fontStyle ?? DEFAULT_FREEFORM_TYPOGRAPHY.fontStyle,
+					),
+				}),
+			},
 			text: {
 				default: DEFAULT_FREEFORM_TEXT,
 				parseHTML: (element) =>
@@ -170,8 +251,23 @@ export const FreeformBlock = Node.create({
 				"data-w": String(geom.w),
 				"data-h": String(geom.h),
 				"data-z-index": String(geom.zIndex),
+				"data-rotation": String(normalizeRotation(node.attrs.rotation)),
 				...(kind === "text"
-					? { "data-text": String(node.attrs.text ?? "") }
+					? {
+							"data-text": String(node.attrs.text ?? ""),
+							"data-font-family": String(
+								node.attrs.fontFamily ??
+									DEFAULT_FREEFORM_TYPOGRAPHY.fontFamily,
+							),
+							"data-font-size": String(
+								node.attrs.fontSize ??
+									DEFAULT_FREEFORM_TYPOGRAPHY.fontSize,
+							),
+							"data-color": String(
+								node.attrs.color ?? DEFAULT_FREEFORM_TYPOGRAPHY.color,
+							),
+							"data-text-align": normalizeTextAlign(node.attrs.textAlign),
+						}
 					: {
 							"data-src": String(node.attrs.src ?? ""),
 							"data-alt": String(node.attrs.alt ?? ""),

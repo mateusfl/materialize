@@ -33,3 +33,12 @@
 - [x] 5.6 Auto-height: persistir `h` atualizado quando o layout exigir
 - [x] 5.7 Atualizar `references/freeform-page.reference.html` + `search/04` com o comportamento wrap
 - [x] 5.8 `bun run check` + testes de layout/carve; smoke manual texto+imagem intersectando
+
+## 6. Chrome Canva-like (handles, rotação, tipografia, hull)
+
+- [x] 6.1 Atualizar OpenSpec (proposal/design/specs) para handles, rotation, tipografia, hull
+- [x] 6.2 Helpers de resize (8 handles, âncora oposta) + wire em FreeformBlockView
+- [x] 6.3 Attr `rotation` + handle de giro (Shift=15°) + AABB para delete-fora
+- [x] 6.4 Attrs de tipografia + FreeformTextToolbar + font/lineHeight no layout Pretext
+- [x] 6.5 Portar hull/alpha (`wrapHull`) + polígono no carve com rotation; fallback rect
+- [x] 6.6 Testes unitários + `bun run check` + smoke handles/rotação/toolbar/hull

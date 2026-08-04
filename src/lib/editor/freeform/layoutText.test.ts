@@ -94,10 +94,26 @@ describe("layoutFreeformText", () => {
 
 	test("toLocalLines subtracts block origin", () => {
 		const local = toLocalLines(
-			[{ x: 100, y: 80, width: 40, text: "hi" }],
+			[
+				{
+					x: 100,
+					y: 80,
+					width: 40,
+					slotWidth: 100,
+					slotLeft: 100,
+					text: "hi",
+				},
+			],
 			40,
 			60,
 		);
-		expect(local[0]).toEqual({ x: 60, y: 20, width: 40, text: "hi" });
+		expect(local[0]).toEqual({
+			x: 60,
+			y: 20,
+			width: 40,
+			slotWidth: 100,
+			slotLeft: 60,
+			text: "hi",
+		});
 	});
 });

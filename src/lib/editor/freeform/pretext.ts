@@ -7,13 +7,39 @@ import {
 	type LayoutCursor,
 	type PreparedTextWithSegments,
 } from "@chenglou/pretext";
+import {
+	DEFAULT_FREEFORM_TYPOGRAPHY,
+	type FreeformTypography,
+} from "./geometry";
 
-/** Matches `font-sans text-[15px] leading-snug` on freeform text blocks. */
-export const FREEFORM_TEXT_FONT =
-	'400 15px "Roboto Variable", Roboto, "Helvetica Neue", Arial, sans-serif';
+export function lineHeightFromFontSize(fontSizePx: number): number {
+	return Math.round(fontSizePx * 1.375);
+}
 
-/** Tailwind `leading-snug` ≈ 1.375 × 15px. */
-export const FREEFORM_TEXT_LINE_HEIGHT = 21;
+export function fontFromTypography(typo: FreeformTypography): string {
+	let family = typo.fontFamily
+		.split(",")
+		.map((part) => part.trim())
+		.filter(
+			(part) =>
+				part.length > 0 &&
+				part !== "system-ui" &&
+				part !== "-apple-system" &&
+				part !== "BlinkMacSystemFont",
+		)
+		.join(", ");
+	if (!family) family = '"Roboto Variable", Roboto, Arial, sans-serif';
+	const stylePrefix = typo.fontStyle === "normal" ? "" : `${typo.fontStyle} `;
+	return `${stylePrefix}${typo.fontWeight} ${typo.fontSize}px ${family}`;
+}
+
+/** Matches default freeform typography. */
+export const FREEFORM_TEXT_FONT = fontFromTypography(DEFAULT_FREEFORM_TYPOGRAPHY);
+
+/** Tailwind `leading-snug` ≈ 1.375 × fontSize. */
+export const FREEFORM_TEXT_LINE_HEIGHT = lineHeightFromFontSize(
+	DEFAULT_FREEFORM_TYPOGRAPHY.fontSize,
+);
 
 /** Horizontal padding inside the text block (`px-1`). */
 export const FREEFORM_TEXT_PAD_X = 4;
@@ -42,7 +68,6 @@ export function resolveCanvasFontFromCss(
 	const fontWeight = style.fontWeight?.trim() || "400";
 	const fontSize = style.fontSize?.trim() || "15px";
 	let family = style.fontFamily?.trim() || '"Roboto Variable", Roboto, sans-serif';
-	// Drop system-ui / -apple-system so measureText matches DOM named fonts.
 	family = family
 		.split(",")
 		.map((part) => part.trim())

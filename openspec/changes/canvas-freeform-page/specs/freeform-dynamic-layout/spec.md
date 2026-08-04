@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: Texto freeform flui ao redor de imagens
-O sistema SHALL, na página freeform, fazer com que cada objeto `kind: text` (em modo view) quebre linhas de forma a contornar os bounding boxes dos objetos `kind: image` da mesma página que intersectam a região do texto. O comportamento SHALL seguir o padrão do demo Pretext `dynamic-layout` (faixas horizontais por line-height + largura variável por linha).
+O sistema SHALL, na página freeform, fazer com que cada objeto `kind: text` (em modo view) quebre linhas de forma a contornar as formas das imagens da mesma página que intersectam a região do texto. Preferência: contorno hull/alpha; fallback: bounding box. O comportamento SHALL seguir o padrão do demo Pretext `dynamic-layout` (faixas horizontais + largura variável por linha).
 
 #### Scenario: Imagem sobre a coluna de texto
-- **WHEN** existe um bloco de texto e uma imagem cuja bbox intersecta a área `x,y,w,h` desse texto
+- **WHEN** existe um bloco de texto e uma imagem cuja forma intersecta a área `x,y,w,h` desse texto
 - **THEN** as linhas de texto em modo view MUST ocupar apenas os intervalos horizontais livres em cada faixa
-- **AND** MUST NOT desenhar glifos por cima do retângulo da imagem (respeitando padding de wrap configurado)
+- **AND** MUST NOT desenhar glifos sobre a região obstáculo (respeitando padding de wrap)
 
 #### Scenario: Sem imagens intersectando
 - **WHEN** nenhum objeto imagem intersecta a região do bloco de texto
