@@ -287,8 +287,9 @@ export function buildFlatParagraphDoc(...paragraphs: string[]): TipTapNode {
 }
 
 function blockByMarker(page: Page, marker: string) {
+	// Headings render as h1–h4, not p — drag smokes must find either.
 	return editorCanvas(page)
-		.locator(".ProseMirror p")
+		.locator(".ProseMirror p, .ProseMirror h1, .ProseMirror h2, .ProseMirror h3, .ProseMirror h4")
 		.filter({ hasText: marker })
 		.first();
 }
@@ -404,4 +405,60 @@ export async function dragBlockIntoColumn(
 	}
 
 	await performGripPointerDrag(page, gripBox, drop);
+}
+
+/** Document outline tree in the left sidebar (Pages / Documento). */
+export function outlineTree(page: Page) {
+	return page.getByRole("tree", { name: "Estrutura do documento" });
+}
+
+/**
+ * Focus a mancha column (or the last ProseMirror), type `/`, pick a slash catalog
+ * item by its visible label (e.g. "Título H1").
+ *
+ * Prefer filter + Enter over menu click: click can race the suggestion plugin and
+ * leave part of the next keystrokes inside the `/query` range (deleted on commit).
+ */
+export async function insertBlockViaSlash(
+	page: Page,
+	target: { columnIndex: number } | { canvas: "last" },
+	blockLabel: string,
+) {
+	await closeJsonPanel(page);
+	if ("columnIndex" in target) {
+		const col = columnNodes(page).nth(target.columnIndex);
+		await expect(col).toBeVisible();
+		await col.click();
+	} else {
+		await editorCanvas(page).locator(".ProseMirror").last().click();
+	}
+
+	await page.keyboard.type("/");
+	const menu = page.locator(".slash-command-menu");
+	await expect(menu).toBeVisible({ timeout: 8_000 });
+
+	const option = menu.getByRole("option", { name: new RegExp(blockLabel, "i") });
+	// Narrow the list so Enter selects the intended catalog entry.
+	const filter =
+		blockLabel.includes("H1")
+			? "h1"
+			: blockLabel.includes("H2")
+				? "h2"
+				: blockLabel.includes("H3")
+					? "h3"
+					: blockLabel.slice(0, 8).toLowerCase();
+	await page.keyboard.type(filter);
+	await expect(option).toBeVisible({ timeout: 5_000 });
+	await page.keyboard.press("Enter");
+	await expect(menu).toBeHidden({ timeout: 5_000 });
+}
+
+/** Click the outline “Ir para …” control for a page branch label. */
+export async function navigateOutlinePage(page: Page, pageLabel: string) {
+	await closeJsonPanel(page);
+	const tree = outlineTree(page);
+	await expect(tree).toBeVisible();
+	await tree
+		.getByRole("button", { name: `Ir para ${pageLabel}` })
+		.click();
 }

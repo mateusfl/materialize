@@ -34,6 +34,8 @@ Objetivo: smokes determinísticos + contrato legível por agentes. TipTap é fr�
 - `insert-page`, `insert-freeform-page`
 - `block-drag-grip` (TipTap drag-handle grip)
 
+Slash / outline: preferir roles (`listbox`/`option`, `tree` “Estrutura do documento”, `Ir para Página N`) via helpers — sem `data-testid` extra nesta jornada.
+
 ## Comandos
 
 ```bash
@@ -53,3 +55,4 @@ Env úteis: `PW_WEB_SERVER=dev|preview`, `PW_REUSE=1`, `PW_BASE_URL=…`.
 - `e2e/smoke-columns-move.e2e.ts` — blank → 2 colunas (page settings) → texto por coluna → move bloco (JSON) → origem vazia, destino com ambos.
 - `e2e/smoke-block-drag-reorder.e2e.ts` — 3 parágrafos flat → **gesto** drag-handle (A após C) → ordem B,C,A.
 - `e2e/smoke-block-drag-columns.e2e.ts` — 2 colunas → **gesto** drag-handle (A da col0 após B na col1) → origem vazia, destino B,A.
+- `e2e/smoke-authoring-journey.e2e.ts` — slash H1 + drag entre colunas + outline (expandir) + navegar páginas.
