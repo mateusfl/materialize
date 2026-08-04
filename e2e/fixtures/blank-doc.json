@@ -1,0 +1,44 @@
+{
+	"type": "doc",
+	"attrs": {
+		"version": 1,
+		"pageDefaults": {
+			"format": "A4",
+			"marginMm": { "top": 20, "right": 18, "bottom": 20, "left": 18 },
+			"layout": { "columns": 1 },
+			"typography": {
+				"h1": { "sizePx": 28, "weight": "bold" },
+				"h2": { "sizePx": 22, "weight": "semibold" },
+				"h3": { "sizePx": 18, "weight": "semibold" },
+				"h4": { "sizePx": 16, "weight": "semibold" },
+				"body": { "sizePx": 14, "weight": "regular" },
+				"header": { "sizePx": 11, "weight": "regular" },
+				"footer": { "sizePx": 10, "weight": "regular" }
+			},
+			"header": {
+				"left": "E2E",
+				"center": "",
+				"right": "{page}",
+				"showPageNumber": true
+			},
+			"footer": { "center": "fixture blank-doc" }
+		}
+	},
+	"content": [
+		{
+			"type": "page",
+			"attrs": {
+				"mode": "flow",
+				"header": {
+					"left": "",
+					"center": "",
+					"right": "",
+					"showPageNumber": true
+				},
+				"footer": { "left": "", "center": "", "right": "" },
+				"layout": { "columns": 1 }
+			},
+			"content": [{ "type": "paragraph" }]
+		}
+	]
+}

@@ -125,6 +125,7 @@
 
 <NodeViewWrapper
 	data-type="page"
+	data-testid="page-node"
 	data-mode={isFreeform ? 'freeform' : 'flow'}
 	class="page-node relative mx-auto mb-6 max-w-full"
 	style="{pageStyle}; width: {A4_PREVIEW_WIDTH_PX}px; height: {A4_PREVIEW_HEIGHT_PX}px;"

@@ -173,6 +173,7 @@
 						</Label>
 						<textarea
 							id="json-import-text"
+							data-testid="doc-json-import"
 							bind:value={importText}
 							rows={8}
 							spellcheck="false"
@@ -278,6 +279,7 @@
 				<ScrollArea class="h-full">
 					<pre
 						class="bg-muted/50 text-foreground rounded-md border border-border p-3 text-[11px] leading-snug break-all whitespace-pre-wrap select-text"
+						data-testid="doc-json-preview"
 					><code>{json}</code></pre>
 				</ScrollArea>
 			</div>

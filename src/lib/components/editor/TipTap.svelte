@@ -94,7 +94,7 @@
 >
 	{#if editor}
 		<EditorSidebar {editor} revision={editorRevision} />
-		<Sidebar.Inset class="relative bg-neutral-100">
+		<Sidebar.Inset class="relative bg-neutral-100" data-testid="editor-root">
 			<div
 				bind:clientHeight={chromeHeight}
 				class="bg-background/95 sticky top-0 z-30 border-b border-border shadow-sm backdrop-blur-md"
@@ -119,6 +119,7 @@
 							variant="outline"
 							size="sm"
 							aria-label="Inserir nova página"
+							data-testid="insert-page"
 							onclick={() => editor?.chain().focus().insertPage().run()}
 						>
 							<FilePlus class="size-3.5" />
@@ -128,6 +129,7 @@
 							variant="outline"
 							size="sm"
 							aria-label="Inserir página livre"
+							data-testid="insert-freeform-page"
 							onclick={() => editor?.chain().focus().insertFreeformPage().run()}
 						>
 							<FilePlus class="size-3.5" />
@@ -139,6 +141,7 @@
 							aria-pressed={jsonPanelOpen}
 							aria-expanded={jsonPanelOpen}
 							aria-label="Mostrar ou ocultar painel JSON"
+							data-testid="toggle-json-panel"
 							onclick={() => (jsonPanelOpen = !jsonPanelOpen)}
 						>
 							<Braces class="size-3.5" />
@@ -149,7 +152,7 @@
 			</div>
 
 			<main class="min-w-0 flex-1">
-				<div class="px-4 py-6">
+				<div class="px-4 py-6" data-testid="editor-canvas">
 					<EditorContent {editor} />
 					<TextFormattingBubbleMenu {editor} revision={editorRevision} />
 				</div>

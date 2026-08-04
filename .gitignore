@@ -23,3 +23,14 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 side-thoughts.md
+freeform-manual.md
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+# Evidências locais de sessão; manter README + session.md versionados
+/test-sessions/**/pass.png
+/test-sessions/**/last-pass-snippet.json
+/test-sessions/**/evidence/
+/test-sessions/**/20*/
