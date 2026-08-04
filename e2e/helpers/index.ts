@@ -4,6 +4,7 @@ export {
 	columnBlockTexts,
 	columnNodes,
 	docJsonPreview,
+	dragBlockIntoColumn,
 	dragBlockRelativeTo,
 	editorCanvas,
 	expectDocJsonContains,

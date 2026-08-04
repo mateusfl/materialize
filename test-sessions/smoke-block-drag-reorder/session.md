@@ -12,10 +12,9 @@ Campos por run: `status`, `failure_class` (`selector|timing|focus|product|env|un
 
 ## Armadilhas
 
-- `dragTo` com `targetPosition` no *fim* do parágrafo C ainda cai como **before** (ordem B,A,C). Para **after**, soltar com `mouse` em `box.y + box.height + 16` (além da borda inferior).
-- Grip: movimento ≤4px abre o menu em vez de drag — o helper move ≥10px no eixo Y antes do trajeto.
-- Fechar o JSON panel (`Escape`) antes do hover; drawer modal bloqueia o canvas.
-- Describe com `retries: 1` — DnD TipTap DragHandle é o path mais flaky do harness.
+- DnD (offset “after”, armamento do grip, Escape no JSON): **absorvido** em `e2e/helpers/editor.ts` (`dropPointRelativeToBox` / `performGripPointerDrag`). Não re-documentar noutros smokes.
+- Describe com `retries: 1` — path de gesto ainda é o mais flaky do harness.
+- Histórico: a 1ª falha usou `dragTo` mid-block → ordem B,A,C (ver Run FAIL abaixo).
 
 ## Runs
 
@@ -68,3 +67,9 @@ Campos por run: `status`, `failure_class` (`selector|timing|focus|product|env|un
 - **status:** PASS
 - **smoke:** smoke-block-drag-reorder
 - **notes:** gesture dragTo; order B,C,A; markers=drag-a-1785877150684-ybx4sh,drag-b-1785877150684-3iklul,drag-c-1785877150684-r57ngc
+
+## Run 2026-08-04T21-42-13-244Z
+
+- **status:** PASS
+- **smoke:** smoke-block-drag-reorder
+- **notes:** gesture dragTo; order B,C,A; markers=drag-a-1785879729232-0k1erh,drag-b-1785879729232-pv0nyq,drag-c-1785879729232-jxei3c

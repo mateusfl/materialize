@@ -10,6 +10,13 @@ Objetivo: smokes determinísticos + contrato legível por agentes. TipTap é fr�
 4. Em FAIL: Playwright grava screenshot/video; `archiveFailureEvidence` copia para `test-sessions/<smoke>/<runId>/evidence/` e anexa bloco em `session.md`.
 5. Classificar falhas: `selector | timing | focus | product | env | unknown`.
 
+### Regras para agentes (iteração E2E)
+
+- **Não editar smokes** para fazer o teste passar. Se o assert expressa um contrato útil e a UI falha, corrigir **produto** ou **helpers** (`e2e/helpers/`), não afrouxar o teste.
+- Duplicar asserts de **contrato/regra de negócio** entre smokes é ok (ex.: coluna vazia deixa paragraph placeholder). **Não** duplicar lógica auxiliar de gesto/seleção — estender o helper.
+- Em `session.md`, documentar só armadilhas **ainda abertas** ou descobertas novas. Se o fix já entrou no helper/produto, **não** recopiar a armadilha em outros smokes — cite o helper (ex.: `dragBlockRelativeTo` / `performGripPointerDrag`).
+- DnD TipTap: usar `dragBlockRelativeTo` / `dragBlockIntoColumn` (offset “after”, armamento do grip e fechamento do JSON já estão no helper). Não reimplementar `dragTo`/coords nos `.e2e.ts`.
+
 ## Harness
 
 | Peça | Caminho |
@@ -45,3 +52,4 @@ Env úteis: `PW_WEB_SERVER=dev|preview`, `PW_REUSE=1`, `PW_BASE_URL=…`.
 - `e2e/smoke-new-page.e2e.ts` — fixture blank → nova página → digitar → JSON.
 - `e2e/smoke-columns-move.e2e.ts` — blank → 2 colunas (page settings) → texto por coluna → move bloco (JSON) → origem vazia, destino com ambos.
 - `e2e/smoke-block-drag-reorder.e2e.ts` — 3 parágrafos flat → **gesto** drag-handle (A após C) → ordem B,C,A.
+- `e2e/smoke-block-drag-columns.e2e.ts` — 2 colunas → **gesto** drag-handle (A da col0 após B na col1) → origem vazia, destino B,A.

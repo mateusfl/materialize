@@ -293,6 +293,38 @@ function blockByMarker(page: Page, marker: string) {
 		.first();
 }
 
+/** TipTap dropcursor: "after" must land past the bottom edge (mid/bottom of the box → before). */
+const DROP_AFTER_PAD_PX = 16;
+/** Grip click opens the block menu unless the pointer moves past ~4px first. */
+const GRIP_DRAG_ARM_PX = 10;
+
+function dropPointRelativeToBox(
+	box: { x: number; y: number; width: number; height: number },
+	where: "before" | "after",
+): { x: number; y: number } {
+	return {
+		x: box.x + Math.min(48, Math.max(8, box.width / 2)),
+		y: where === "before" ? box.y + 2 : box.y + box.height + DROP_AFTER_PAD_PX,
+	};
+}
+
+/** Pointer gesture from an already-revealed grip to a drop point (shared by flat + column drags). */
+async function performGripPointerDrag(
+	page: Page,
+	gripBox: { x: number; y: number; width: number; height: number },
+	drop: { x: number; y: number },
+) {
+	const startX = gripBox.x + gripBox.width / 2;
+	const startY = gripBox.y + gripBox.height / 2;
+
+	await page.mouse.move(startX, startY);
+	await page.mouse.down();
+	await page.mouse.move(startX, startY + GRIP_DRAG_ARM_PX, { steps: 4 });
+	await page.mouse.move(drop.x, drop.y, { steps: 36 });
+	await page.mouse.up();
+	await page.waitForTimeout(200);
+}
+
 /** Hover a block until the TipTap drag grip is visible. */
 export async function revealBlockDragGrip(page: Page, marker: string) {
 	await closeJsonPanel(page);
@@ -308,9 +340,6 @@ export async function revealBlockDragGrip(page: Page, marker: string) {
 /**
  * Drag the block containing `fromMarker` relative to the block with `toMarker`
  * using the TipTap drag-handle grip (real pointer gesture).
- *
- * Uses mouse coordinates (not dragTo alone): TipTap dropcursor resolves
- * before/after from Y vs the block box — "after" must land *past* the bottom edge.
  */
 export async function dragBlockRelativeTo(
 	page: Page,
@@ -328,18 +357,51 @@ export async function dragBlockRelativeTo(
 	const box = await target.boundingBox();
 	if (!box) throw new Error(`no bounding box for marker "${toMarker}"`);
 
-	const startX = gripBox.x + gripBox.width / 2;
-	const startY = gripBox.y + gripBox.height / 2;
-	const dropX = box.x + Math.min(48, Math.max(8, box.width / 2));
-	// Past bottom edge so NodeRange drop lands after the target (not mid-block → before).
-	const dropY =
-		where === "before" ? box.y + 2 : box.y + box.height + 16;
+	await performGripPointerDrag(page, gripBox, dropPointRelativeToBox(box, where));
+}
 
-	await page.mouse.move(startX, startY);
-	await page.mouse.down();
-	// Grip click opens the menu unless the pointer moves >4px first.
-	await page.mouse.move(startX, startY + 10, { steps: 4 });
-	await page.mouse.move(dropX, dropY, { steps: 32 });
-	await page.mouse.up();
-	await page.waitForTimeout(200);
+/**
+ * Drag a block into another mancha column via the TipTap drag-handle grip.
+ * Prefer dropping relative to a marker already in the destination column.
+ */
+export async function dragBlockIntoColumn(
+	page: Page,
+	fromMarker: string,
+	toColumnIndex: number,
+	opts?: {
+		relativeToMarker?: string;
+		where?: "before" | "after";
+	},
+) {
+	const grip = await revealBlockDragGrip(page, fromMarker);
+	const gripBox = await grip.boundingBox();
+	if (!gripBox) throw new Error("no bounding box for drag grip");
+
+	const where = opts?.where ?? "after";
+	let drop: { x: number; y: number };
+
+	if (opts?.relativeToMarker) {
+		const target = blockByMarker(page, opts.relativeToMarker);
+		await expect(target).toBeVisible();
+		await target.scrollIntoViewIfNeeded();
+		const box = await target.boundingBox();
+		if (!box) {
+			throw new Error(
+				`no bounding box for marker "${opts.relativeToMarker}"`,
+			);
+		}
+		drop = dropPointRelativeToBox(box, where);
+	} else {
+		const col = columnNodes(page).nth(toColumnIndex);
+		await expect(col).toBeVisible({ timeout: 10_000 });
+		await col.scrollIntoViewIfNeeded();
+		const box = await col.boundingBox();
+		if (!box) throw new Error(`no bounding box for column ${toColumnIndex}`);
+		drop = {
+			x: box.x + box.width / 2,
+			y: box.y + Math.min(48, Math.max(16, box.height / 3)),
+		};
+	}
+
+	await performGripPointerDrag(page, gripBox, drop);
 }
