@@ -22,12 +22,12 @@
 						{...props}
 					>
 						<div
-							class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+							class="bg-sidebar-accent text-sidebar-accent-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
 						>
 							<GalleryVerticalEndIcon class="size-4" />
 						</div>
 						<div class="flex flex-col gap-0.5 leading-none">
-							<span class="font-medium">Materialize</span>
+							<span class="font-heading font-semibold tracking-tight">Materialize</span>
 							<span class="">v{selectedVersion}</span>
 						</div>
 						<ChevronsUpDownIcon class="ms-auto" />

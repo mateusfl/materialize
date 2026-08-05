@@ -38,7 +38,7 @@
 	{editor}
 	pluginKey="textFormattingBubbleMenu"
 	updateDelay={100}
-	class="bg-popover z-50 flex items-center gap-0.5 rounded-lg border border-border p-1 shadow-md"
+	class="bg-popover z-50 flex items-center gap-0.5 rounded-lg border border-border p-1 shadow-sm"
 	shouldShow={({ editor: ed, state }) => {
 		const { selection } = state;
 		if (selection.empty) return false;
@@ -50,6 +50,7 @@
 >
 	<Toggle
 		size="sm"
+		class="min-h-9 min-w-9"
 		pressed={isBold}
 		aria-label="Negrito"
 		onpointerdown={keepSelection}
@@ -62,6 +63,7 @@
 	</Toggle>
 	<Toggle
 		size="sm"
+		class="min-h-9 min-w-9"
 		pressed={isItalic}
 		aria-label="Itálico"
 		onpointerdown={keepSelection}
@@ -74,6 +76,7 @@
 	</Toggle>
 	<Toggle
 		size="sm"
+		class="min-h-9 min-w-9"
 		pressed={isStrike}
 		aria-label="Tachado"
 		onpointerdown={keepSelection}
@@ -84,9 +87,10 @@
 	>
 		<Strikethrough class="size-3.5" />
 	</Toggle>
-	<Separator orientation="vertical" class="mx-0.5! h-4!" />
+	<Separator orientation="vertical" class="mx-0.5! h-6!" />
 	<Toggle
 		size="sm"
+		class="min-h-9 min-w-9"
 		pressed={isCode}
 		aria-label="Código"
 		onpointerdown={keepSelection}

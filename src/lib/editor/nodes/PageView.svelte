@@ -137,7 +137,7 @@
 		<Button
 			variant="outline"
 			size="icon"
-			class="size-8 rounded-md bg-background/95 shadow-sm backdrop-blur-sm {settingsActive
+			class="size-9 rounded-md border border-border bg-background {settingsActive
 				? 'border-primary bg-primary/5 text-primary'
 				: ''}"
 			aria-label={settingsActive
@@ -153,7 +153,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				class="size-8 rounded-md bg-background/95 shadow-sm backdrop-blur-sm"
+				class="size-9 rounded-md border border-border bg-background"
 				aria-label="Inserir texto"
 				title="Inserir texto"
 				onclick={addFreeformText}
@@ -163,7 +163,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				class="size-8 rounded-md bg-background/95 shadow-sm backdrop-blur-sm"
+				class="size-9 rounded-md border border-border bg-background"
 				aria-label="Inserir imagem"
 				title="Inserir imagem"
 				onclick={openImageDialog}
@@ -175,7 +175,7 @@
 			<Button
 				variant="outline"
 				size="icon"
-				class="size-8 rounded-md bg-background/95 text-muted-foreground shadow-sm backdrop-blur-sm hover:text-destructive"
+				class="size-9 rounded-md border border-border bg-background text-muted-foreground hover:text-destructive"
 				aria-label="Excluir página"
 				title="Excluir"
 				onclick={() => deleteNode()}
@@ -192,13 +192,13 @@
 		/>
 	{/if}
 
-	<div class="absolute inset-0 overflow-hidden rounded-sm">
+	<div class="absolute inset-0 overflow-hidden">
 		<div
 			class="page-scale-root origin-top-left"
 			style="width: {A4_WIDTH_PX}px; height: {A4_HEIGHT_PX}px; transform: scale({PAGE_PREVIEW_SCALE});"
 		>
 			<div
-				class="page-shell relative flex flex-col overflow-hidden rounded-sm bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300 {isFreeform
+				class="page-shell relative flex flex-col overflow-hidden bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300 {isFreeform
 					? 'ring-teal-600/40'
 					: ''}"
 				style:height="{A4_HEIGHT_PX}px"
@@ -228,7 +228,7 @@
 				>
 					{#if !isFreeform}
 						<div
-							class="page-overflow-hint pointer-events-none absolute inset-x-0 bottom-1 z-10 hidden text-center text-[10px] font-medium text-amber-700"
+							class="page-overflow-hint pointer-events-none absolute inset-x-0 bottom-1 z-10 hidden text-center text-xs font-medium text-overflow-amber"
 							contenteditable="false"
 							aria-live="polite"
 						>

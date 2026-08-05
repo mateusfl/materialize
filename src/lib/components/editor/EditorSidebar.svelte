@@ -20,7 +20,7 @@
 	let { editor, revision }: Props = $props();
 </script>
 
-<Sidebar.Root>
+<Sidebar.Root aria-label="Ferramentas do documento">
 	<Sidebar.Header>
 		<SidebarVersionSwitcher {versions} defaultVersion="0.1.0" />
 		<SidebarSearchForm />
@@ -29,13 +29,13 @@
 		<Collapsible.Root open class="group/collapsible shrink-0">
 			<Sidebar.Group class="p-0">
 				<Sidebar.GroupLabel
-					class="group/label text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground px-2 text-sm"
+					class="group/label text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground px-2"
 				>
 					{#snippet child({ props })}
 						<Collapsible.Trigger {...props}>
 							Documento
 							<ChevronRightIcon
-								class="ms-auto transition-transform group-data-[state=open]/collapsible:rotate-90"
+								class="ms-auto transition-transform motion-reduce:transition-none group-data-[state=open]/collapsible:rotate-90"
 							/>
 						</Collapsible.Trigger>
 					{/snippet}
@@ -51,13 +51,13 @@
 			<!-- p-0: Sidebar.Group default p-2 was eating width and cropping DiagramacaoPanel -->
 			<Sidebar.Group class="p-0">
 				<Sidebar.GroupLabel
-					class="group/label text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground px-2 text-sm"
+					class="group/label text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground px-2"
 				>
 					{#snippet child({ props })}
 						<Collapsible.Trigger {...props}>
 							Diagramação
 							<ChevronRightIcon
-								class="ms-auto transition-transform group-data-[state=open]/collapsible:rotate-90"
+								class="ms-auto transition-transform motion-reduce:transition-none group-data-[state=open]/collapsible:rotate-90"
 							/>
 						</Collapsible.Trigger>
 					{/snippet}

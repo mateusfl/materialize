@@ -78,14 +78,14 @@
 <section class="flex flex-col gap-3 border-t border-stone-100 pt-3" aria-labelledby="block-style-heading">
 	<p
 		id="block-style-heading"
-		class="text-[10px] font-bold tracking-[0.07em] text-stone-400 uppercase"
+		class="text-xs font-semibold text-muted-foreground"
 	>
 		Estilo
 	</p>
 
 	<!-- Background -->
 	<div class="flex flex-col gap-1.5">
-		<span class="text-xs font-medium text-stone-600">Cor de fundo</span>
+		<span class="text-xs font-semibold text-muted-foreground">Cor de fundo</span>
 		<div class="flex flex-wrap gap-2" role="listbox" aria-label="Cor de fundo">
 			{#each BG_SWATCHES as swatch (swatch.token)}
 				<button
@@ -114,23 +114,20 @@
 	<!-- Border -->
 	<div class="flex flex-col gap-3 border-b border-stone-100 pb-3.5">
 		<div class="flex flex-col gap-1.5">
-			<span class="text-xs font-medium text-stone-600">Aplicação da borda</span>
-			<p class="text-[11px] leading-snug text-stone-400">
+			<span class="text-xs font-semibold text-muted-foreground">Aplicação da borda</span>
+			<p class="text-xs leading-snug text-muted-foreground">
 				Todas: mesma espessura e cor. Por lado: cada lado com valores próprios.
 			</p>
-			<div
-				class="flex overflow-hidden rounded-lg border border-stone-200 bg-stone-100"
-				role="group"
-				aria-label="Aplicação da borda"
-			>
+			<div class="flex gap-1" role="group" aria-label="Aplicação da borda">
 				{#each BORDER_MODE_OPTIONS as opt (opt.token)}
 					<button
 						type="button"
+						aria-pressed={value.borderMode === opt.token}
 						class={cn(
-							'flex-1 cursor-pointer px-1 py-1.5 text-xs font-medium transition-colors',
+							'min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 							value.borderMode === opt.token
-								? 'm-px rounded-md bg-white text-stone-900 shadow-[0_0_0_1px_#e7e5e4]'
-								: 'text-stone-500 hover:text-stone-900',
+								? 'border-primary bg-primary/5 font-medium text-primary'
+								: 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
 						)}
 						onclick={() => {
 							value = { ...value, borderMode: opt.token };
@@ -145,20 +142,21 @@
 		{#if value.borderMode === 'all'}
 			<div class="flex flex-col gap-3">
 				<div class="flex flex-col gap-1.5">
-					<span class="text-xs font-medium text-stone-600">Espessura</span>
+					<span class="text-xs font-semibold text-muted-foreground">Espessura</span>
 					<div
-						class="flex overflow-hidden rounded-lg border border-stone-200 bg-stone-100"
+						class="flex flex-wrap gap-1"
 						role="group"
 						aria-label="Espessura da borda"
 					>
 						{#each BORDER_WIDTH_OPTIONS as w (w)}
 							<button
 								type="button"
+								aria-pressed={value.borderWidth === w}
 								class={cn(
-									'flex-1 cursor-pointer px-1 py-1.5 text-xs font-medium transition-colors',
+									'min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 									value.borderWidth === w
-										? 'm-px rounded-md bg-white text-stone-900 shadow-[0_0_0_1px_#e7e5e4]'
-										: 'text-stone-500 hover:text-stone-900',
+										? 'border-primary bg-primary/5 font-medium text-primary'
+										: 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
 								)}
 								onclick={() => {
 									value = { ...value, borderWidth: w };
@@ -170,7 +168,7 @@
 					</div>
 				</div>
 				<div class="flex flex-col gap-1.5">
-					<span class="text-xs font-medium text-stone-600">Cor da borda</span>
+					<span class="text-xs font-semibold text-muted-foreground">Cor da borda</span>
 					<div class="flex flex-wrap gap-2" role="listbox" aria-label="Cor da borda">
 						{#each BORDER_COLOR_SWATCHES as swatch (swatch.token)}
 							<button
@@ -195,7 +193,7 @@
 				</div>
 			</div>
 		{:else}
-			<p class="text-[11px] leading-snug text-stone-400">
+			<p class="text-xs leading-snug text-muted-foreground">
 				Clique no lado para editar a cor. Espessura é por campo.
 			</p>
 			<div
@@ -221,7 +219,7 @@
 					>
 						<button
 							type="button"
-							class="cursor-pointer text-[9px] font-bold tracking-wider text-stone-400 uppercase hover:text-stone-600"
+							class="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-foreground"
 							aria-pressed={activeSide === side}
 							onclick={() => setActiveSide(side)}
 						>
@@ -233,7 +231,7 @@
 							<select
 								id="bw-{side}"
 								aria-label="Espessura {SIDE_LABELS[side].toLowerCase()}"
-								class="w-full cursor-pointer appearance-none border-none bg-transparent py-1.5 text-center text-[13px] font-semibold outline-none"
+								class="w-full cursor-pointer appearance-none border-none bg-transparent py-1.5 text-center text-sm font-semibold outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 								value={value.borderWidths[side]}
 								onfocus={() => setActiveSide(side)}
 								onchange={(e) => {
@@ -263,7 +261,7 @@
 			</div>
 
 			<div class="mt-1 flex flex-col gap-1.5">
-				<span class="text-xs font-medium text-stone-600">
+				<span class="text-xs font-semibold text-muted-foreground">
 					Cor da borda — {SIDE_LABELS[activeSide]}
 				</span>
 				<div
@@ -303,23 +301,20 @@
 
 	<!-- Rounded -->
 	<div class="flex flex-col gap-1.5">
-		<span class="text-xs font-medium text-stone-600">Arredondamento</span>
-		<p class="text-[11px] leading-snug text-stone-400">
+		<span class="text-xs font-semibold text-muted-foreground">Arredondamento</span>
+		<p class="text-xs leading-snug text-muted-foreground">
 			Aplica-se a todos os cantos. Padrão: nenhum.
 		</p>
-		<div
-			class="flex overflow-hidden rounded-lg border border-stone-200 bg-stone-100"
-			role="group"
-			aria-label="Arredondamento"
-		>
+		<div class="flex gap-1" role="group" aria-label="Arredondamento">
 			{#each ROUNDED_OPTIONS as opt (opt.token)}
 				<button
 					type="button"
+					aria-pressed={value.rounded === opt.token}
 					class={cn(
-						'flex-1 cursor-pointer px-1 py-1.5 text-xs font-medium transition-colors',
+						'min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 						value.rounded === opt.token
-							? 'm-px rounded-md bg-white text-stone-900 shadow-[0_0_0_1px_#e7e5e4]'
-							: 'text-stone-500 hover:text-stone-900',
+							? 'border-primary bg-primary/5 font-medium text-primary'
+							: 'border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground',
 					)}
 					onclick={() => {
 						value = { ...value, rounded: opt.token };
@@ -333,8 +328,8 @@
 
 	<!-- Padding compass -->
 	<div class="mt-1 flex flex-col gap-1.5">
-		<span class="text-xs font-medium text-stone-600">Padding interno</span>
-		<p class="text-[11px] leading-snug text-stone-400">
+		<span class="text-xs font-semibold text-muted-foreground">Padding interno</span>
+		<p class="text-xs leading-snug text-muted-foreground">
 			Espaçamento aplicado aos blocos dentro deste
 		</p>
 		<div
@@ -352,7 +347,7 @@
 				<div class={cn('flex flex-col items-center gap-1', pos)}>
 					<label
 						for="pad-{side}"
-						class="text-[9px] font-bold tracking-wider text-stone-400 uppercase"
+						class="text-xs font-semibold text-muted-foreground"
 					>
 						{SIDE_LABELS[side]}
 					</label>
@@ -362,7 +357,7 @@
 						<select
 							id="pad-{side}"
 							aria-label="Padding {SIDE_LABELS[side].toLowerCase()}"
-							class="w-full cursor-pointer appearance-none border-none bg-transparent py-1.5 text-center text-[13px] font-semibold outline-none"
+							class="w-full cursor-pointer appearance-none border-none bg-transparent py-1.5 text-center text-sm font-semibold outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 							value={padValue(side)}
 							onchange={(e) => {
 								setPad(side, (e.currentTarget as HTMLSelectElement).value);

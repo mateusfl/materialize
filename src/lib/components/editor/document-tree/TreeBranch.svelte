@@ -11,6 +11,8 @@
 		/** Heavier label weight (e.g. page nodes). */
 		emphasized?: boolean;
 		depth?: number;
+		/** Tree selection state; omit until a parent wires real selection. */
+		selected?: boolean;
 		/** Optional trailing controls (e.g. navigate-to-page). */
 		actions?: Snippet;
 		children: Snippet;
@@ -21,6 +23,7 @@
 		defaultOpen = false,
 		emphasized = false,
 		depth = 0,
+		selected = false,
 		actions,
 		children,
 	}: Props = $props();
@@ -34,21 +37,21 @@
 	class="tree-branch min-w-0"
 	role="treeitem"
 	aria-expanded={open}
-	aria-selected="false"
+	aria-selected={selected}
 >
 	<div
-		class="group/branch hover:bg-sidebar-accent flex min-h-7 items-center gap-0.5 rounded-md pe-1"
+		class="group/branch hover:bg-sidebar-accent flex min-h-9 items-center gap-0.5 rounded-md pe-1"
 		style="padding-left: {pad}px"
 	>
 		<button
 			type="button"
-			class="text-muted-foreground hover:text-sidebar-foreground flex size-6 shrink-0 items-center justify-center rounded-sm"
+			class="text-muted-foreground hover:text-sidebar-foreground flex size-9 shrink-0 items-center justify-center rounded-sm"
 			aria-label={open ? `Recolher ${label}` : `Expandir ${label}`}
 			onclick={() => (open = !open)}
 		>
 			<ChevronRight
 				class={cn(
-					"size-3.5 transition-transform",
+					"size-4 transition-transform motion-reduce:transition-none",
 					open && "rotate-90",
 				)}
 			/>

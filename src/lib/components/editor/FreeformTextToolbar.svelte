@@ -40,7 +40,7 @@
 </script>
 
 <div
-	class="freeform-text-toolbar pointer-events-auto flex flex-wrap items-center gap-1 rounded-md border border-stone-200 bg-white/95 px-1.5 py-1 shadow-md backdrop-blur-sm"
+	class="freeform-text-toolbar pointer-events-auto flex flex-wrap items-center gap-1 rounded-md border border-border bg-background/95 px-1.5 py-1 shadow-md backdrop-blur-sm"
 	contenteditable="false"
 	role="toolbar"
 	tabindex="-1"
@@ -48,7 +48,7 @@
 	onpointerdown={(e) => e.stopPropagation()}
 >
 	<select
-		class="h-7 max-w-[7.5rem] rounded border border-stone-200 bg-white px-1 text-xs"
+		class="h-9 max-w-[7.5rem] rounded border border-border bg-background px-1 text-xs"
 		value={typo.fontFamily}
 		onchange={(e) =>
 			onChange({ fontFamily: (e.currentTarget as HTMLSelectElement).value })}
@@ -61,7 +61,7 @@
 		type="number"
 		min={8}
 		max={96}
-		class="h-7 w-14 px-1 text-xs"
+		class="h-9 w-14 px-1 text-xs"
 		value={String(typo.fontSize)}
 		oninput={(e) => {
 			const n = Number.parseFloat((e.currentTarget as HTMLInputElement).value);
@@ -70,18 +70,18 @@
 	/>
 	<input
 		type="color"
-		class="size-7 cursor-pointer rounded border border-stone-200 bg-white p-0.5"
+		class="size-9 cursor-pointer rounded border border-border bg-background p-0.5"
 		value={/^#[0-9a-fA-F]{6}$/.test(typo.color) ? typo.color : "#1c1917"}
 		onchange={(e) =>
 			onChange({ color: (e.currentTarget as HTMLInputElement).value })}
 		aria-label="Cor do texto"
 	/>
-	<div class="mx-0.5 h-5 w-px bg-stone-200"></div>
+	<div class="mx-0.5 h-6 w-px bg-border"></div>
 	<Button
 		type="button"
 		variant={typo.textAlign === "left" ? "secondary" : "ghost"}
 		size="icon"
-		class="size-7"
+		class="size-9"
 		aria-label="Alinhar à esquerda"
 		onclick={() => setAlign("left")}
 	>
@@ -91,7 +91,7 @@
 		type="button"
 		variant={typo.textAlign === "center" ? "secondary" : "ghost"}
 		size="icon"
-		class="size-7"
+		class="size-9"
 		aria-label="Centralizar"
 		onclick={() => setAlign("center")}
 	>
@@ -101,7 +101,7 @@
 		type="button"
 		variant={typo.textAlign === "right" ? "secondary" : "ghost"}
 		size="icon"
-		class="size-7"
+		class="size-9"
 		aria-label="Alinhar à direita"
 		onclick={() => setAlign("right")}
 	>

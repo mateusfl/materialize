@@ -29,6 +29,7 @@
 </script>
 
 <div class="flex flex-col gap-3 px-2 pb-2">
+	<p class="px-0 text-xs font-semibold text-muted-foreground">Páginas</p>
 	<div class="flex flex-col gap-2">
 		<Button
 			class="w-full"

@@ -180,7 +180,7 @@
 
 			<div class="relative flex items-center gap-3">
 				<div class="bg-border h-px flex-1"></div>
-				<span class="text-muted-foreground text-[10px] font-medium tracking-wide uppercase"
+				<span class="text-muted-foreground text-xs font-semibold"
 					>ou</span
 				>
 				<div class="bg-border h-px flex-1"></div>

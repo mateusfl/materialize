@@ -11,7 +11,7 @@
 </script>
 
 <section class="group/section px-4 py-4">
-	<h2 class="text-muted-foreground mb-3 text-[10px] font-semibold tracking-wider uppercase">
+	<h2 class="mb-3 text-xs font-semibold text-muted-foreground">
 		{title}
 	</h2>
 	<div class="flex flex-col gap-3">

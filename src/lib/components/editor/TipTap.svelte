@@ -89,30 +89,30 @@
 </script>
 
 <Sidebar.Provider
-	class="min-h-svh bg-neutral-100"
+	class="min-h-svh bg-canvas"
 	style="--editor-chrome-height: {chromeHeight}px"
 >
 	{#if editor}
 		<EditorSidebar {editor} revision={editorRevision} />
-		<Sidebar.Inset class="relative bg-neutral-100" data-testid="editor-root">
+		<Sidebar.Inset class="relative bg-canvas" data-testid="editor-root">
 			<div
 				bind:clientHeight={chromeHeight}
-				class="bg-background/95 sticky top-0 z-30 border-b border-border shadow-sm backdrop-blur-md"
+				class="bg-background/95 sticky top-0 z-30 border-b border-border backdrop-blur-md"
 			>
 				<div class="flex items-center justify-between gap-3 px-4 py-2">
 					<div class="flex items-center gap-2">
 						<Sidebar.Trigger class="-ms-1" aria-label="Abrir ou fechar painel lateral" />
 						<div>
-							<p class="font-heading text-sm font-semibold tracking-tight text-foreground">
+							<h1 class="font-heading text-sm font-semibold tracking-tight text-foreground">
 								Materialize
-							</p>
-							<p class="text-muted-foreground text-[11px]">
+							</h1>
+							<p class="text-xs text-muted-foreground">
 								Editor de materiais didáticos
 							</p>
 						</div>
 					</div>
 					<div class="flex items-center gap-3">
-						<p class="text-muted-foreground hidden text-[11px] lg:block">
+						<p class="hidden text-xs text-muted-foreground lg:block">
 							Use o handle ··· à esquerda do bloco para inserir, converter ou remover
 						</p>
 						<Button

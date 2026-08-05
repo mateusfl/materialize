@@ -10,11 +10,9 @@
 			<Label for="editor-sidebar-search" class="sr-only">Buscar</Label>
 			<Sidebar.Input
 				id="editor-sidebar-search"
-				placeholder="Buscar…"
-				class="ps-8"
-				readonly
-				tabindex={-1}
-				aria-disabled="true"
+				placeholder="Buscar (em breve)…"
+				class="ps-8 opacity-60 cursor-not-allowed"
+				disabled
 			/>
 			<SearchIcon
 				class="pointer-events-none absolute start-2 top-1/2 size-4 -translate-y-1/2 opacity-50 select-none"

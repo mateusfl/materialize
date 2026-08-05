@@ -147,11 +147,11 @@
 			</Drawer.Description>
 		</Drawer.Header>
 		<div class="flex min-h-0 flex-1 flex-col overflow-hidden" data-vaul-no-drag>
-			<div class="flex shrink-0 flex-col gap-3 px-4 pb-3">
+			<div class="flex shrink-0 flex-col gap-3 px-5 pb-3">
 				<section class="flex flex-col gap-2" aria-labelledby="json-import-heading">
 					<p
 						id="json-import-heading"
-						class="text-[10px] font-bold tracking-[0.07em] text-muted-foreground uppercase"
+						class="text-xs font-semibold text-muted-foreground"
 					>
 						Importar
 					</p>
@@ -178,7 +178,7 @@
 							rows={8}
 							spellcheck="false"
 							placeholder={'{\n  "type": "doc",\n  "content": [ … ]\n}'}
-							class="border-input bg-transparent placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 w-full min-w-0 resize-y rounded-md border px-2.5 py-2 font-mono text-[11px] leading-snug shadow-xs outline-none focus-visible:ring-3"
+							class="border-input bg-transparent placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 w-full min-w-0 resize-y rounded-md border px-2.5 py-2 font-mono text-xs leading-snug shadow-xs outline-none focus-visible:ring-3"
 							oninput={() => {
 								clearImportFeedback();
 							}}
@@ -186,9 +186,9 @@
 					</div>
 
 					{#if importError}
-						<p class="text-destructive text-[11px]" role="alert">{importError}</p>
+						<p class="text-destructive text-xs" role="alert">{importError}</p>
 					{:else if importOk}
-						<p class="text-[11px] text-green-700" role="status">
+						<p class="text-xs text-foreground" role="status">
 							Documento importado no editor.
 						</p>
 					{/if}
@@ -210,7 +210,7 @@
 					</Button>
 
 					<div class="flex flex-col gap-1.5">
-						<p class="text-muted-foreground text-[11px]">Exemplos prontos</p>
+						<p class="text-muted-foreground text-xs">Exemplos prontos</p>
 						<div class="flex flex-col gap-1.5">
 							{#each DOCUMENT_EXAMPLES as example (example.id)}
 								<Button
@@ -235,9 +235,7 @@
 				</section>
 
 				<div class="border-border border-t pt-3">
-					<p
-						class="mb-2 text-[10px] font-bold tracking-[0.07em] text-muted-foreground uppercase"
-					>
+					<p class="mb-2 text-xs font-semibold text-muted-foreground">
 						Exportar
 					</p>
 					<div class="flex items-center gap-2">
@@ -270,15 +268,13 @@
 				</div>
 			</div>
 
-			<div class="min-h-0 flex-1 overflow-hidden px-4 pb-4">
-				<p
-					class="text-muted-foreground mb-1.5 text-[10px] font-bold tracking-[0.07em] uppercase"
-				>
+			<div class="min-h-0 flex-1 overflow-hidden px-5 pb-4">
+				<p class="text-muted-foreground mb-1.5 text-xs font-semibold">
 					Prévia atual
 				</p>
 				<ScrollArea class="h-full">
 					<pre
-						class="bg-muted/50 text-foreground rounded-md border border-border p-3 text-[11px] leading-snug break-all whitespace-pre-wrap select-text"
+						class="bg-muted/50 text-foreground rounded-md border border-border p-3 text-xs leading-snug break-all whitespace-pre-wrap select-text"
 						data-testid="doc-json-preview"
 					><code>{json}</code></pre>
 				</ScrollArea>

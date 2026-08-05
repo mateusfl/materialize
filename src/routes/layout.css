@@ -380,6 +380,8 @@
 	--sidebar-accent-foreground: oklch(0.205 0 0);
 	--sidebar-border: oklch(0.922 0 0);
 	--sidebar-ring: oklch(0.708 0 0);
+	--canvas: #f5f5f5;
+	--overflow-amber: rgb(251 191 36);
 }
 
 .dark {
@@ -414,6 +416,8 @@
 	--sidebar-accent-foreground: oklch(0.985 0 0);
 	--sidebar-border: oklch(1 0 0 / 10%);
 	--sidebar-ring: oklch(0.556 0 0);
+	--canvas: oklch(0.22 0 0);
+	--overflow-amber: rgb(251 191 36);
 }
 
 @theme inline {
@@ -427,6 +431,8 @@
 	--color-sidebar-primary: var(--sidebar-primary);
 	--color-sidebar-foreground: var(--sidebar-foreground);
 	--color-sidebar: var(--sidebar);
+	--color-canvas: var(--canvas);
+	--color-overflow-amber: var(--overflow-amber);
 	--color-chart-5: var(--chart-5);
 	--color-chart-4: var(--chart-4);
 	--color-chart-3: var(--chart-3);

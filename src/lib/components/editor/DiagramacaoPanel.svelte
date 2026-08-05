@@ -2,6 +2,8 @@
 	import SquareIcon from "@lucide/svelte/icons/square";
 	import Columns2Icon from "@lucide/svelte/icons/columns-2";
 	import Columns3Icon from "@lucide/svelte/icons/columns-3";
+	import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
+	import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 	import { cn } from "$lib/utils";
 	import {
 		COLUMN_COUNTS,
@@ -80,21 +82,32 @@
 		return overrides?.marginMm != null && overrides.marginMm[side] !== undefined;
 	}
 
+	function marginPlaceholder(side: MarginSide): string {
+		if (mode === "global") return "";
+		return resolved ? String(resolved.marginMm[side]) : "—";
+	}
+
 	function marginCommittedDisplay(side: MarginSide): string {
 		if (mode === "page" && !marginHasOverride(side)) return "";
 		return String(value.marginMm[side]);
 	}
 
-	function marginDisplayValue(side: MarginSide): string {
+	/** Effective mm for display/preview — never blank in the UI. */
+	function marginEffectiveMm(side: MarginSide): number {
+		if (mode === "global" || marginHasOverride(side)) return value.marginMm[side];
+		return resolved?.marginMm[side] ?? value.marginMm[side];
+	}
+
+	function marginFieldValue(side: MarginSide): string {
 		if (focusedMargin === side && marginDrafts[side] !== undefined) {
 			return marginDrafts[side]!;
 		}
-		return marginCommittedDisplay(side);
+		return String(marginEffectiveMm(side));
 	}
 
-	function marginPlaceholder(side: MarginSide): string {
-		if (mode === "global") return "";
-		return resolved ? String(resolved.marginMm[side]) : "—";
+	function marginPreviewInset(side: MarginSide): string {
+		const page = side === "left" || side === "right" ? 210 : 297;
+		return `${(marginEffectiveMm(side) / page) * 100}%`;
 	}
 
 	function adjustMargin(side: MarginSide, delta: number) {
@@ -235,20 +248,36 @@
 	function columnLabel(count: ColumnCount): string {
 		return count === 1 ? "1 coluna" : `${count} colunas`;
 	}
+
+	/** Visual ladder for Hx labels — mirrors hierarchy without mirroring page px. */
+	function typographyLabelClass(level: TypographyLevel): string {
+		switch (level) {
+			case "h1":
+				return "text-base font-bold leading-none tracking-tight";
+			case "h2":
+				return "text-sm font-bold leading-none tracking-tight";
+			case "h3":
+				return "text-xs font-bold leading-none";
+			case "h4":
+				return "text-[11px] font-semibold leading-none";
+			case "body":
+				return "text-xs font-medium text-muted-foreground";
+			default:
+				return "text-xs text-muted-foreground";
+		}
+	}
 </script>
 
 <div class={cn("min-w-0 shrink-0", className)}>
 	{#if showHeader}
 		<div class="border-b border-border px-5 pt-4 pb-3">
-			<h2 class="text-[15px] font-semibold">{headerTitle}</h2>
+			<h2 class="font-heading text-sm font-semibold tracking-tight">{headerTitle}</h2>
 		</div>
 	{/if}
 
 	<!-- Colunas -->
 	<section class="border-b border-border px-5 py-4">
-		<p class="mb-3 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-			Colunas
-		</p>
+		<h3 class="mb-3 text-xs font-semibold text-muted-foreground">Colunas</h3>
 		<div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Número de colunas">
 			{#each COLUMN_COUNTS as count (count)}
 				{@const Icon = columnIcons[count]}
@@ -258,7 +287,7 @@
 					aria-checked={value.columns === count}
 					aria-label={columnLabel(count)}
 					class={cn(
-						"flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-lg border-[1.5px] px-1.5 py-3 transition-colors",
+						"flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-lg border-[1.5px] px-1.5 py-3 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
 						value.columns === count
 							? "border-primary bg-primary/5"
 							: "border-border bg-background hover:border-border/80",
@@ -278,7 +307,7 @@
 					</div>
 					<span
 						class={cn(
-							"text-center text-[11px] leading-tight",
+							"text-center text-xs leading-tight",
 							value.columns === count
 								? "font-medium text-primary"
 								: "text-muted-foreground",
@@ -291,28 +320,30 @@
 		</div>
 	</section>
 
-	<!-- Margens -->
-	<section class="border-b border-border px-5 py-4">
-		<p class="mb-3 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-			Margens (mm)
-		</p>
-		<div class="grid grid-cols-[1fr_auto_1fr] grid-rows-[auto_auto_auto] items-center justify-items-center gap-x-3 gap-y-2">
+	<!-- Margens: compass compacto — cabe na sidebar ~16rem sem abandonar a metáfora -->
+	<section class="border-b border-border px-3 py-4">
+		<h3 class="mb-2 text-xs font-semibold text-muted-foreground">Margens (mm)</h3>
+		<div
+			class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto_auto] items-center justify-items-center gap-x-1.5 gap-y-1.5"
+		>
 			{#each marginSides as side (side.key)}
-				<div class={cn("flex flex-col items-center gap-1", side.class)}>
+				<div class={cn("flex w-full min-w-0 max-w-[4.25rem] flex-col items-center gap-0.5", side.class)}>
 					<label
 						for="margin-{mode}-{side.key}"
-						class="text-[9px] font-semibold tracking-wide text-muted-foreground uppercase"
+						class="max-w-full truncate text-xs text-muted-foreground"
 					>
 						{side.label}
 					</label>
-					<div class="flex w-14 items-center overflow-hidden rounded-md border border-border bg-background">
+					<div
+						class="flex h-9 w-full items-stretch overflow-hidden rounded-md border border-border bg-background"
+					>
 						<input
 							id="margin-{mode}-{side.key}"
 							type="number"
 							min="0"
 							max="99"
-							class="w-full border-none bg-transparent py-1 text-center text-[13px] font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-							value={marginDisplayValue(side.key)}
+							class="min-w-0 flex-1 self-stretch border-none bg-transparent text-center text-sm font-semibold tabular-nums outline-none focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+							value={marginFieldValue(side.key)}
 							placeholder={marginPlaceholder(side.key)}
 							onfocus={() => onMarginFocus(side.key)}
 							oninput={(e) =>
@@ -320,36 +351,44 @@
 							onblur={() => onMarginBlur(side.key)}
 							onkeydown={(e) => onMarginKeydown(side.key, e)}
 						/>
-						<div class="flex flex-col border-l border-border">
+						<div class="flex w-7 shrink-0 flex-col border-l border-border">
 							<button
 								type="button"
-								class="cursor-pointer border-none bg-muted px-1 py-0 text-[8px] leading-none text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+								class="flex min-h-0 flex-1 cursor-pointer items-center justify-center border-none bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 								aria-label="Aumentar {side.label.toLowerCase()}"
 								onclick={() => adjustMargin(side.key, 1)}
 							>
-								▲
+								<ChevronUpIcon class="size-3.5" />
 							</button>
 							<button
 								type="button"
-								class="cursor-pointer border-none bg-muted px-1 py-0 text-[8px] leading-none text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+								class="flex min-h-0 flex-1 cursor-pointer items-center justify-center border-none bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 								aria-label="Diminuir {side.label.toLowerCase()}"
 								onclick={() => adjustMargin(side.key, -1)}
 							>
-								▼
+								<ChevronDownIcon class="size-3.5" />
 							</button>
 						</div>
 					</div>
 				</div>
 			{/each}
 			<div class="col-start-2 row-start-2" aria-hidden="true">
-				<div class="flex h-[68px] w-[52px] flex-col justify-center gap-1.5 rounded-sm border border-border bg-muted/30 px-2.5 py-3">
-					<div class="h-0.5 w-full rounded-sm bg-border"></div>
-					<div class="h-0.5 w-4/5 rounded-sm bg-border"></div>
-					<div class="h-0.5 w-3/5 rounded-sm bg-border"></div>
+				<div
+					class="relative aspect-[210/297] h-10 rounded-[1px] border border-border bg-background"
+					title="Prévia das margens na página A4"
+				>
+					<div
+						class="absolute rounded-[1px] border border-dashed border-muted-foreground/35 bg-muted/40"
+						style:top={marginPreviewInset("top")}
+						style:right={marginPreviewInset("right")}
+						style:bottom={marginPreviewInset("bottom")}
+						style:left={marginPreviewInset("left")}
+					></div>
 				</div>
 			</div>
 		</div>
 	</section>
+
 
 	<!-- Tipografia — rows driven by TYPOGRAPHY_UI (add levels there to extend) -->
 	<section class="min-w-0 px-5 py-4">
@@ -363,14 +402,7 @@
 				<div class="my-3 h-px bg-border"></div>
 			{/if}
 			<div class="mb-2.5 flex min-w-0 items-center gap-2">
-				<span
-					class={cn(
-						"w-8 shrink-0 text-[13px]",
-						row.level === "body"
-							? "text-xs text-muted-foreground"
-							: "font-bold uppercase",
-					)}
-				>
+				<span class={cn("w-9 shrink-0 tabular-nums", typographyLabelClass(row.level))}>
 					{row.label}
 				</span>
 				<div class="flex shrink-0 items-center gap-1">
@@ -391,17 +423,19 @@
 					<span class="text-xs text-muted-foreground">px</span>
 				</div>
 				<div
-					class="flex min-w-0 flex-1 overflow-hidden rounded-md border border-border bg-muted/50"
+					class="flex min-w-0 flex-1 gap-1"
 					role="group"
 					aria-label="{row.label} peso"
 				>
 					{#each row.weights as option (option.value)}
 						<button
 							type="button"
+							aria-pressed={entry.weight === option.value}
 							class={cn(
-								"min-w-0 flex-1 cursor-pointer truncate border-none bg-transparent px-1 py-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground",
-								entry.weight === option.value &&
-									"m-px rounded-[5px] bg-background font-semibold text-foreground shadow-[0_0_0_1px_var(--border)]",
+								"min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+								entry.weight === option.value
+									? "border-primary bg-primary/5 font-medium text-primary"
+									: "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground",
 							)}
 							onclick={() =>
 								setTypographyWeight(
@@ -448,17 +482,19 @@
 						<span class="text-xs text-muted-foreground">px</span>
 					</div>
 					<div
-						class="flex min-w-0 flex-1 overflow-hidden rounded-md border border-border bg-muted/50"
+						class="flex min-w-0 flex-1 gap-1"
 						role="group"
 						aria-label="{row.label} peso"
 					>
 						{#each row.weights as option (option.value)}
 							<button
 								type="button"
+								aria-pressed={entry.weight === option.value}
 								class={cn(
-									"min-w-0 flex-1 cursor-pointer truncate border-none bg-transparent px-1 py-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground",
-									entry.weight === option.value &&
-										"m-px rounded-[5px] bg-background font-semibold text-foreground shadow-[0_0_0_1px_var(--border)]",
+									"min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+									entry.weight === option.value
+										? "border-primary bg-primary/5 font-medium text-primary"
+										: "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground",
 								)}
 								onclick={() =>
 									setTypographyWeight(
