@@ -47,7 +47,8 @@ export type PageLayout = {
 	columns: ColumnCount;
 };
 
-export const HEADING_WEIGHTS = ["semibold", "bold"] as const;
+/** Heading weight toggle: bold on/off (off = regular). Stored legacy `semibold` normalizes to `bold`. */
+export const HEADING_WEIGHTS = ["regular", "bold"] as const;
 export type HeadingWeight = (typeof HEADING_WEIGHTS)[number];
 
 export const BODY_WEIGHTS = ["regular", "medium"] as const;
@@ -93,83 +94,55 @@ export type TypographyWeightOption = {
 	label: string;
 };
 
-/** UI metadata for rendering the typography scale — add a level here to extend the panel. */
+const BODY_WEIGHT_OPTIONS: readonly TypographyWeightOption[] = [
+	{ value: "regular", label: "Regular" },
+	{ value: "medium", label: "Médio" },
+];
+
+/**
+ * UI metadata for the typography scale.
+ * Headings use a bold toggle (no weight list); body/chrome use a select of `weights`.
+ */
 export const TYPOGRAPHY_UI: {
 	level: TypographyLevel;
 	label: string;
-	weights: readonly TypographyWeightOption[];
+	/** Present for body/chrome rows — select options. Headings omit this (bold toggle). */
+	weights?: readonly TypographyWeightOption[];
+	control: "bold-toggle" | "weight-select";
 	section: "content" | "chrome";
 }[] = [
-	{
-		level: "h1",
-		label: "H1",
-		section: "content",
-		weights: [
-			{ value: "semibold", label: "Semibold" },
-			{ value: "bold", label: "Bold" },
-		],
-	},
-	{
-		level: "h2",
-		label: "H2",
-		section: "content",
-		weights: [
-			{ value: "semibold", label: "Semibold" },
-			{ value: "bold", label: "Bold" },
-		],
-	},
-	{
-		level: "h3",
-		label: "H3",
-		section: "content",
-		weights: [
-			{ value: "semibold", label: "Semibold" },
-			{ value: "bold", label: "Bold" },
-		],
-	},
-	{
-		level: "h4",
-		label: "H4",
-		section: "content",
-		weights: [
-			{ value: "semibold", label: "Semibold" },
-			{ value: "bold", label: "Bold" },
-		],
-	},
+	{ level: "h1", label: "H1", section: "content", control: "bold-toggle" },
+	{ level: "h2", label: "H2", section: "content", control: "bold-toggle" },
+	{ level: "h3", label: "H3", section: "content", control: "bold-toggle" },
+	{ level: "h4", label: "H4", section: "content", control: "bold-toggle" },
 	{
 		level: "body",
-		label: "Body",
+		label: "Corpo",
 		section: "content",
-		weights: [
-			{ value: "regular", label: "Regular" },
-			{ value: "medium", label: "Médio" },
-		],
+		control: "weight-select",
+		weights: BODY_WEIGHT_OPTIONS,
 	},
 	{
 		level: "header",
 		label: "Cabeçalho",
 		section: "chrome",
-		weights: [
-			{ value: "regular", label: "Regular" },
-			{ value: "medium", label: "Médio" },
-		],
+		control: "weight-select",
+		weights: BODY_WEIGHT_OPTIONS,
 	},
 	{
 		level: "footer",
 		label: "Rodapé",
 		section: "chrome",
-		weights: [
-			{ value: "regular", label: "Regular" },
-			{ value: "medium", label: "Médio" },
-		],
+		control: "weight-select",
+		weights: BODY_WEIGHT_OPTIONS,
 	},
 ];
 
 export const DEFAULT_TYPOGRAPHY: TypographyScale = {
 	h1: { sizePx: 26, weight: "bold" },
-	h2: { sizePx: 22, weight: "semibold" },
-	h3: { sizePx: 17, weight: "semibold" },
-	h4: { sizePx: 15, weight: "semibold" },
+	h2: { sizePx: 22, weight: "regular" },
+	h3: { sizePx: 17, weight: "regular" },
+	h4: { sizePx: 15, weight: "regular" },
 	body: { sizePx: 14, weight: "regular" },
 	header: { sizePx: 13, weight: "regular" },
 	footer: { sizePx: 12, weight: "regular" },

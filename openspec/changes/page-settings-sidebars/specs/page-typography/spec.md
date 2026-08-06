@@ -2,12 +2,12 @@
 
 ### Requirement: Escala tipográfica no documento
 
-O sistema SHALL persistir em `pageDefaults` (e opcionalmente override em `page`) uma escala tipográfica com entradas para H1, H2, H3, H4 e Body, cada uma com tamanho em px e peso (heading: semibold|bold; body: regular|medium).
+O sistema SHALL persistir em `pageDefaults` (e opcionalmente override em `page`) uma escala tipográfica com entradas para H1, H2, H3, H4 e Corpo, cada uma com tamanho em px e peso (heading: regular|bold via toggle; corpo/cabeçalho/rodapé: regular|medium via select). Valores legados `semibold` MUST ser normalizados para `bold` na leitura.
 
 #### Scenario: Defaults tipográficos
 
 - **WHEN** um documento novo é criado
-- **THEN** `pageDefaults` MUST incluir uma escala tipográfica com valores padrão alinhados ao mock de referência (ex.: H1 25/bold, H2 24/semibold, H3 16/semibold, H4 14/semibold, Body 12/regular)
+    - **THEN** `pageDefaults` MUST incluir uma escala tipográfica com valores padrão (ex.: H1 26/bold, H2 22/regular, H3 17/regular, H4 15/regular, Corpo 14/regular)
 - **AND** MUST incluir entradas de chrome `header` e `footer` (tamanho em px + peso regular|medium)
 
 #### Scenario: Aplicação no preview

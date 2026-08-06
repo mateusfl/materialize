@@ -4,16 +4,44 @@
     "version": 1,
     "pageDefaults": {
       "format": "A4",
-      "marginMm": { "top": 5, "right": 5, "bottom": 10, "left": 5 },
-      "layout": { "columns": 1 },
+      "marginMm": {
+        "top": 5,
+        "right": 5,
+        "bottom": 10,
+        "left": 5
+      },
+      "layout": {
+        "columns": 1
+      },
       "typography": {
-        "h1": { "sizePx": 26, "weight": "bold" },
-        "h2": { "sizePx": 22, "weight": "semibold" },
-        "h3": { "sizePx": 17, "weight": "semibold" },
-        "h4": { "sizePx": 15, "weight": "semibold" },
-        "body": { "sizePx": 14, "weight": "regular" },
-        "header": { "sizePx": 13, "weight": "regular" },
-        "footer": { "sizePx": 12, "weight": "regular" }
+        "h1": {
+          "sizePx": 26,
+          "weight": "bold"
+        },
+        "h2": {
+          "sizePx": 22,
+          "weight": "bold"
+        },
+        "h3": {
+          "sizePx": 17,
+          "weight": "bold"
+        },
+        "h4": {
+          "sizePx": 15,
+          "weight": "bold"
+        },
+        "body": {
+          "sizePx": 14,
+          "weight": "regular"
+        },
+        "header": {
+          "sizePx": 13,
+          "weight": "regular"
+        },
+        "footer": {
+          "sizePx": 12,
+          "weight": "regular"
+        }
       },
       "header": {
         "left": "Ciências · 5º ano",
@@ -21,7 +49,9 @@
         "right": "{page}",
         "showPageNumber": true
       },
-      "footer": { "center": "Material do aluno — Ciclo da água" }
+      "footer": {
+        "center": "Material do aluno — Ciclo da água"
+      }
     }
   },
   "content": [
@@ -34,14 +64,25 @@
           "right": "{page}",
           "showPageNumber": true
         },
-        "footer": { "center": "Material do aluno — Ciclo da água" },
-        "layout": { "columns": 1 }
+        "footer": {
+          "center": "Material do aluno — Ciclo da água"
+        },
+        "layout": {
+          "columns": 1
+        }
       },
       "content": [
         {
           "type": "heading",
-          "attrs": { "level": 1 },
-          "content": [{ "type": "text", "text": "O ciclo da água" }]
+          "attrs": {
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "O ciclo da água"
+            }
+          ]
         },
         {
           "type": "paragraph",
@@ -52,7 +93,11 @@
             },
             {
               "type": "text",
-              "marks": [{ "type": "bold" }],
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
               "text": "ciclo da água"
             },
             {
@@ -138,15 +183,25 @@
         },
         {
           "type": "columnLayout",
-          "attrs": { "columns": 2, "resizable": false },
+          "attrs": {
+            "columns": 2,
+            "resizable": false
+          },
           "content": [
             {
               "type": "column",
               "content": [
                 {
                   "type": "heading",
-                  "attrs": { "level": 3 },
-                  "content": [{ "type": "text", "text": "Por que estudar isso?" }]
+                  "attrs": {
+                    "level": 3
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Por que estudar isso?"
+                    }
+                  ]
                 },
                 {
                   "type": "paragraph",
@@ -205,14 +260,25 @@
           "right": "{page}",
           "showPageNumber": true
         },
-        "footer": { "center": "Material do aluno — Ciclo da água" },
-        "layout": { "columns": 1 }
+        "footer": {
+          "center": "Material do aluno — Ciclo da água"
+        },
+        "layout": {
+          "columns": 1
+        }
       },
       "content": [
         {
           "type": "heading",
-          "attrs": { "level": 2 },
-          "content": [{ "type": "text", "text": "As etapas do ciclo" }]
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "As etapas do ciclo"
+            }
+          ]
         },
         {
           "type": "paragraph",
@@ -234,7 +300,11 @@
                   "content": [
                     {
                       "type": "text",
-                      "marks": [{ "type": "bold" }],
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
                       "text": "Evaporação"
                     },
                     {
@@ -253,7 +323,11 @@
                   "content": [
                     {
                       "type": "text",
-                      "marks": [{ "type": "bold" }],
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
                       "text": "Condensação"
                     },
                     {
@@ -272,7 +346,11 @@
                   "content": [
                     {
                       "type": "text",
-                      "marks": [{ "type": "bold" }],
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
                       "text": "Precipitação"
                     },
                     {
@@ -291,7 +369,11 @@
                   "content": [
                     {
                       "type": "text",
-                      "marks": [{ "type": "bold" }],
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
                       "text": "Infiltração e escoamento"
                     },
                     {
@@ -317,7 +399,11 @@
               "content": [
                 {
                   "type": "text",
-                  "marks": [{ "type": "bold" }],
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "Transpiração"
                 },
                 {
@@ -330,7 +416,10 @@
         },
         {
           "type": "columnLayout",
-          "attrs": { "columns": 2, "resizable": false },
+          "attrs": {
+            "columns": 2,
+            "resizable": false
+          },
           "content": [
             {
               "type": "column",
@@ -351,8 +440,15 @@
               "content": [
                 {
                   "type": "heading",
-                  "attrs": { "level": 4 },
-                  "content": [{ "type": "text", "text": "Energia que move o ciclo" }]
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Energia que move o ciclo"
+                    }
+                  ]
                 },
                 {
                   "type": "paragraph",
@@ -397,15 +493,24 @@
           "right": "{page}",
           "showPageNumber": true
         },
-        "footer": { "center": "Material do aluno — Ciclo da água" },
-        "layout": { "columns": 1 }
+        "footer": {
+          "center": "Material do aluno — Ciclo da água"
+        },
+        "layout": {
+          "columns": 1
+        }
       },
       "content": [
         {
           "type": "heading",
-          "attrs": { "level": 2 },
+          "attrs": {
+            "level": 2
+          },
           "content": [
-            { "type": "text", "text": "Evaporação e condensação no dia a dia" }
+            {
+              "type": "text",
+              "text": "Evaporação e condensação no dia a dia"
+            }
           ]
         },
         {
@@ -430,7 +535,11 @@
               "content": [
                 {
                   "type": "text",
-                  "marks": [{ "type": "bold" }],
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "Vapor d’água"
                 },
                 {
@@ -444,7 +553,11 @@
               "content": [
                 {
                   "type": "text",
-                  "marks": [{ "type": "bold" }],
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "Nuvem"
                 },
                 {
@@ -458,7 +571,11 @@
               "content": [
                 {
                   "type": "text",
-                  "marks": [{ "type": "bold" }],
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "Umidade relativa"
                 },
                 {
@@ -471,8 +588,15 @@
         },
         {
           "type": "heading",
-          "attrs": { "level": 3 },
-          "content": [{ "type": "text", "text": "Do mar às nuvens" }]
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Do mar às nuvens"
+            }
+          ]
         },
         {
           "type": "paragraph",
@@ -483,7 +607,11 @@
             },
             {
               "type": "text",
-              "marks": [{ "type": "bold" }],
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
               "text": "condensa"
             },
             {
@@ -554,28 +682,47 @@
           "right": "{page}",
           "showPageNumber": true
         },
-        "footer": { "center": "Material do aluno — Ciclo da água" },
-        "layout": { "columns": 1 }
+        "footer": {
+          "center": "Material do aluno — Ciclo da água"
+        },
+        "layout": {
+          "columns": 1
+        }
       },
       "content": [
         {
           "type": "heading",
-          "attrs": { "level": 2 },
+          "attrs": {
+            "level": 2
+          },
           "content": [
-            { "type": "text", "text": "Precipitação, infiltração e escoamento" }
+            {
+              "type": "text",
+              "text": "Precipitação, infiltração e escoamento"
+            }
           ]
         },
         {
           "type": "asideLayout",
-          "attrs": { "side": "right", "ratio": "1-3" },
+          "attrs": {
+            "side": "right",
+            "ratio": "1-3"
+          },
           "content": [
             {
               "type": "aside",
               "content": [
                 {
                   "type": "heading",
-                  "attrs": { "level": 4 },
-                  "content": [{ "type": "text", "text": "Saiba mais" }]
+                  "attrs": {
+                    "level": 4
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Saiba mais"
+                    }
+                  ]
                 },
                 {
                   "type": "figure",
@@ -609,7 +756,11 @@
                     },
                     {
                       "type": "text",
-                      "marks": [{ "type": "bold" }],
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ],
                       "text": "precipitação"
                     },
                     {
@@ -638,7 +789,11 @@
                           "content": [
                             {
                               "type": "text",
-                              "marks": [{ "type": "bold" }],
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
                               "text": "infiltrar"
                             },
                             {
@@ -657,7 +812,11 @@
                           "content": [
                             {
                               "type": "text",
-                              "marks": [{ "type": "bold" }],
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
                               "text": "escoar"
                             },
                             {
@@ -676,7 +835,11 @@
                           "content": [
                             {
                               "type": "text",
-                              "marks": [{ "type": "bold" }],
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ],
                               "text": "ser absorvida"
                             },
                             {
@@ -755,14 +918,25 @@
           "right": "{page}",
           "showPageNumber": true
         },
-        "footer": { "center": "Material do aluno — Ciclo da água" },
-        "layout": { "columns": 1 }
+        "footer": {
+          "center": "Material do aluno — Ciclo da água"
+        },
+        "layout": {
+          "columns": 1
+        }
       },
       "content": [
         {
           "type": "heading",
-          "attrs": { "level": 2 },
-          "content": [{ "type": "text", "text": "Síntese e prática" }]
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Síntese e prática"
+            }
+          ]
         },
         {
           "type": "paragraph",
@@ -860,7 +1034,11 @@
           "content": [
             {
               "type": "text",
-              "marks": [{ "type": "italic" }],
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ],
               "text": "Fim da sequência — Ciclo da água · Ciências · 5º ano."
             }
           ]

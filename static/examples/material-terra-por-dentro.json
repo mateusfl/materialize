@@ -20,15 +20,15 @@
         },
         "h2": {
           "sizePx": 22,
-          "weight": "semibold"
+          "weight": "bold"
         },
         "h3": {
           "sizePx": 17,
-          "weight": "semibold"
+          "weight": "bold"
         },
         "h4": {
           "sizePx": 15,
-          "weight": "semibold"
+          "weight": "bold"
         },
         "body": {
           "sizePx": 14,

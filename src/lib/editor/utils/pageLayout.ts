@@ -18,7 +18,6 @@ import {
 	type TypographyLevel,
 	type TypographyScale,
 	isHeadingTypographyLevel,
-	HEADING_WEIGHTS,
 	BODY_WEIGHTS,
 	type HeadingWeight,
 	type BodyWeight,
@@ -35,18 +34,21 @@ export function isColumnCount(value: unknown): value is ColumnCount {
 	);
 }
 
-export function isHeadingWeight(value: unknown): value is HeadingWeight {
-	return (
-		typeof value === "string" &&
-		(HEADING_WEIGHTS as readonly string[]).includes(value)
-	);
-}
-
 export function isBodyWeight(value: unknown): value is BodyWeight {
 	return (
 		typeof value === "string" &&
 		(BODY_WEIGHTS as readonly string[]).includes(value)
 	);
+}
+
+/** Map stored/legacy heading weights onto the current `regular` | `bold` model. */
+export function normalizeHeadingWeight(
+	value: unknown,
+	fallback: HeadingWeight,
+): HeadingWeight {
+	if (value === "bold" || value === "semibold") return "bold";
+	if (value === "regular") return "regular";
+	return fallback;
 }
 
 function readMm(value: unknown, fallback: number): number {
@@ -65,9 +67,7 @@ function readTypographyEntry(
 			: {};
 	const sizePx = readMm(source.sizePx, fallback.sizePx);
 	const weight = isHeadingTypographyLevel(level)
-		? isHeadingWeight(source.weight)
-			? source.weight
-			: fallback.weight
+		? normalizeHeadingWeight(source.weight, fallback.weight as HeadingWeight)
 		: isBodyWeight(source.weight)
 			? source.weight
 			: fallback.weight;
@@ -264,8 +264,6 @@ function typographyWeightToCss(weight: HeadingWeight | BodyWeight): string {
 	switch (weight) {
 		case "bold":
 			return "700";
-		case "semibold":
-			return "600";
 		case "medium":
 			return "500";
 		default:

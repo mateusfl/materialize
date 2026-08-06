@@ -4,15 +4,19 @@
 	import Columns3Icon from "@lucide/svelte/icons/columns-3";
 	import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
 	import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+	import Bold from "@lucide/svelte/icons/bold";
 	import { cn } from "$lib/utils";
+	import { Toggle } from "$lib/components/ui/toggle";
+	import * as Select from "$lib/components/ui/select";
 	import {
 		COLUMN_COUNTS,
 		type ColumnCount,
 		type MarginMm,
 		type TypographyLevel,
 		type TypographyScale,
+		type TypographyEntry,
+		type TypographyWeightOption,
 		type BodyWeight,
-		type HeadingWeight,
 		TYPOGRAPHY_UI,
 	} from "$lib/editor/types";
 
@@ -70,6 +74,8 @@
 
 	const contentTypographyUi = TYPOGRAPHY_UI.filter((row) => row.section === "content");
 	const chromeTypographyUi = TYPOGRAPHY_UI.filter((row) => row.section === "chrome");
+
+	type TypographyUiRow = (typeof TYPOGRAPHY_UI)[number];
 
 	/** Draft text while a number field is focused — commit on blur / Enter. */
 	let marginDrafts = $state<Partial<Record<MarginSide, string>>>({});
@@ -237,12 +243,19 @@
 
 	function setTypographyWeight(
 		level: TypographyLevel,
-		weight: HeadingWeight | BodyWeight,
+		weight: TypographyEntry["weight"],
 	) {
 		onTypographyChange({
 			...value.typography,
 			[level]: { ...value.typography[level], weight },
 		});
+	}
+
+	function typographyWeightLabel(
+		weights: readonly TypographyWeightOption[],
+		weight: string,
+	): string {
+		return weights.find((option) => option.value === weight)?.label ?? weight;
 	}
 
 	function columnLabel(count: ColumnCount): string {
@@ -259,7 +272,7 @@
 			case "h3":
 				return "text-xs font-bold leading-none";
 			case "h4":
-				return "text-[11px] font-semibold leading-none";
+				return "text-[0.6875rem] font-semibold leading-none";
 			case "body":
 				return "text-xs font-medium text-muted-foreground";
 			default:
@@ -267,6 +280,47 @@
 		}
 	}
 </script>
+
+{#snippet typographyWeightControl(row: TypographyUiRow, entry: TypographyEntry)}
+	{#if row.control === "bold-toggle"}
+		<Toggle
+			variant="outline"
+			size="default"
+			class="h-9 w-9 shrink-0 data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
+			pressed={entry.weight === "bold"}
+			aria-label="{row.label} negrito"
+			onPressedChange={(next) => {
+				setTypographyWeight(row.level, next ? "bold" : "regular");
+			}}
+		>
+			<Bold class="size-3.5" />
+		</Toggle>
+	{:else if row.weights}
+		<Select.Root
+			type="single"
+			value={entry.weight}
+			onValueChange={(value) => {
+				if (typeof value === "string") {
+					setTypographyWeight(row.level, value as BodyWeight);
+				}
+			}}
+		>
+			<Select.Trigger
+				class="h-9 w-full min-w-0 flex-1 text-xs"
+				aria-label="{row.label} peso"
+			>
+				{typographyWeightLabel(row.weights, entry.weight)}
+			</Select.Trigger>
+			<Select.Content>
+				{#each row.weights as option (option.value)}
+					<Select.Item value={option.value} label={option.label}>
+						{option.label}
+					</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	{/if}
+{/snippet}
 
 <div class={cn("min-w-0 shrink-0", className)}>
 	{#if showHeader}
@@ -392,7 +446,7 @@
 
 	<!-- Tipografia — rows driven by TYPOGRAPHY_UI (add levels there to extend) -->
 	<section class="min-w-0 px-5 py-4">
-		<p class="mb-3 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+		<p class="mb-3 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">
 			Escala tipográfica
 		</p>
 
@@ -402,7 +456,13 @@
 				<div class="my-3 h-px bg-border"></div>
 			{/if}
 			<div class="mb-2.5 flex min-w-0 items-center gap-2">
-				<span class={cn("w-9 shrink-0 tabular-nums", typographyLabelClass(row.level))}>
+				<span
+					class={cn(
+						"shrink-0 tabular-nums",
+						row.level === "body" ? "w-12" : "w-9",
+						typographyLabelClass(row.level),
+					)}
+				>
 					{row.label}
 				</span>
 				<div class="flex shrink-0 items-center gap-1">
@@ -411,7 +471,7 @@
 						min="1"
 						max="200"
 						aria-label="{row.label} tamanho"
-						class="w-9 rounded-md border border-border py-1 text-center text-[13px] font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+						class="w-9 rounded-md border border-border py-1 text-center text-sm font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 						value={typographySizeDisplay(row.level)}
 						placeholder={typographySizePlaceholder(row.level)}
 						onfocus={() => onTypographyFocus(row.level)}
@@ -423,42 +483,25 @@
 					<span class="text-xs text-muted-foreground">px</span>
 				</div>
 				<div
-					class="flex min-w-0 flex-1 gap-1"
-					role="group"
-					aria-label="{row.label} peso"
+					class={cn(
+						"flex min-w-0",
+						row.control === "weight-select" ? "flex-1" : "shrink-0",
+					)}
 				>
-					{#each row.weights as option (option.value)}
-						<button
-							type="button"
-							aria-pressed={entry.weight === option.value}
-							class={cn(
-								"min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-								entry.weight === option.value
-									? "border-primary bg-primary/5 font-medium text-primary"
-									: "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground",
-							)}
-							onclick={() =>
-								setTypographyWeight(
-									row.level,
-									option.value as HeadingWeight | BodyWeight,
-								)}
-						>
-							{option.label}
-						</button>
-					{/each}
+					{@render typographyWeightControl(row, entry)}
 				</div>
 			</div>
 		{/each}
 
 		{#if chromeTypographyUi.length > 0}
 			<div class="my-3 h-px bg-border"></div>
-			<p class="mb-3 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-				Chrome da página
+			<p class="mb-3 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">
+				Cabeçalho e rodapé
 			</p>
 			{#each chromeTypographyUi as row (row.level)}
 				{@const entry = value.typography[row.level]}
 				<div class="mb-2.5 flex min-w-0 items-center gap-2">
-					<span class="w-16 shrink-0 text-[11px] text-muted-foreground">
+					<span class="w-16 shrink-0 truncate text-xs text-muted-foreground">
 						{row.label}
 					</span>
 					<div class="flex shrink-0 items-center gap-1">
@@ -467,7 +510,7 @@
 							min="1"
 							max="200"
 							aria-label="{row.label} tamanho"
-							class="w-9 rounded-md border border-border py-1 text-center text-[13px] font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+							class="w-9 rounded-md border border-border py-1 text-center text-sm font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 							value={typographySizeDisplay(row.level)}
 							placeholder={typographySizePlaceholder(row.level)}
 							onfocus={() => onTypographyFocus(row.level)}
@@ -481,30 +524,8 @@
 						/>
 						<span class="text-xs text-muted-foreground">px</span>
 					</div>
-					<div
-						class="flex min-w-0 flex-1 gap-1"
-						role="group"
-						aria-label="{row.label} peso"
-					>
-						{#each row.weights as option (option.value)}
-							<button
-								type="button"
-								aria-pressed={entry.weight === option.value}
-								class={cn(
-									"min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md border px-1 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-									entry.weight === option.value
-										? "border-primary bg-primary/5 font-medium text-primary"
-										: "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground",
-								)}
-								onclick={() =>
-									setTypographyWeight(
-										row.level,
-										option.value as HeadingWeight | BodyWeight,
-									)}
-							>
-								{option.label}
-							</button>
-						{/each}
+					<div class="flex min-w-0 flex-1">
+						{@render typographyWeightControl(row, entry)}
 					</div>
 				</div>
 			{/each}

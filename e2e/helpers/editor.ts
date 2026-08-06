@@ -243,9 +243,9 @@ export function buildFlatParagraphDoc(...paragraphs: string[]): TipTapNode {
 				layout: { columns: 1 },
 				typography: {
 					h1: { sizePx: 28, weight: "bold" },
-					h2: { sizePx: 22, weight: "semibold" },
-					h3: { sizePx: 18, weight: "semibold" },
-					h4: { sizePx: 16, weight: "semibold" },
+					h2: { sizePx: 22, weight: "regular" },
+					h3: { sizePx: 18, weight: "regular" },
+					h4: { sizePx: 16, weight: "regular" },
 					body: { sizePx: 14, weight: "regular" },
 					header: { sizePx: 11, weight: "regular" },
 					footer: { sizePx: 10, weight: "regular" },

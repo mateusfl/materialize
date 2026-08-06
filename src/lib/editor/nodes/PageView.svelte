@@ -30,6 +30,9 @@
 	let pagePos = $state(0);
 	let settingsActive = $state(false);
 	let imageDialogOpen = $state(false);
+	/** Bumps when `pageDefaults` identity changes so chrome/CSS vars re-resolve. */
+	let docTick = $state(0);
+	let lastPageDefaults: unknown = undefined;
 
 	const isFreeform = $derived(isFreeformMode(node.attrs.mode));
 
@@ -42,6 +45,11 @@
 			pageNumber = getPageNumberAtPos(editor, pos);
 			settingsActive =
 				editor.storage.pageSettingsUi.activePagePos === pagePos;
+			const defaults = editor.state.doc.attrs.pageDefaults;
+			if (defaults !== lastPageDefaults) {
+				lastPageDefaults = defaults;
+				docTick += 1;
+			}
 		};
 
 		sync();
@@ -51,9 +59,10 @@
 		};
 	});
 
-	const settings = $derived(
-		resolvePageSettings(node.attrs, editor?.state.doc.attrs.pageDefaults),
-	);
+	const settings = $derived.by(() => {
+		void docTick;
+		return resolvePageSettings(node.attrs, editor?.state.doc.attrs.pageDefaults);
+	});
 
 	const headerParts = $derived(
 		resolveChromeParts(settings.header, pageNumber, {
@@ -65,9 +74,10 @@
 
 	const canDelete = $derived((editor?.state.doc.childCount ?? 1) > 1);
 
-	const chrome = $derived(
-		resolvePageChrome(node.attrs, editor?.state.doc.attrs.pageDefaults),
-	);
+	const chrome = $derived.by(() => {
+		void docTick;
+		return resolvePageChrome(node.attrs, editor?.state.doc.attrs.pageDefaults);
+	});
 
 	const pageStyle = $derived(
 		Object.entries(chrome.style)
@@ -210,12 +220,12 @@
 					contenteditable="false"
 				>
 					<div
-						class="mb-2 text-[10px] font-medium tracking-wide text-stone-400 uppercase"
+						class="mb-2 text-[0.6875rem] font-medium tracking-wide text-stone-400 uppercase"
 					>
 						Página {pageNumber}{#if isFreeform}
 							<span class="text-teal-700"> · livre</span>{/if}
 					</div>
-					<div class="page-chrome-text grid grid-cols-3 gap-2 font-serif text-stone-500">
+					<div class="page-chrome-text grid grid-cols-3 gap-2 font-sans text-stone-500">
 						<span>{headerParts.left}</span>
 						<span class="text-center">{headerParts.center}</span>
 						<span class="text-right">{headerParts.right}</span>
@@ -223,7 +233,7 @@
 				</header>
 
 				<div
-					class="page-body relative min-h-0 flex-1 overflow-hidden font-serif leading-relaxed text-stone-800"
+					class="page-body relative min-h-0 flex-1 overflow-hidden font-sans leading-relaxed text-stone-800"
 					style={bodyPadStyle}
 				>
 					{#if !isFreeform}
@@ -242,7 +252,7 @@
 							contenteditable="false"
 						></div>
 						<span
-							class="pointer-events-none absolute top-2 left-2 z-0 text-[10px] font-semibold tracking-wide text-stone-400 uppercase"
+							class="pointer-events-none absolute top-2 left-2 z-0 text-[0.6875rem] font-semibold tracking-wide text-stone-400 uppercase"
 							contenteditable="false"
 						>
 							origem (0,0)
@@ -260,7 +270,7 @@
 					style={headerFooterPadStyle}
 					contenteditable="false"
 				>
-					<div class="page-chrome-text grid grid-cols-3 gap-2 font-serif text-stone-500">
+					<div class="page-chrome-text grid grid-cols-3 gap-2 font-sans text-stone-500">
 						<span>{footerParts.left}</span>
 						<span class="text-center">{footerParts.center}</span>
 						<span class="text-right">{footerParts.right}</span>

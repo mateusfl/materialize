@@ -93,7 +93,14 @@
 	/*
 	 * Page typography scale — must win over any leftover utility sizes/weights.
 	 * Vars are set on `.page-node` via resolvePageChrome.
+	 * Body weight/size apply to the content root so lists/etc. inherit; headings override.
 	 */
+	.ProseMirror .page-node .page-content {
+		font-family: var(--font-sans);
+		font-size: var(--page-type-body-size);
+		font-weight: var(--page-type-body-weight);
+	}
+
 	.ProseMirror .page-node .page-content h1 {
 		font-size: var(--page-type-h1-size);
 		font-weight: var(--page-type-h1-weight);
@@ -120,11 +127,13 @@
 	}
 
 	.ProseMirror .page-node header .page-chrome-text {
+		font-family: var(--font-sans);
 		font-size: var(--page-type-header-size);
 		font-weight: var(--page-type-header-weight);
 	}
 
 	.ProseMirror .page-node footer .page-chrome-text {
+		font-family: var(--font-sans);
 		font-size: var(--page-type-footer-size);
 		font-weight: var(--page-type-footer-weight);
 	}
