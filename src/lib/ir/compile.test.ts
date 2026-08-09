@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { JSONContent } from "@tiptap/core";
+import { demoContent } from "$lib/editor/demoContent";
 import { compileToIr } from "./compile";
 import { CompileIrError } from "./errors";
 import { IR_A4_HEIGHT_MM, IR_A4_WIDTH_MM } from "./types";
@@ -116,13 +117,147 @@ describe("compileToIr flow", () => {
 		expect(texts.join("")).toContain("B");
 	});
 
+	test("compiles callout with degraded diagnostic", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "callout",
+					attrs: { variant: "dica" },
+					content: [
+						{
+							type: "paragraph",
+							content: [{ type: "text", text: "Dica pedagógica" }],
+						},
+					],
+				},
+			]),
+		);
+		const page = ir.pages[0]!;
+		const texts = page.boxes
+			.filter((b) => b.kind === "text")
+			.flatMap((b) => (b.kind === "text" ? b.blocks : []))
+			.flatMap((b) => b.content)
+			.filter((i) => i.type === "text")
+			.map((i) => (i.type === "text" ? i.text : ""));
+		expect(texts.join("")).toContain("Dica");
+		expect(texts.join("")).toContain("Dica pedagógica");
+		expect(page.diagnostics?.some((d) => d.code === "degraded")).toBe(true);
+	});
+
+	test("compiles figure with image box and caption", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "figure",
+					attrs: {
+						src: "https://example.com/pic.png",
+						alt: "Diagrama",
+						caption: "Figura 1 — exemplo",
+					},
+				},
+			]),
+		);
+		const page = ir.pages[0]!;
+		expect(page.boxes.some((b) => b.kind === "image")).toBe(true);
+		const image = page.boxes.find((b) => b.kind === "image");
+		expect(image?.kind === "image" && image.src).toContain("example.com");
+		const caption = page.boxes
+			.filter((b) => b.kind === "text")
+			.flatMap((b) => (b.kind === "text" ? b.blocks : []))
+			.flatMap((b) => b.content)
+			.find((i) => i.type === "text" && i.text.includes("Figura 1"));
+		expect(caption).toBeDefined();
+	});
+
+	test("compiles activityBlock with numbered items", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "activityBlock",
+					attrs: {
+						title: "Pratique",
+						items: [
+							{ id: "a", type: "open", label: "Primeira questão", lines: 2 },
+							{ id: "b", type: "open", label: "Segunda questão", lines: 1 },
+						],
+					},
+					content: [
+						{
+							type: "paragraph",
+							content: [{ type: "text", text: "Resolva:" }],
+						},
+					],
+				},
+			]),
+		);
+		const blocks = ir.pages[0]!.boxes
+			.filter((b) => b.kind === "text")
+			.flatMap((b) => (b.kind === "text" ? b.blocks : []));
+		const titled = blocks.find((b) =>
+			b.content.some((i) => i.type === "text" && i.text === "Pratique"),
+		);
+		expect(titled).toBeDefined();
+		const item = blocks.find((b) => b.marker?.text === "1.");
+		expect(item?.content.some((i) => i.type === "text" && i.text === "Primeira questão")).toBe(
+			true,
+		);
+	});
+
+	test("compiles bulletList with markers", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "bulletList",
+					content: [
+						{
+							type: "listItem",
+							content: [
+								{
+									type: "paragraph",
+									content: [{ type: "text", text: "Item A" }],
+								},
+							],
+						},
+						{
+							type: "listItem",
+							content: [
+								{
+									type: "paragraph",
+									content: [{ type: "text", text: "Item B" }],
+								},
+							],
+						},
+					],
+				},
+			]),
+		);
+		const blocks = ir.pages[0]!.boxes
+			.filter((b) => b.kind === "text")
+			.flatMap((b) => (b.kind === "text" ? b.blocks : []));
+		const markers = blocks
+			.map((b) => b.marker?.text)
+			.filter((m): m is string => m != null);
+		expect(markers).toContain("•");
+		const texts = blocks
+			.flatMap((b) => b.content)
+			.filter((i) => i.type === "text")
+			.map((i) => (i.type === "text" ? i.text : ""));
+		expect(texts.join("")).toContain("Item A");
+		expect(texts.join("")).toContain("Item B");
+	});
+
+	test("compiles demoContent without throwing", () => {
+		const ir = compileToIr(demoContent);
+		expect(ir.pages.length).toBeGreaterThanOrEqual(1);
+		expect(ir.schemaVersion).toBe(1);
+	});
+
 	test("fail-closed names unsupported node type", () => {
 		expect(() =>
 			compileToIr(
 				flowDoc([
 					{
-						type: "callout",
-						attrs: { variant: "dica" },
+						type: "table",
 						content: [
 							{
 								type: "paragraph",
@@ -137,7 +272,7 @@ describe("compileToIr flow", () => {
 			compileToIr(
 				flowDoc([
 					{
-						type: "callout",
+						type: "table",
 						content: [
 							{
 								type: "paragraph",
@@ -149,8 +284,8 @@ describe("compileToIr flow", () => {
 			);
 		} catch (e) {
 			expect(e).toBeInstanceOf(CompileIrError);
-			expect((e as CompileIrError).nodeType).toBe("callout");
-			expect((e as CompileIrError).message).toContain("callout");
+			expect((e as CompileIrError).nodeType).toBe("table");
+			expect((e as CompileIrError).message).toContain("table");
 		}
 	});
 });

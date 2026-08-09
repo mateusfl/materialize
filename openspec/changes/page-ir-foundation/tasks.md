@@ -31,3 +31,9 @@
 - [x] 5.1 Botão Export PDF no chrome usando o mesmo pipeline da prova
 - [x] 5.2 Conferir manual `/docs/exportacao-pdf` contra o comportamento implementado
 - [x] 5.3 `bun run check` + `bun run test:unit` verdes
+
+## 6. Ampliar compile (pós-fundação)
+
+- [x] 6.1 FlowAtom text|image + compile callout / figure / activityBlock / listas
+- [x] 6.2 Testes + `compileToIr(demoContent)` sem throw
+- [ ] 6.3 Verificar prova no browser com demo padrão

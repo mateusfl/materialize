@@ -3,9 +3,11 @@ import { isFreeformMode } from "$lib/editor/freeform/geometry";
 import {
 	A4_WIDTH_MM,
 	A4_WIDTH_PX,
+	CALLOUT_LABELS,
 	DEFAULT_PAGE_DEFAULTS,
 	type PageAttrs,
 	type TypographyScale,
+	isCalloutVariant,
 	resolveChromeParts,
 } from "$lib/editor/types";
 import { resolvePageSettings } from "$lib/editor/utils/pageLayout";
@@ -53,6 +55,17 @@ type TipTapNode = JSONContent & {
 	content?: TipTapNode[];
 	marks?: { type: string; attrs?: Record<string, unknown> }[];
 	text?: string;
+};
+
+type FlowAtom =
+	| { kind: "block"; block: IrBlock }
+	| { kind: "image"; src: string; alt?: string; caption?: IrBlock };
+
+type ActivityItem = {
+	id?: string;
+	type?: string;
+	label?: string;
+	lines?: number;
 };
 
 function weightToNumber(weight: string): number {
@@ -201,41 +214,275 @@ function estimateBlocksMm(blocks: IrBlock[], widthMm: number): number {
 	return (totalPt / 2.83465) * 1.15;
 }
 
-function collectFlowBlocks(
+function estimateImageHeightMm(bandW: number, remaining: number): number {
+	return Math.min(bandW * 0.64, remaining, 60);
+}
+
+function calloutLabelBlock(
+	label: string,
+	typography: TypographyScale,
+): IrBlock {
+	const entry = typography.h4;
+	return {
+		type: "paragraph",
+		content: [{ type: "text", text: label, style: { fontWeight: 700 } }],
+		style: {
+			fontFamily: DIAGRAMADOR_FONT_FAMILY,
+			fontSizePt: pxToPt(entry.sizePx),
+			fontWeight: 700,
+			spaceAfterPt: 2,
+		},
+	};
+}
+
+function figureCaptionBlock(
+	caption: string,
+	typography: TypographyScale,
+): IrBlock {
+	const entry = typography.footer;
+	return {
+		type: "paragraph",
+		content: [
+			{ type: "text", text: caption, style: { fontStyle: "italic" } },
+		],
+		style: {
+			fontFamily: DIAGRAMADOR_FONT_FAMILY,
+			fontSizePt: pxToPt(entry.sizePx),
+			fontStyle: "italic",
+			lineHeight: 1.35,
+			spaceAfterPt: 4,
+		},
+	};
+}
+
+function activityTitleBlock(
+	title: string,
+	typography: TypographyScale,
+): IrBlock {
+	const entry = typography.h3;
+	return {
+		type: "paragraph",
+		content: [{ type: "text", text: title }],
+		style: {
+			fontFamily: DIAGRAMADOR_FONT_FAMILY,
+			fontSizePt: pxToPt(entry.sizePx),
+			fontWeight: weightToNumber(String(entry.weight)),
+			spaceAfterPt: 4,
+		},
+	};
+}
+
+function activityItemBlock(
+	label: string,
+	marker: string,
+	typography: TypographyScale,
+): IrBlock {
+	return {
+		type: "paragraph",
+		content: [{ type: "text", text: label }],
+		marker: { text: marker, hanging: true },
+		style: {
+			fontFamily: DIAGRAMADOR_FONT_FAMILY,
+			fontSizePt: pxToPt(typography.body.sizePx),
+			fontWeight: weightToNumber(String(typography.body.weight)),
+			lineHeight: 1.45,
+			spaceAfterPt: 2,
+		},
+	};
+}
+
+function blankLineBlock(typography: TypographyScale): IrBlock {
+	return {
+		type: "paragraph",
+		content: [{ type: "text", text: "" }],
+		style: {
+			fontFamily: DIAGRAMADOR_FONT_FAMILY,
+			fontSizePt: pxToPt(typography.body.sizePx),
+			lineHeight: 1.45,
+			spaceAfterPt: 4,
+		},
+	};
+}
+
+function collectListItemAtoms(
+	item: TipTapNode,
+	typography: TypographyScale,
+	marker: string,
+	indentLeftPt: number,
+	out: FlowAtom[],
+	diagnostics: IrDiagnostic[],
+): void {
+	const inner: FlowAtom[] = [];
+	collectFlowAtoms(item.content, typography, inner, diagnostics);
+	let first = true;
+	for (const atom of inner) {
+		if (atom.kind !== "block") {
+			out.push(atom);
+			continue;
+		}
+		if (first) {
+			out.push({
+				kind: "block",
+				block: {
+					...atom.block,
+					marker: { text: marker, hanging: true },
+					style: { ...atom.block.style, indentLeftPt },
+				},
+			});
+			first = false;
+		} else {
+			out.push(atom);
+		}
+	}
+}
+
+function collectFlowAtoms(
 	nodes: TipTapNode[] | undefined,
 	typography: TypographyScale,
-	out: IrBlock[],
+	out: FlowAtom[],
+	diagnostics: IrDiagnostic[],
 ): void {
 	for (const node of nodes ?? []) {
 		const type = node.type ?? "unknown";
 		if (UNWRAP_TYPES.has(type)) {
-			collectFlowBlocks(node.content, typography, out);
+			collectFlowAtoms(node.content, typography, out, diagnostics);
 			continue;
 		}
 		if (type === "heading") {
-			out.push(blockFromHeading(node, typography));
+			out.push({ kind: "block", block: blockFromHeading(node, typography) });
 			continue;
 		}
 		if (type === "paragraph") {
-			out.push(blockFromParagraph(node, typography));
+			out.push({ kind: "block", block: blockFromParagraph(node, typography) });
 			continue;
+		}
+		if (type === "callout") {
+			const variant = isCalloutVariant(node.attrs?.variant)
+				? node.attrs.variant
+				: "conceituacao";
+			out.push({
+				kind: "block",
+				block: calloutLabelBlock(CALLOUT_LABELS[variant], typography),
+			});
+			collectFlowAtoms(node.content, typography, out, diagnostics);
+			diagnostics.push(
+				createDiagnostic(
+					"warning",
+					"degraded",
+					"Callout: estilo visual (wash/cores) não preservado na IR",
+				),
+			);
+			continue;
+		}
+		if (type === "figure") {
+			const attrs = node.attrs ?? {};
+			const src = typeof attrs.src === "string" ? attrs.src.trim() : "";
+			const alt = typeof attrs.alt === "string" ? attrs.alt : undefined;
+			const captionText =
+				typeof attrs.caption === "string" ? attrs.caption.trim() : "";
+			const caption = captionText
+				? figureCaptionBlock(captionText, typography)
+				: undefined;
+			if (!src) {
+				if (caption) {
+					out.push({ kind: "block", block: caption });
+				}
+				diagnostics.push(
+					createDiagnostic(
+						"warning",
+						"image",
+						"Figura sem src omitida na compilação",
+					),
+				);
+				continue;
+			}
+			out.push({
+				kind: "image",
+				src,
+				...(alt ? { alt } : {}),
+				...(caption ? { caption } : {}),
+			});
+			continue;
+		}
+		if (type === "activityBlock") {
+			const attrs = node.attrs ?? {};
+			const title =
+				typeof attrs.title === "string" && attrs.title.trim()
+					? attrs.title.trim()
+					: "Agora é com você";
+			out.push({
+				kind: "block",
+				block: activityTitleBlock(title, typography),
+			});
+			collectFlowAtoms(node.content, typography, out, diagnostics);
+			const items = Array.isArray(attrs.items)
+				? (attrs.items as ActivityItem[])
+				: [];
+			for (let i = 0; i < items.length; i++) {
+				const item = items[i]!;
+				const label =
+					typeof item.label === "string" ? item.label.trim() : "";
+				if (!label) continue;
+				out.push({
+					kind: "block",
+					block: activityItemBlock(label, `${i + 1}.`, typography),
+				});
+				const lines =
+					typeof item.lines === "number" && item.lines > 0
+						? Math.min(item.lines, 1)
+						: 0;
+				for (let j = 0; j < lines; j++) {
+					out.push({ kind: "block", block: blankLineBlock(typography) });
+				}
+			}
+			continue;
+		}
+		if (type === "bulletList") {
+			for (const item of node.content ?? []) {
+				if ((item.type ?? "unknown") !== "listItem") {
+					throw new CompileIrError(item.type ?? "unknown");
+				}
+				collectListItemAtoms(item, typography, "•", 12, out, diagnostics);
+			}
+			continue;
+		}
+		if (type === "orderedList") {
+			let n = 1;
+			for (const item of node.content ?? []) {
+				if ((item.type ?? "unknown") !== "listItem") {
+					throw new CompileIrError(item.type ?? "unknown");
+				}
+				collectListItemAtoms(
+					item,
+					typography,
+					`${n}.`,
+					12,
+					out,
+					diagnostics,
+				);
+				n += 1;
+			}
+			continue;
+		}
+		if (type === "listItem") {
+			throw new CompileIrError(type);
 		}
 		throw new CompileIrError(type);
 	}
 }
 
-function stackFlowBoxes(
-	blocks: IrBlock[],
+function stackFlowAtoms(
+	atoms: FlowAtom[],
 	band: { x: number; y: number; w: number; h: number },
 ): { boxes: IrBox[]; diagnostics: IrDiagnostic[] } {
 	const boxes: IrBox[] = [];
 	const diagnostics: IrDiagnostic[] = [];
-	if (blocks.length === 0) return { boxes, diagnostics };
+	if (atoms.length === 0) return { boxes, diagnostics };
 
 	let y = band.y;
 	const bottom = band.y + band.h;
 	let i = 0;
-	while (i < blocks.length) {
+	while (i < atoms.length) {
 		const remaining = bottom - y;
 		if (remaining <= 0.5) {
 			diagnostics.push(
@@ -248,20 +495,65 @@ function stackFlowBoxes(
 			break;
 		}
 
+		const atom = atoms[i]!;
+
+		if (atom.kind === "image") {
+			const imageH = Math.max(10, estimateImageHeightMm(band.w, remaining));
+			const id = nextIrBoxId("flow");
+			boxes.push(
+				createImageBox({
+					id,
+					rect: { x: band.x, y, w: band.w, h: imageH },
+					src: atom.src,
+					...(atom.alt ? { alt: atom.alt } : {}),
+				}),
+			);
+			y += imageH + BOX_GAP_MM;
+			i += 1;
+
+			if (atom.caption) {
+				const captionH = estimateBlocksMm([atom.caption], band.w);
+				const capRemaining = bottom - y;
+				if (capRemaining <= 0.5) {
+					diagnostics.push(
+						createDiagnostic(
+							"warning",
+							"overflow",
+							"Conteúdo ultrapassa a mancha da página",
+						),
+					);
+					break;
+				}
+				const capId = nextIrBoxId("flow");
+				const height = Math.min(captionH, capRemaining);
+				boxes.push(
+					createTextBox({
+						id: capId,
+						rect: { x: band.x, y, w: band.w, h: height },
+						blocks: [atom.caption],
+						overflow: "clip",
+					}),
+				);
+				y += height + BOX_GAP_MM;
+			}
+			continue;
+		}
+
 		const chunk: IrBlock[] = [];
 		let chunkH = 0;
-		while (i < blocks.length) {
-			const next = blocks[i]!;
-			const nextH = estimateBlocksMm([next], band.w);
+		while (i < atoms.length && atoms[i]!.kind === "block") {
+			const next = atoms[i] as Extract<FlowAtom, { kind: "block" }>;
+			const nextH = estimateBlocksMm([next.block], band.w);
 			if (chunk.length > 0 && chunkH + BOX_GAP_MM + nextH > remaining) break;
-			chunk.push(next);
+			chunk.push(next.block);
 			chunkH += (chunk.length > 1 ? BOX_GAP_MM : 0) + nextH;
 			i += 1;
 			if (chunkH >= remaining) break;
 		}
 
 		if (chunk.length === 0) {
-			chunk.push(blocks[i]!);
+			const forced = atoms[i] as Extract<FlowAtom, { kind: "block" }>;
+			chunk.push(forced.block);
 			i += 1;
 			chunkH = estimateBlocksMm(chunk, band.w);
 		}
@@ -278,7 +570,7 @@ function stackFlowBoxes(
 			}),
 		);
 		y += height + BOX_GAP_MM;
-		if (clipped || (i < blocks.length && bottom - y <= 0.5)) {
+		if (clipped || (i < atoms.length && bottom - y <= 0.5)) {
 			diagnostics.push(
 				createDiagnostic(
 					"warning",
@@ -291,7 +583,7 @@ function stackFlowBoxes(
 		}
 	}
 
-	if (i < blocks.length && diagnostics.length === 0) {
+	if (i < atoms.length && diagnostics.length === 0) {
 		diagnostics.push(
 			createDiagnostic(
 				"warning",
@@ -442,9 +734,11 @@ function compilePage(
 		});
 	}
 
-	const blocks: IrBlock[] = [];
-	collectFlowBlocks(page.content, typography, blocks);
-	const { boxes, diagnostics } = stackFlowBoxes(blocks, band);
+	const atoms: FlowAtom[] = [];
+	const collectDiagnostics: IrDiagnostic[] = [];
+	collectFlowAtoms(page.content, typography, atoms, collectDiagnostics);
+	const { boxes, diagnostics: stackDiagnostics } = stackFlowAtoms(atoms, band);
+	const diagnostics = [...collectDiagnostics, ...stackDiagnostics];
 
 	return createIrPage({
 		id: `page-${pageNumber}`,

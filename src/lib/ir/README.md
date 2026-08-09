@@ -29,7 +29,8 @@ TipTap JSON (edição / IA)
 ## Compile MVP
 
 - Unwrap: `columnLayout`, `column`, `asideLayout`, `aside`, `main`
-- Conteúdo: `heading`, `paragraph` (+ marks bold/italic/strike/underline)
+- Conteúdo: `heading`, `paragraph`, `callout`, `figure`, `activityBlock`, `bulletList`, `orderedList` (+ marks bold/italic/strike/underline)
+- Figuras viram caixa `image`; callout perde wash/cores (`diagnostic code: "degraded"`)
 - Freeform: `freeformBlock` text|image com rect TipTap (px → mm via `A4_WIDTH_PX` / `A4_WIDTH_MM`)
 - Qualquer outro tipo → `CompileIrError` nomeando o tipo
 
