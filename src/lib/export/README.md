@@ -7,6 +7,7 @@ A autoridade visual é a **representação intermediária** (`$lib/ir`). Este m�
 - pin + artefatos WASM (`wasm/`)
 - `diagramadorClient` (`beginDiagramadorJob`, `reloadDiagramadorFonts`, `renderDiagramadorPdf`, …)
 - `job` — fila/mutex; cada job faz `clearResources` + re-fontes
+- `imageBytesCache` — bytes de imagem por URL entre jobs (evita re-fetch na prova)
 - `exportDocumentPdf` / `renderProofPages` — compile→lower→PDF (prova = um PDF por `IrPage`)
 - `paintPdfPage` — rasteriza PDF → canvas via PDF.js (prova sem flash). Worker em `static/pdfjs/` (`scripts/sync-pdfjs-worker.sh`). A rota do editor usa `ssr = false`.
 - `measure` / `imageSize` / `units` / `constants`

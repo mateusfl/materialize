@@ -1,5 +1,9 @@
 import { DIAGRAMADOR_FONT_FAMILY } from "./constants";
 import { imageDimensions } from "./imageSize";
+import {
+	getCachedImageBytes,
+	pruneImageBytesCache,
+} from "./imageBytesCache";
 /**
  * Lazy WebAssembly client for the diagramador engine (sibling material-editor).
  */
@@ -124,6 +128,9 @@ export function diagramadorFontFamily(): string {
  * Fetch an image (data URL, same-origin path, or CORS-permitted remote),
  * register it under `key` in the WASM engine for use by image frames, and
  * return its natural dimensions so layout can size the frame by aspect ratio.
+ *
+ * Network bytes are cached by `src` across jobs; WASM still needs `addImage`
+ * after each `clearResources`.
  */
 export async function registerDiagramadorImage(
 	key: string,
@@ -131,7 +138,7 @@ export async function registerDiagramadorImage(
 ): Promise<{ w: number; h: number } | null> {
 	await ensureDiagramadorReady();
 	try {
-		const bytes = await fetchImageBytes(src);
+		const bytes = await getCachedImageBytes(src, fetchImageBytes);
 		addImage(key, bytes);
 		return imageDimensions(bytes);
 	} catch (cause) {
@@ -145,6 +152,11 @@ export async function registerDiagramadorImage(
 			cause,
 		);
 	}
+}
+
+/** Drop cached image bytes whose src is not listed (after collecting a document). */
+export function pruneDiagramadorImageCache(keepSrcs: Iterable<string>): void {
+	pruneImageBytesCache(keepSrcs);
 }
 
 async function fetchImageBytes(src: string): Promise<Uint8Array> {

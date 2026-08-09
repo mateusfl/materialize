@@ -4,6 +4,7 @@ import type { IrDocument, IrPage } from "$lib/ir/types";
 import {
 	DiagramadorClientError,
 	DiagramadorImageError,
+	pruneDiagramadorImageCache,
 	registerDiagramadorImage,
 	renderDiagramadorPdf,
 } from "./diagramadorClient";
@@ -35,6 +36,14 @@ function imageSrcsOnPage(page: IrPage): string[] {
 		.filter((src) => src.trim().length > 0);
 }
 
+function collectImageSrcs(ir: IrDocument): string[] {
+	const srcs = new Set<string>();
+	for (const page of ir.pages) {
+		for (const src of imageSrcsOnPage(page)) srcs.add(src);
+	}
+	return [...srcs];
+}
+
 /**
  * One PDF Uint8Array per IrPage — stackable proof sheets matching editor pages.
  */
@@ -44,10 +53,12 @@ export async function renderProofPages(
 	return runExportJob(async () => {
 		const results: ProofPagePdf[] = [];
 		try {
+			const allSrcs = collectImageSrcs(ir);
+			pruneDiagramadorImageCache(allSrcs);
+			for (const src of allSrcs) {
+				await registerDiagramadorImage(src, src);
+			}
 			for (const page of ir.pages) {
-				for (const src of imageSrcsOnPage(page)) {
-					await registerDiagramadorImage(src, src);
-				}
 				const single = createIrDocument({ pages: [page] });
 				const document = lowerIrToDiagramador(single);
 				const bytes = await renderDiagramadorPdf(JSON.stringify(document));

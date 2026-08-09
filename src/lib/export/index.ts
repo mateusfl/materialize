@@ -5,6 +5,7 @@ export {
 	diagramadorFontFamily,
 	ensureDiagramadorReady,
 	layoutDiagramadorJson,
+	pruneDiagramadorImageCache,
 	registerDiagramadorImage,
 	reloadDiagramadorFonts,
 	renderDiagramadorPdf,

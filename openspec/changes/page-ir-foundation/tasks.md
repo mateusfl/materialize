@@ -38,4 +38,4 @@
 - [x] 6.2 Testes + `compileToIr(demoContent)` sem throw
 - [x] 6.3 Verificar prova no browser com demo padrão
 - [x] 6.4 Colunas geométricas (`columnLayout` / `asideLayout`) na IR
-- [ ] 6.5 (follow-up) Cache de imagem por URL no job de prova/export
+- [x] 6.5 Cache de imagem por URL no job de prova/export

@@ -6,6 +6,7 @@ import type { IrBox, IrDocument } from "$lib/ir/types";
 import {
 	DiagramadorClientError,
 	DiagramadorImageError,
+	pruneDiagramadorImageCache,
 	registerDiagramadorImage,
 	renderDiagramadorPdf,
 } from "./diagramadorClient";
@@ -40,7 +41,9 @@ function collectImageSrcs(ir: IrDocument): string[] {
 }
 
 async function renderIrPdf(ir: IrDocument): Promise<Uint8Array> {
-	for (const src of collectImageSrcs(ir)) {
+	const srcs = collectImageSrcs(ir);
+	pruneDiagramadorImageCache(srcs);
+	for (const src of srcs) {
 		await registerDiagramadorImage(src, src);
 	}
 	const document = lowerIrToDiagramador(ir);
