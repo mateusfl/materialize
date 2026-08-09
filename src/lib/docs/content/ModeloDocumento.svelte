@@ -2,8 +2,8 @@
 	<p class="lead">
 		A fonte de verdade da <strong>edição</strong> é o JSON TipTap. O preview CSS
 		no miolo do editor é a superfície de composição. A
-		<strong>Page IR</strong> é a fonte de verdade visual para a prova e o PDF —
-		ambas devem consumir o mesmo pipeline a partir da IR.
+		<strong>representação intermediária</strong> é a fonte de verdade visual para
+		a prova e o PDF — ambas devem consumir o mesmo pipeline a partir dela.
 	</p>
 
 	<h2>Hierarquia TipTap</h2>
@@ -31,17 +31,18 @@
 	<h2>Implicações</h2>
 	<ul>
 		<li>
-			Outline, painel JSON e compile para IR leem a mesma árvore TipTap.
+			Outline, painel JSON e o compile para a representação intermediária leem a
+			mesma árvore TipTap.
 		</li>
 		<li>
 			Tokens visuais que o usuário escolhe (peso, tamanho, catálogo de bloco,
 			rects freeform) devem viver no <strong>modelo</strong>; o CSS só
-			reflete na edição; a IR resolve para impressão.
+			reflete na edição; a representação intermediária resolve para impressão.
 		</li>
 		<li>
 			Novo tipo de bloco exige: schema TipTap + superfície de edição e, quando
-			for imprimível, regra de compile → IR (supported / degraded /
-			unsupported com diagnostic).
+			for imprimível, regra de compile → representação intermediária
+			(supported / degraded / unsupported com diagnostic).
 		</li>
 	</ul>
 </article>

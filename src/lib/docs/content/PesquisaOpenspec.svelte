@@ -11,9 +11,9 @@
 		produto e de arquitetura: panorama do mercado de materiais didáticos,
 		padrões TipTap, tipologia de blocos alinhada à BNCC, uso do Pretext, pivot
 		para o modo freeform e a investigação de fidelidade do PDF (hoje pivotada para
-		Page IR + prova). Quando surgir a pergunta “por que edição e PDF ainda
+		representação intermediária + prova). Quando surgir a pergunta “por que edição e PDF ainda
 		divergem?”, o caminho natural é <code>search/07</code> e o capítulo
-		<em>IR, prova e PDF</em> deste manual.
+		<em>Representação intermediária, prova e PDF</em> deste manual.
 	</p>
 
 	<h2>Pretext</h2>
@@ -40,8 +40,9 @@
 		mudanças em andamento ficam em <code>openspec/changes/</code> — por
 		exemplo, o canvas freeform e os sidebars de página. A exploração do adaptador
 		TipTap→diagramador ficou na branch <code>explore/pdf-export-fidelity</code>;
-		o trabalho de produto da IR segue em <code>feat/page-ir</code>. Alterações
-		de produto devem deixar rastros em OpenSpec.
+		o trabalho de produto da representação intermediária segue em
+		<code>feat/page-ir</code>. Alterações de produto devem deixar rastros em
+		OpenSpec.
 	</p>
 
 	<h2>Como usar este manual</h2>

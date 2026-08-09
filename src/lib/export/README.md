@@ -2,7 +2,7 @@
 
 Cliente WebAssembly do crate **diagramador** (repo irmão `material-editor`) e utilitários de medida/imagem.
 
-Na arquitetura alvo, este módulo **não** é a ponte TipTap→PDF. A autoridade visual é o **Page IR** (`$lib/ir`). Aqui vive:
+Na arquitetura alvo, este módulo **não** é a ponte TipTap→PDF. A autoridade visual é a **representação intermediária** da página (`$lib/ir`). Aqui vive:
 
 - pin + artefatos WASM (`wasm/`)
 - `diagramadorClient` (`ensureDiagramadorReady`, `layoutDiagramadorJson`, `renderDiagramadorPdf`, `addImage`/`addFont`)

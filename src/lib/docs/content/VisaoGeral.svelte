@@ -33,14 +33,16 @@
 			mais a autoridade do “é assim que imprime”.
 		</li>
 		<li>
-			<strong>Page IR.</strong> Documento de página resolvido (caixas, chrome,
-			tipografia, diagnostics) em <code>$lib/ir</code>. Flow e freeform entram no
-			mesmo envelope. É a autoridade visual compartilhada pela prova e pelo PDF.
+			<strong>Representação intermediária (IR).</strong> Documento de página
+			resolvido (caixas, chrome, tipografia, diagnostics) em
+			<code>$lib/ir</code>. Flow e freeform entram no mesmo envelope. É a
+			autoridade visual compartilhada pela prova e pelo PDF.
 		</li>
 		<li>
 			<strong>Render.</strong> O crate <strong>diagramador</strong> (repo irmão
 			<code>material-editor</code>), via WASM em <code>$lib/export</code>, baixa a
-			IR para DisplayList/PDF. Medição e tipografia de impressão vivem aqui.
+			representação intermediária para DisplayList/PDF. Medição e tipografia de
+			impressão vivem aqui.
 		</li>
 	</ul>
 
@@ -58,7 +60,8 @@
 			<code>$lib/components/ui</code> — primitivos shadcn-svelte (preset Vega).
 		</li>
 		<li>
-			<code>$lib/ir</code> — tipos e (em seguida) compile TipTap → IR.
+			<code>$lib/ir</code> — tipos e (em seguida) compile TipTap → representação
+			intermediária.
 		</li>
 		<li>
 			<code>$lib/export</code> — cliente WASM, fontes, medida a partir da

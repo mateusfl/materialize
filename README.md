@@ -4,7 +4,7 @@ Editor de materiais didáticos com páginas A4, blocos pedagógicos e diagramaç
 
 ## Manual técnico
 
-Há um **manual** em `/docs` (no servidor de desenvolvimento: [http://localhost:5173/docs](http://localhost:5173/docs)) com capítulos sobre o modelo mental do produto, o JSON TipTap, o shell do editor, modos de página, blocos e layouts, tipografia, a Page IR / prova / PDF e o papel de `search/` / OpenSpec.
+Há um **manual** em `/docs` (no servidor de desenvolvimento: [http://localhost:5173/docs](http://localhost:5173/docs)) com capítulos sobre o modelo mental do produto, o JSON TipTap, o shell do editor, modos de página, blocos e layouts, tipografia, a representação intermediária / prova / PDF e o papel de `search/` / OpenSpec.
 
 ## Stack
 
@@ -39,7 +39,7 @@ src/
 │   │   └── editor/      # shell da aplicação (TipTap, sidebar, painel JSON)
 │   ├── docs/            # catálogo e conteúdo do manual (/docs)
 │   ├── editor/          # domínio TipTap (nodes, extensions, utils, drag-handle)
-│   ├── ir/              # Page IR (autoridade visual: prova + PDF)
+│   ├── ir/              # representação intermediária (autoridade visual: prova + PDF)
 │   ├── export/          # cliente diagramador WASM (render)
 │   └── utils.ts         # utilitário cn() e tipos auxiliares do shadcn
 ├── routes/
@@ -79,7 +79,7 @@ Configuração em [`components.json`](components.json).
 - Bubble menu de formatação (negrito, itálico, tachado, código)
 - Indicador de overflow (highlight âmbar, sem reflow automático)
 - Painel JSON lateral com toggle
-- **IR / prova / PDF em construção** — autoridade visual via Page IR (`$lib/ir`); render WASM em `$lib/export`; ver `/docs/exportacao-pdf`. Spike do adaptador TipTap→diagramador permanece em `explore/pdf-export-fidelity`.
+- **Representação intermediária / prova / PDF em construção** — autoridade visual em `$lib/ir`; render WASM em `$lib/export`; ver `/docs/exportacao-pdf`. Spike do adaptador TipTap→diagramador permanece em `explore/pdf-export-fidelity`.
 
 ## Licença
 

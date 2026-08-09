@@ -15,13 +15,13 @@ export const DOC_CHAPTERS: DocChapter[] = [
 		slug: "visao-geral",
 		title: "Visão geral",
 		blurb:
-			"Bancada de trabalho, página A4 e as camadas: edição TipTap, IR visual e render WASM.",
+			"Bancada de trabalho, página A4 e as camadas: edição TipTap, representação intermediária e render WASM.",
 	},
 	{
 		slug: "modelo-documento",
 		title: "Modelo de documento",
 		blurb:
-			"JSON TipTap como fonte de edição — e como ele se relaciona com a IR e o preview CSS.",
+			"JSON TipTap como fonte de edição — e como ele se relaciona com a representação intermediária e o preview CSS.",
 	},
 	{
 		slug: "shell-editor",
@@ -49,9 +49,9 @@ export const DOC_CHAPTERS: DocChapter[] = [
 	},
 	{
 		slug: "exportacao-pdf",
-		title: "IR, prova e PDF",
+		title: "Representação intermediária, prova e PDF",
 		blurb:
-			"Representação intermediária como autoridade visual; prova lado a lado e PDF via diagramador WASM.",
+			"Autoridade visual compartilhada pela prova lado a lado e pelo PDF via diagramador WASM.",
 	},
 	{
 		slug: "pesquisa-openspec",

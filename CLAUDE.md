@@ -13,8 +13,8 @@
 | `src/lib/components/editor/` | Editor application shell (TipTap layout, sidebar, JSON panel) |
 | `src/lib/editor/` | TipTap domain: nodes, extensions, utils, drag-handle |
 | `src/lib/docs/` | Manual técnico (capítulos servidos em `/docs`) |
-| `src/lib/ir/` | Page IR — autoridade visual (prova + PDF) |
-| `src/lib/export/` | Cliente diagramador WASM + medida/imagem (render a partir da IR) |
+| `src/lib/ir/` | Representação intermediária da página — autoridade visual (prova + PDF) |
+| `src/lib/export/` | Cliente diagramador WASM + medida/imagem (render a partir da representação intermediária) |
 | `src/routes/layout.css` | Global theme tokens + ProseMirror structural CSS |
 | `src/routes/docs/` | Rota do manual técnico |
 | `openspec/` | OpenSpec changes and specs |

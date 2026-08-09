@@ -2,20 +2,21 @@
 	<p class="lead">
 		A integração de impressão está em <strong>pivotagem</strong>: deixamos de
 		tratar um adaptador TipTap→frames do diagramador como caminho de produto e
-		passamos a uma <strong>representação intermediária (Page IR)</strong> como
+		passamos a uma <strong>representação intermediária</strong> (IR) como
 		autoridade visual. O WASM do diagramador continua como motor de layout/PDF.
 		A branch <code>explore/pdf-export-fidelity</code> guarda o spike anterior
 		intacta, para referência.
 	</p>
 
-	<h2>Por que uma IR</h2>
+	<h2>Por que uma representação intermediária</h2>
 	<p>
 		TipTap descreve estrutura editorial (e no freeform, geometria parcial). O
 		diagramador fala em frames absolutos e blocos tipográficos em pontos. O
 		preview CSS é ótimo para editar, mas não deve ser a promessa do arquivo
-		final. A IR é o documento de página <em>já resolvido</em> — caixas de texto e
-		imagem, chrome, tipografia, diagnostics — compartilhado pela
-		<strong>prova lado a lado</strong> e pelo <strong>PDF</strong>.
+		final. A representação intermediária é o documento de página
+		<em>já resolvido</em> — caixas de texto e imagem, chrome, tipografia,
+		diagnostics — compartilhado pela <strong>prova lado a lado</strong> e pelo
+		<strong>PDF</strong>.
 	</p>
 
 	<h2>Fluxo alvo</h2>
@@ -25,8 +26,9 @@
 			superfície de composição.
 		</li>
 		<li>
-			Um <em>compile</em> produz Page IR (<code>$lib/ir</code>), inclusive
-			medindo o que no freeform hoje só existe em runtime (ex. wrap Pretext).
+			Um <em>compile</em> produz a representação intermediária
+			(<code>$lib/ir</code>), inclusive medindo o que no freeform hoje só existe
+			em runtime (ex. wrap Pretext).
 		</li>
 		<li>
 			A prova (painel ao lado da edição) e o export chamam o mesmo lower/render
@@ -58,7 +60,8 @@
 		O adaptador monolítico <code>tiptapToDiagramador</code> / registry de
 		mapeadores da exploração <strong>não</strong> é o caminho adiante; lições
 		dele (fail-closed, aninhamento, overflow com sinal) alimentam o compile da
-		IR. Rebuild do WASM: <code>bun run export:wasm</code> (pin em
+		representação intermediária. Rebuild do WASM:
+		<code>bun run export:wasm</code> (pin em
 		<code>MATERIAL_EDITOR_PIN.txt</code>). Ver também
 		<code>src/lib/ir/README.md</code>, <code>src/lib/export/README.md</code> e
 		<code>search/07</code>.

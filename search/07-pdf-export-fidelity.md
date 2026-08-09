@@ -214,16 +214,17 @@ Formalizadas na change OpenSpec `pdf-export-simple-page`:
 
 Layout do corpo: faixas empilhadas (texto corrido num frame por faixa; figuras/seções quebram a faixa), posicionadas em **duas passadas** — a primeira usa alturas estimadas (chars/linha × line-height + espaçamentos, folga 15%) e é diagramada via `layoutJson`; `measure.ts` percorre a DisplayList e mede a altura real pintada de cada frame de texto (baseline do último glifo + descender, réguas, washes); a segunda passada reempilha com as medidas exatas (frames com overset crescem 25%). A última faixa de texto ainda estica até o fim da mancha. Tamanho de página vem de `format` (A4/A5/Letter).
 
-## Pivotagem (2026-08-08) — Page IR
+## Pivotagem (2026-08-08) — representação intermediária
 
-Decisão de produto após grilling da branch de exploração e alinhamento de UX:
+Decisão de produto após grilling da branch de exploração e alinhamento de UX.
+Neste documento, **IR** = representação intermediária da página (autoridade visual).
 
 | Pergunta | Decisão |
 |----------|---------|
-| O que é “fiel”? | Edição e PDF **o mais próximos possível**; autoridade visual = **Page IR**, não o CSS do miolo |
+| O que é “fiel”? | Edição e PDF **o mais próximos possível**; autoridade visual = **representação intermediária**, não o CSS do miolo |
 | Papel do CSS | Superfície de **composição** no editor; tokens no modelo; não é a promessa de impressão |
-| Freeform | Primeira classe na IR (mesmo envelope que flow); medição de runtime (Pretext etc.) entra no compile |
-| UX | Prova **lado a lado** (edição \| IR→DisplayList/PDF) |
+| Freeform | Primeira classe na representação intermediária (mesmo envelope que flow); medição de runtime (Pretext etc.) entra no compile |
+| UX | Prova **lado a lado** (edição \| IR → DisplayList/PDF) |
 | Backend de PDF | Continua o **diagramador WASM**; sem motor greenfield por ora |
 | Spike tipTap→diagramador | Permanece intacto em `explore/pdf-export-fidelity`; produto segue em `feat/page-ir` |
 

@@ -1,5 +1,5 @@
 /**
- * Page IR — visual authority for proof preview and PDF.
+ * Page intermediate representation (IR) — visual authority for proof preview and PDF.
  * Units: millimeters for page geometry unless noted.
  * Scaffold only; compile/lower land in follow-up work.
  */
