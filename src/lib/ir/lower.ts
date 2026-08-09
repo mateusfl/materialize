@@ -91,6 +91,7 @@ function mapBlock(block: IrBlock): DiagramadorBlock {
 
 function mapChrome(
 	chrome: IrBoxChrome,
+	opts?: { omitBorder?: boolean },
 ): Pick<DiagramadorTextFrame, "fill" | "radius" | "padding" | "border"> {
 	const out: Pick<
 		DiagramadorTextFrame,
@@ -107,7 +108,7 @@ function mapChrome(
 			left: mm(p.left),
 		};
 	}
-	if (chrome.border) {
+	if (chrome.border && !opts?.omitBorder) {
 		out.border = {
 			width: mm(chrome.border.widthMm),
 			color: chrome.border.color,
@@ -119,33 +120,169 @@ function mapChrome(
 	return out;
 }
 
-function mapBox(box: IrBox): DiagramadorFrame {
-	if (box.kind === "shape") {
-		return {
-			id: box.id,
+function isUniformSides(sides: {
+	top: boolean;
+	right: boolean;
+	bottom: boolean;
+	left: boolean;
+}): boolean {
+	return sides.top && sides.right && sides.bottom && sides.left;
+}
+
+/**
+ * Partial borders are straight Line items in diagramador — they ignore radius and
+ * square off rounded fills. When radius > 0, paint inset accent bars instead.
+ */
+function partialBorderAccentFrames(
+	id: string,
+	rect: { x: number; y: number; w: number; h: number },
+	border: NonNullable<IrBoxChrome["border"]>,
+	radiusMm: number,
+): DiagramadorFrame[] {
+	const sides = borderSides(border.sides ?? {});
+	const r = Math.max(0, Math.min(radiusMm, rect.w / 2, rect.h / 2));
+	const bw = Math.max(border.widthMm, 0.1);
+	const frames: DiagramadorFrame[] = [];
+
+	if (sides.top) {
+		frames.push({
+			id: `${id}-edge-t`,
 			type: "shape",
 			shape: "rect",
-			rect: rectTuple(box.rect),
-			...mapChrome(box.chrome),
-		};
+			rect: rectTuple({
+				x: rect.x + r,
+				y: rect.y,
+				w: Math.max(0.1, rect.w - 2 * r),
+				h: bw,
+			}),
+			fill: border.color,
+		});
+	}
+	if (sides.bottom) {
+		frames.push({
+			id: `${id}-edge-b`,
+			type: "shape",
+			shape: "rect",
+			rect: rectTuple({
+				x: rect.x + r,
+				y: rect.y + rect.h - bw,
+				w: Math.max(0.1, rect.w - 2 * r),
+				h: bw,
+			}),
+			fill: border.color,
+		});
+	}
+	if (sides.left) {
+		frames.push({
+			id: `${id}-edge-l`,
+			type: "shape",
+			shape: "rect",
+			rect: rectTuple({
+				x: rect.x,
+				y: rect.y + r,
+				w: bw,
+				h: Math.max(0.1, rect.h - 2 * r),
+			}),
+			fill: border.color,
+		});
+	}
+	if (sides.right) {
+		frames.push({
+			id: `${id}-edge-r`,
+			type: "shape",
+			shape: "rect",
+			rect: rectTuple({
+				x: rect.x + rect.w - bw,
+				y: rect.y + r,
+				w: bw,
+				h: Math.max(0.1, rect.h - 2 * r),
+			}),
+			fill: border.color,
+		});
+	}
+	return frames;
+}
+
+function usesAccentBars(chrome: IrBoxChrome | undefined): boolean {
+	if (!chrome?.border?.sides) return false;
+	if (chrome.radiusMm == null || chrome.radiusMm <= 0) return false;
+	const sides = borderSides(chrome.border.sides);
+	if (isUniformSides(sides)) return false;
+	return sides.top || sides.right || sides.bottom || sides.left;
+}
+
+function mapBoxToFrames(box: IrBox): DiagramadorFrame[] {
+	if (box.kind === "shape") {
+		const chrome = box.chrome;
+		if (usesAccentBars(chrome)) {
+			return [
+				{
+					id: box.id,
+					type: "shape",
+					shape: "rect",
+					rect: rectTuple(box.rect),
+					...mapChrome(chrome, { omitBorder: true }),
+				},
+				...partialBorderAccentFrames(
+					box.id,
+					box.rect,
+					chrome.border!,
+					chrome.radiusMm!,
+				),
+			];
+		}
+		return [
+			{
+				id: box.id,
+				type: "shape",
+				shape: "rect",
+				rect: rectTuple(box.rect),
+				...mapChrome(chrome),
+			},
+		];
 	}
 	if (box.kind === "image") {
-		return {
-			id: box.id,
-			type: "image",
-			src: box.src,
-			rect: rectTuple(box.rect),
-			fit: "contain",
-		};
+		return [
+			{
+				id: box.id,
+				type: "image",
+				src: box.src,
+				rect: rectTuple(box.rect),
+				fit: "contain",
+			},
+		];
 	}
-	return {
-		id: box.id,
-		type: "text",
-		rect: rectTuple(box.rect),
-		overflow: box.overflow ?? "clip",
-		blocks: box.blocks.map(mapBlock),
-		...(box.chrome ? mapChrome(box.chrome) : {}),
-	};
+
+	const chrome = box.chrome;
+	if (chrome && usesAccentBars(chrome)) {
+		return [
+			{
+				id: box.id,
+				type: "text",
+				rect: rectTuple(box.rect),
+				overflow: box.overflow ?? "clip",
+				blocks: box.blocks.map(mapBlock),
+				...mapChrome(chrome, { omitBorder: true }),
+			},
+			...partialBorderAccentFrames(
+				box.id,
+				box.rect,
+				chrome.border!,
+				chrome.radiusMm!,
+			),
+		];
+	}
+
+	return [
+		{
+			id: box.id,
+			type: "text",
+			rect: rectTuple(box.rect),
+			overflow: box.overflow ?? "clip",
+			blocks: box.blocks.map(mapBlock),
+			...(chrome ? mapChrome(chrome) : {}),
+		},
+	];
 }
 
 function chromeFrames(
@@ -209,7 +346,7 @@ function lowerPage(page: IrPage, index: number): DiagramadorPage {
 			HEADER_BAND_MM,
 			10,
 		),
-		...page.boxes.map(mapBox),
+		...page.boxes.flatMap(mapBoxToFrames),
 		...chromeFrames(
 			page.footer,
 			`footer-${pageNum}`,

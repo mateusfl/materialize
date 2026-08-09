@@ -97,15 +97,14 @@ describe("lowerIrToDiagramador", () => {
 		expect(frame?.type).toBe("text");
 		if (frame?.type === "text") {
 			expect(frame.fill).toBe("#f0fdf4");
-			expect(frame.border?.color).toBe("#16a34a");
-			expect(frame.border?.sides).toEqual({
-				top: false,
-				right: false,
-				bottom: false,
-				left: true,
-			});
-			expect(frame.border?.width).toBe(`${chrome.border!.widthMm}mm`);
+			// Partial + radius → accent bar shape, not border.sides on the text frame.
+			expect(frame.border).toBeUndefined();
 			expect(frame.radius).toBeCloseTo(mmToPt(chrome.radiusMm!));
+			const accent = doc.pages[0]!.frames.find((f) => f.id === "panel-1-edge-l");
+			expect(accent?.type).toBe("shape");
+			if (accent?.type === "shape") {
+				expect(accent.fill).toBe("#16a34a");
+			}
 		}
 	});
 });

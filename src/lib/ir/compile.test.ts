@@ -222,11 +222,11 @@ describe("compileToIr flow", () => {
 		expect(aside!.rect.x).toBeLessThan(main!.rect.x);
 		expect(main!.rect.w).toBeGreaterThan(aside!.rect.w * 2);
 		const shell = ir.pages[0]!.boxes.find(
-			(b) => b.kind === "shape" && b.chrome.fill === "#faf5ff",
+			(b) => b.kind === "text" && b.chrome?.fill === "#faf5ff",
 		);
-		expect(shell?.kind).toBe("shape");
-		if (shell?.kind === "shape") {
-			expect(shell.chrome.border?.sides).toEqual({
+		expect(shell?.kind).toBe("text");
+		if (shell?.kind === "text") {
+			expect(shell.chrome?.border?.sides).toEqual({
 				top: true,
 				right: false,
 				bottom: false,
@@ -287,7 +287,7 @@ describe("compileToIr flow", () => {
 				.flatMap((b) => b.content)
 				.filter((i) => i.type === "text")
 				.map((i) => (i.type === "text" ? i.text : ""));
-			expect(texts.join("")).toContain("Conceituação");
+			expect(texts.join("")).toContain("CONCEITUAÇÃO");
 			expect(texts.join("")).toContain("Conceito pedagógico");
 		}
 		expect(page.diagnostics?.some((d) => d.code === "degraded")).toBeFalsy();
@@ -300,7 +300,7 @@ describe("compileToIr flow", () => {
 					type: "callout",
 					attrs: {
 						variant: "atencao",
-						title: "CUIDADO COM ESTA CONFUSÃO",
+						title: "Cuidado com esta confusão",
 						className:
 							"bg-amber-50 border-4 border-orange-500 rounded-full pt-3 pr-4 pb-3 pl-4",
 					},

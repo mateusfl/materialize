@@ -24,7 +24,6 @@ import {
 	createImageBox,
 	createIrDocument,
 	createIrPage,
-	createShapeBox,
 	createTextBox,
 	nextIrBoxId,
 	resetIrIdSequence,
@@ -240,7 +239,13 @@ function calloutLabelBlock(
 	const entry = typography.h4;
 	return {
 		type: "paragraph",
-		content: [{ type: "text", text: label, style: { fontWeight: 700 } }],
+		content: [
+			{
+				type: "text",
+				text: label.toLocaleUpperCase("pt-BR"),
+				style: { fontWeight: 700 },
+			},
+		],
 		style: {
 			fontFamily: DIAGRAMADOR_FONT_FAMILY,
 			fontSizePt: pxToPt(entry.sizePx),
@@ -882,11 +887,19 @@ function placeFlowSegments(
 					...(shell.radiusMm != null ? { radiusMm: shell.radiusMm } : {}),
 					...(shell.border ? { border: shell.border } : {}),
 				};
+				// Text shell (not shape): diagramador shape strokes ignore border.sides.
 				boxes.push(
-					createShapeBox({
+					createTextBox({
 						id: nextIrBoxId("aside"),
 						rect: { x: colX, y, w: colW, h: colUsed },
+						blocks: [
+							{
+								type: "paragraph",
+								content: [{ type: "text", text: "" }],
+							},
+						],
 						chrome: shellChrome,
+						overflow: "clip",
 					}),
 					...placed,
 				);
