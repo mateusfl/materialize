@@ -36,4 +36,6 @@
 
 - [x] 6.1 FlowAtom text|image + compile callout / figure / activityBlock / listas
 - [x] 6.2 Testes + `compileToIr(demoContent)` sem throw
-- [ ] 6.3 Verificar prova no browser com demo padrão
+- [x] 6.3 Verificar prova no browser com demo padrão
+- [x] 6.4 Colunas geométricas (`columnLayout` / `asideLayout`) na IR
+- [ ] 6.5 (follow-up) Cache de imagem por URL no job de prova/export

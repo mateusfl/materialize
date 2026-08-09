@@ -28,7 +28,7 @@ TipTap JSON (edição / IA)
 
 ## Compile MVP
 
-- Unwrap: `columnLayout`, `column`, `asideLayout`, `aside`, `main`
+- Colunas geométricas: `columnLayout` e `asideLayout` viram segmentos lado a lado (mesmo `y`); cada coluna empilha com `stackFlowAtoms`; altura da linha = max das colunas. Layout aninhado dentro de coluna → `CompileIrError`.
 - Conteúdo: `heading`, `paragraph`, `callout`, `figure`, `activityBlock`, `bulletList`, `orderedList` (+ marks bold/italic/strike/underline)
 - Figuras viram caixa `image`; callout perde wash/cores (`diagnostic code: "degraded"`)
 - Freeform: `freeformBlock` text|image com rect TipTap (px → mm via `A4_WIDTH_PX` / `A4_WIDTH_MM`)

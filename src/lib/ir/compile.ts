@@ -4,13 +4,17 @@ import {
 	A4_WIDTH_MM,
 	A4_WIDTH_PX,
 	CALLOUT_LABELS,
+	DEFAULT_COLUMN_GAP_MM,
 	DEFAULT_PAGE_DEFAULTS,
 	type PageAttrs,
 	type TypographyScale,
+	isAsideRatio,
+	isAsideSide,
 	isCalloutVariant,
 	resolveChromeParts,
 } from "$lib/editor/types";
-import { resolvePageSettings } from "$lib/editor/utils/pageLayout";
+import { normalizeWidths } from "$lib/editor/utils/columnWidths";
+import { columnGapMm, resolvePageSettings } from "$lib/editor/utils/pageLayout";
 import { DIAGRAMADOR_FONT_FAMILY } from "$lib/export/constants";
 import { pxToPt } from "$lib/export/units";
 import { CompileIrError } from "./errors";
@@ -36,14 +40,6 @@ import {
 	type IrTextStyle,
 } from "./types";
 
-const UNWRAP_TYPES = new Set([
-	"columnLayout",
-	"column",
-	"asideLayout",
-	"aside",
-	"main",
-]);
-
 const HEADER_BAND_MM = 10;
 const FOOTER_BAND_MM = 10;
 const CHROME_GAP_MM = 2;
@@ -60,6 +56,15 @@ type TipTapNode = JSONContent & {
 type FlowAtom =
 	| { kind: "block"; block: IrBlock }
 	| { kind: "image"; src: string; alt?: string; caption?: IrBlock };
+
+type FlowSegment =
+	| { kind: "flow"; atoms: FlowAtom[] }
+	| {
+			kind: "columns";
+			widths: number[];
+			gapMm: number;
+			columns: FlowAtom[][];
+		};
 
 type ActivityItem = {
 	id?: string;
@@ -344,9 +349,17 @@ function collectFlowAtoms(
 ): void {
 	for (const node of nodes ?? []) {
 		const type = node.type ?? "unknown";
-		if (UNWRAP_TYPES.has(type)) {
-			collectFlowAtoms(node.content, typography, out, diagnostics);
-			continue;
+		if (type === "columnLayout" || type === "asideLayout") {
+			throw new CompileIrError(
+				type,
+				`Layout aninhado não suportado na compilação IR: ${type}`,
+			);
+		}
+		if (type === "column" || type === "aside" || type === "main") {
+			throw new CompileIrError(
+				type,
+				`${type} fora de columnLayout/asideLayout`,
+			);
 		}
 		if (type === "heading") {
 			out.push({ kind: "block", block: blockFromHeading(node, typography) });
@@ -471,13 +484,116 @@ function collectFlowAtoms(
 	}
 }
 
+function asideRatioWidths(ratio: "1-2" | "1-3"): [number, number] {
+	return ratio === "1-2" ? [1 / 3, 2 / 3] : [1 / 4, 3 / 4];
+}
+
+function flushFlowBuffer(buffer: FlowAtom[], segments: FlowSegment[]): void {
+	if (buffer.length > 0) {
+		segments.push({ kind: "flow", atoms: [...buffer] });
+		buffer.length = 0;
+	}
+}
+
+function collectFlowSegments(
+	nodes: TipTapNode[] | undefined,
+	typography: TypographyScale,
+	gapMm: number,
+): { segments: FlowSegment[]; diagnostics: IrDiagnostic[] } {
+	const segments: FlowSegment[] = [];
+	const diagnostics: IrDiagnostic[] = [];
+	const buffer: FlowAtom[] = [];
+
+	for (const node of nodes ?? []) {
+		const type = node.type ?? "unknown";
+
+		if (type === "columnLayout") {
+			flushFlowBuffer(buffer, segments);
+			const attrs = node.attrs ?? {};
+			const columnCount = attrs.columns === 3 ? 3 : 2;
+			const widths = normalizeWidths(attrs.widths, columnCount);
+			const columns: FlowAtom[][] = [];
+
+			for (const child of node.content ?? []) {
+				if ((child.type ?? "unknown") !== "column") {
+					throw new CompileIrError(child.type ?? "unknown");
+				}
+				const colAtoms: FlowAtom[] = [];
+				collectFlowAtoms(child.content, typography, colAtoms, diagnostics);
+				columns.push(colAtoms);
+			}
+
+			if (columns.length !== columnCount) {
+				throw new CompileIrError("columnLayout");
+			}
+
+			segments.push({
+				kind: "columns",
+				widths,
+				gapMm,
+				columns,
+			});
+			continue;
+		}
+
+		if (type === "asideLayout") {
+			flushFlowBuffer(buffer, segments);
+			const attrs = node.attrs ?? {};
+			const side = isAsideSide(attrs.side) ? attrs.side : "left";
+			const ratio = isAsideRatio(attrs.ratio) ? attrs.ratio : "1-3";
+			const [asideW, mainW] = asideRatioWidths(ratio);
+
+			let asideNode: TipTapNode | undefined;
+			let mainNode: TipTapNode | undefined;
+			for (const child of node.content ?? []) {
+				const childType = child.type ?? "unknown";
+				if (childType === "aside") asideNode = child;
+				else if (childType === "main") mainNode = child;
+				else throw new CompileIrError(childType);
+			}
+			if (!asideNode || !mainNode) {
+				throw new CompileIrError("asideLayout");
+			}
+
+			const asideAtoms: FlowAtom[] = [];
+			const mainAtoms: FlowAtom[] = [];
+			collectFlowAtoms(asideNode.content, typography, asideAtoms, diagnostics);
+			collectFlowAtoms(mainNode.content, typography, mainAtoms, diagnostics);
+
+			const columns =
+				side === "left"
+					? [asideAtoms, mainAtoms]
+					: [mainAtoms, asideAtoms];
+			const widths =
+				side === "left" ? [asideW, mainW] : [mainW, asideW];
+
+			segments.push({
+				kind: "columns",
+				widths,
+				gapMm,
+				columns,
+			});
+			continue;
+		}
+
+		if (type === "column" || type === "aside" || type === "main") {
+			throw new CompileIrError(type, `${type} fora de columnLayout/asideLayout`);
+		}
+
+		collectFlowAtoms([node], typography, buffer, diagnostics);
+	}
+
+	flushFlowBuffer(buffer, segments);
+	return { segments, diagnostics };
+}
+
 function stackFlowAtoms(
 	atoms: FlowAtom[],
 	band: { x: number; y: number; w: number; h: number },
-): { boxes: IrBox[]; diagnostics: IrDiagnostic[] } {
+): { boxes: IrBox[]; diagnostics: IrDiagnostic[]; usedHeightMm: number } {
 	const boxes: IrBox[] = [];
 	const diagnostics: IrDiagnostic[] = [];
-	if (atoms.length === 0) return { boxes, diagnostics };
+	if (atoms.length === 0) return { boxes, diagnostics, usedHeightMm: 0 };
 
 	let y = band.y;
 	const bottom = band.y + band.h;
@@ -591,6 +707,81 @@ function stackFlowAtoms(
 				"Conteúdo ultrapassa a mancha da página",
 			),
 		);
+	}
+
+	const usedHeightMm =
+		boxes.length > 0
+			? Math.max(...boxes.map((b) => b.rect.y + b.rect.h)) - band.y
+			: 0;
+
+	return { boxes, diagnostics, usedHeightMm };
+}
+
+function placeFlowSegments(
+	segments: FlowSegment[],
+	pageBand: { x: number; y: number; w: number; h: number },
+): { boxes: IrBox[]; diagnostics: IrDiagnostic[] } {
+	const boxes: IrBox[] = [];
+	const diagnostics: IrDiagnostic[] = [];
+	let y = pageBand.y;
+	const bottom = pageBand.y + pageBand.h;
+
+	for (const segment of segments) {
+		if (y >= bottom - 0.5) {
+			diagnostics.push(
+				createDiagnostic(
+					"warning",
+					"overflow",
+					"Conteúdo ultrapassa a mancha da página",
+				),
+			);
+			break;
+		}
+
+		if (segment.kind === "flow") {
+			const {
+				boxes: placed,
+				diagnostics: stackDiags,
+				usedHeightMm,
+			} = stackFlowAtoms(segment.atoms, {
+				x: pageBand.x,
+				y,
+				w: pageBand.w,
+				h: bottom - y,
+			});
+			boxes.push(...placed);
+			diagnostics.push(...stackDiags);
+			if (usedHeightMm > 0) y += usedHeightMm + BOX_GAP_MM;
+			continue;
+		}
+
+		const n = segment.columns.length;
+		const gapMm = segment.gapMm;
+		const innerW = pageBand.w - gapMm * (n - 1);
+		let rowH = 0;
+
+		for (let i = 0; i < n; i++) {
+			const colW = segment.widths[i]! * innerW;
+			const colX =
+				pageBand.x +
+				segment.widths.slice(0, i).reduce((sum, w) => sum + w, 0) * innerW +
+				i * gapMm;
+			const {
+				boxes: placed,
+				diagnostics: stackDiags,
+				usedHeightMm,
+			} = stackFlowAtoms(segment.columns[i]!, {
+				x: colX,
+				y,
+				w: colW,
+				h: bottom - y,
+			});
+			boxes.push(...placed);
+			diagnostics.push(...stackDiags);
+			rowH = Math.max(rowH, usedHeightMm);
+		}
+
+		if (rowH > 0) y += rowH + BOX_GAP_MM;
 	}
 
 	return { boxes, diagnostics };
@@ -734,11 +925,17 @@ function compilePage(
 		});
 	}
 
-	const atoms: FlowAtom[] = [];
-	const collectDiagnostics: IrDiagnostic[] = [];
-	collectFlowAtoms(page.content, typography, atoms, collectDiagnostics);
-	const { boxes, diagnostics: stackDiagnostics } = stackFlowAtoms(atoms, band);
-	const diagnostics = [...collectDiagnostics, ...stackDiagnostics];
+	const gapMm = columnGapMm() ?? DEFAULT_COLUMN_GAP_MM;
+	const { segments, diagnostics: segmentDiagnostics } = collectFlowSegments(
+		page.content,
+		typography,
+		gapMm,
+	);
+	const { boxes, diagnostics: placeDiagnostics } = placeFlowSegments(
+		segments,
+		band,
+	);
+	const diagnostics = [...segmentDiagnostics, ...placeDiagnostics];
 
 	return createIrPage({
 		id: `page-${pageNumber}`,

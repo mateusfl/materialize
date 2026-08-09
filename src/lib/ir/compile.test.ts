@@ -79,11 +79,12 @@ describe("compileToIr flow", () => {
 		}
 	});
 
-	test("unwraps columnLayout without inventing columns", () => {
+	test("places columnLayout side by side with distinct x", () => {
 		const ir = compileToIr(
 			flowDoc([
 				{
 					type: "columnLayout",
+					attrs: { columns: 2, widths: [0.5, 0.5] },
 					content: [
 						{
 							type: "column",
@@ -107,14 +108,138 @@ describe("compileToIr flow", () => {
 				},
 			]),
 		);
-		const texts = ir.pages[0]!.boxes
-			.filter((b) => b.kind === "text")
-			.flatMap((b) => (b.kind === "text" ? b.blocks : []))
-			.flatMap((block) => block.content)
-			.filter((i) => i.type === "text")
-			.map((i) => (i.type === "text" ? i.text : ""));
-		expect(texts.join("")).toContain("A");
-		expect(texts.join("")).toContain("B");
+		const textBoxes = ir.pages[0]!.boxes.filter((b) => b.kind === "text");
+		expect(textBoxes.length).toBeGreaterThanOrEqual(2);
+		const boxA = textBoxes.find((b) =>
+			b.kind === "text" &&
+			b.blocks.some((block) =>
+				block.content.some((i) => i.type === "text" && i.text === "A"),
+			),
+		);
+		const boxB = textBoxes.find((b) =>
+			b.kind === "text" &&
+			b.blocks.some((block) =>
+				block.content.some((i) => i.type === "text" && i.text === "B"),
+			),
+		);
+		expect(boxA).toBeDefined();
+		expect(boxB).toBeDefined();
+		expect(boxA!.rect.x).not.toBe(boxB!.rect.x);
+		expect(Math.abs(boxA!.rect.y - boxB!.rect.y)).toBeLessThan(1);
+	});
+
+	test("columnLayout respects width fractions", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "columnLayout",
+					attrs: { columns: 2, widths: [0.25, 0.75] },
+					content: [
+						{
+							type: "column",
+							content: [
+								{
+									type: "paragraph",
+									content: [{ type: "text", text: "narrow" }],
+								},
+							],
+						},
+						{
+							type: "column",
+							content: [
+								{
+									type: "paragraph",
+									content: [{ type: "text", text: "wide" }],
+								},
+							],
+						},
+					],
+				},
+			]),
+		);
+		const textBoxes = ir.pages[0]!.boxes.filter((b) => b.kind === "text");
+		const narrow = textBoxes.find((b) =>
+			b.kind === "text" &&
+			b.blocks.some((block) =>
+				block.content.some((i) => i.type === "text" && i.text === "narrow"),
+			),
+		);
+		const wide = textBoxes.find((b) =>
+			b.kind === "text" &&
+			b.blocks.some((block) =>
+				block.content.some((i) => i.type === "text" && i.text === "wide"),
+			),
+		);
+		expect(narrow).toBeDefined();
+		expect(wide).toBeDefined();
+		expect(wide!.rect.w).toBeGreaterThan(narrow!.rect.w * 2);
+	});
+
+	test("asideLayout left 1-3 places aside narrower than main", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "asideLayout",
+					attrs: { side: "left", ratio: "1-3" },
+					content: [
+						{
+							type: "aside",
+							content: [
+								{
+									type: "paragraph",
+									content: [{ type: "text", text: "aside text" }],
+								},
+							],
+						},
+						{
+							type: "main",
+							content: [
+								{
+									type: "paragraph",
+									content: [{ type: "text", text: "main text" }],
+								},
+							],
+						},
+					],
+				},
+			]),
+		);
+		const textBoxes = ir.pages[0]!.boxes.filter((b) => b.kind === "text");
+		const aside = textBoxes.find((b) =>
+			b.kind === "text" &&
+			b.blocks.some((block) =>
+				block.content.some((i) => i.type === "text" && i.text === "aside text"),
+			),
+		);
+		const main = textBoxes.find((b) =>
+			b.kind === "text" &&
+			b.blocks.some((block) =>
+				block.content.some((i) => i.type === "text" && i.text === "main text"),
+			),
+		);
+		expect(aside).toBeDefined();
+		expect(main).toBeDefined();
+		expect(aside!.rect.x).toBeLessThan(main!.rect.x);
+		expect(main!.rect.w).toBeGreaterThan(aside!.rect.w * 2);
+	});
+
+	test("demoContent page-1 has side-by-side columns", () => {
+		const ir = compileToIr(demoContent);
+		const page = ir.pages[0]!;
+		const leftHeading = page.boxes.find(
+			(b) =>
+				b.kind === "text" &&
+				b.blocks.some((block) =>
+					block.content.some(
+						(i) => i.type === "text" && i.text === "Frações equivalentes",
+					),
+				),
+		);
+		const image = page.boxes.find((b) => b.kind === "image");
+		expect(leftHeading).toBeDefined();
+		expect(image).toBeDefined();
+		expect(leftHeading!.rect.x).not.toBe(image!.rect.x);
+		expect(Math.abs(leftHeading!.rect.y - image!.rect.y)).toBeLessThan(1);
 	});
 
 	test("compiles callout with degraded diagnostic", () => {
