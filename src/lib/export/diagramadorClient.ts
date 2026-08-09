@@ -34,6 +34,17 @@ export class DiagramadorClientError extends Error {
 	}
 }
 
+export class DiagramadorImageError extends Error {
+	readonly code = "image" as const;
+	readonly src: string;
+
+	constructor(src: string, message: string, cause?: unknown) {
+		super(message, cause !== undefined ? { cause } : undefined);
+		this.name = "DiagramadorImageError";
+		this.src = src;
+	}
+}
+
 async function loadFontBytes(file: string): Promise<Uint8Array> {
 	const url = `/fonts/${file}`;
 	const response = await fetch(url);
@@ -43,6 +54,26 @@ async function loadFontBytes(file: string): Promise<Uint8Array> {
 		);
 	}
 	return new Uint8Array(await response.arrayBuffer());
+}
+
+/** Register Roboto faces under family `corpo`. Caller must have cleared resources. */
+export async function reloadDiagramadorFonts(): Promise<void> {
+	fontsLoaded = false;
+	try {
+		for (const face of FONT_FACES) {
+			const bytes = await loadFontBytes(face.file);
+			addFont(DIAGRAMADOR_FONT_FAMILY, bytes, face.weight, face.italic);
+		}
+		setDefaultFamily(DIAGRAMADOR_FONT_FAMILY);
+		fontsLoaded = true;
+	} catch (cause) {
+		fontsLoaded = false;
+		if (cause instanceof DiagramadorClientError) throw cause;
+		throw new DiagramadorClientError(
+			"Failed to register fonts for PDF export",
+			cause,
+		);
+	}
 }
 
 /**
@@ -61,22 +92,11 @@ export async function ensureDiagramadorReady(): Promise<void> {
 				);
 			}
 			clearResources();
-			fontsLoaded = false;
 			try {
-				for (const face of FONT_FACES) {
-					const bytes = await loadFontBytes(face.file);
-					addFont(DIAGRAMADOR_FONT_FAMILY, bytes, face.weight, face.italic);
-				}
-				setDefaultFamily(DIAGRAMADOR_FONT_FAMILY);
-				fontsLoaded = true;
+				await reloadDiagramadorFonts();
 			} catch (cause) {
 				ready = null;
-				fontsLoaded = false;
-				if (cause instanceof DiagramadorClientError) throw cause;
-				throw new DiagramadorClientError(
-					"Failed to register fonts for PDF export",
-					cause,
-				);
+				throw cause;
 			}
 		})();
 	}
@@ -84,6 +104,16 @@ export async function ensureDiagramadorReady(): Promise<void> {
 	if (!fontsLoaded) {
 		throw new DiagramadorClientError("Fonts were not registered");
 	}
+}
+
+/**
+ * Start a render/export job: drop prior fonts/images and re-register faces.
+ * Call inside the export job mutex so concurrent jobs do not race the heap.
+ */
+export async function beginDiagramadorJob(): Promise<void> {
+	await ensureDiagramadorReady();
+	clearResources();
+	await reloadDiagramadorFonts();
 }
 
 export function diagramadorFontFamily(): string {
@@ -105,8 +135,12 @@ export async function registerDiagramadorImage(
 		addImage(key, bytes);
 		return imageDimensions(bytes);
 	} catch (cause) {
-		if (cause instanceof DiagramadorClientError) throw cause;
-		throw new DiagramadorClientError(
+		if (cause instanceof DiagramadorImageError) throw cause;
+		if (cause instanceof DiagramadorClientError) {
+			throw new DiagramadorImageError(src, cause.message, cause);
+		}
+		throw new DiagramadorImageError(
+			src,
 			`Failed to register image ${src}`,
 			cause,
 		);
@@ -123,7 +157,8 @@ async function fetchImageBytes(src: string): Promise<Uint8Array> {
 	}
 	const response = await fetch(src);
 	if (!response.ok) {
-		throw new DiagramadorClientError(
+		throw new DiagramadorImageError(
+			src,
 			`Failed to fetch image ${src} (${response.status})`,
 		);
 	}

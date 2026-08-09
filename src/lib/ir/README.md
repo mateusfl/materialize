@@ -4,10 +4,10 @@ Camada de **autoridade visual** do Materialize: o que a prova lado a lado e o PD
 
 ```
 TipTap JSON (edição / IA)
-        ↓  compile
-   representação intermediária  ← verdade visual
-        ↓  lower / render
-   DisplayList / PDF (diagramador WASM em `$lib/export`)
+        ↓  compileToIr
+   IrDocument  ← verdade visual
+        ↓  lowerIrToDiagramador
+   Document diagramador → renderPdf / prova por página
 ```
 
 ## Papéis
@@ -17,14 +17,30 @@ TipTap JSON (edição / IA)
 | TipTap JSON | Fonte de verdade da **edição** (estrutura, blocos, freeform attrs) |
 | CSS no miolo do editor | Superfície de **composição** — não é a promessa de impressão |
 | **Representação intermediária** | Página resolvida: chrome, caixas (flow + freeform), tipografia, diagnostics |
-| `$lib/export` | Cliente WASM + lowering da IR → Document do diagramador + PDF |
+| `$lib/export` | Cliente WASM + jobs serializados + PDF / prova a partir da IR |
+
+## Contrato v1 (`IrDocument`)
+
+- `schemaVersion: 1`
+- Páginas A4 (`210×297` mm) com `marginMm`, `header`/`footer` (strings L/C/R já resolvidas), `boxes[]`, `diagnostics?`
+- Caixas discriminadas por `kind`: `text` (blocks + rect mm) ou `image` (`src` + rect mm)
+- Overflow da mancha: clip + diagnostic `code: "overflow"` (sem stretch silencioso fora do media box)
+
+## Compile MVP
+
+- Unwrap: `columnLayout`, `column`, `asideLayout`, `aside`, `main`
+- Conteúdo: `heading`, `paragraph` (+ marks bold/italic/strike/underline)
+- Freeform: `freeformBlock` text|image com rect TipTap (px → mm via `A4_WIDTH_PX` / `A4_WIDTH_MM`)
+- Qualquer outro tipo → `CompileIrError` nomeando o tipo
+
+## API
+
+| Função | Papel |
+|--------|--------|
+| `compileToIr(doc)` | TipTap JSON → `IrDocument` |
+| `lowerIrToDiagramador(ir)` | IR → Document do diagramador (frames) |
+| factories (`createIrPage`, …) | Construção tipada para testes e lower |
 
 ## Estado
 
-Scaffold inicial na branch `feat/page-ir`. O spike de adaptador TipTap→diagramador permanece intacto em `explore/pdf-export-fidelity` como referência; não é o caminho de produto.
-
-## Próximos passos
-
-1. Fechar o tipo mínimo em `types.ts` (página, box text/image, chrome, diagnostics).
-2. Compile TipTap → representação intermediária (flow primeiro; freeform com medição Pretext/DOM).
-3. Prova lado a lado (edição | IR → DisplayList) e export PDF pelo mesmo pipeline.
+Change OpenSpec `page-ir-foundation` — pipeline core (compile / lower / export / prova por página). UI de prova e botão de export ficam nas tasks 4–5.

@@ -2,12 +2,13 @@
 
 Cliente WebAssembly do crate **diagramador** (repo irmão `material-editor`) e utilitários de medida/imagem.
 
-Na arquitetura alvo, este módulo **não** é a ponte TipTap→PDF. A autoridade visual é a **representação intermediária** da página (`$lib/ir`). Aqui vive:
+A autoridade visual é a **representação intermediária** (`$lib/ir`). Este módulo faz lower/render via WASM:
 
 - pin + artefatos WASM (`wasm/`)
-- `diagramadorClient` (`ensureDiagramadorReady`, `layoutDiagramadorJson`, `renderDiagramadorPdf`, `addImage`/`addFont`)
-- `measure` (alturas a partir da DisplayList)
-- `imageSize` / `units` / `constants`
+- `diagramadorClient` (`beginDiagramadorJob`, `reloadDiagramadorFonts`, `renderDiagramadorPdf`, …)
+- `job` — fila/mutex; cada job faz `clearResources` + re-fontes
+- `exportDocumentPdf` / `renderProofPages` — compile→lower→PDF (prova = um PDF por `IrPage`)
+- `measure` / `imageSize` / `units` / `constants`
 
 O spike TipTap→Document direto permanece só na branch `explore/pdf-export-fidelity`.
 
@@ -15,7 +16,7 @@ O spike TipTap→Document direto permanece só na branch `explore/pdf-export-fid
 
 ```bash
 bun run export:wasm   # rebuild a partir do pin em MATERIAL_EDITOR_PIN.txt
-bun run test:unit     # inclui measure.test.ts
+bun test src/lib/ir src/lib/export
 ```
 
 ## Fontes

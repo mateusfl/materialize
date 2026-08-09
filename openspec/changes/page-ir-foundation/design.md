@@ -78,5 +78,5 @@ Branch `feat/page-representacao-intermediaria` já tem scaffold `$lib/ir` (tipos
 
 ## Open Questions
 
-1. Prova: raster da DisplayList vs PDF embutido no painel (MVP pode ser PDF blob / canvas a decidir na implementação).
+1. ~~Prova: DisplayList vs PDF embed~~ **Resolvido (2026-08-08):** preferir prova **por página**, visualmente próxima do stack de páginas do editor (uma folha A4 por `IrPage`, via DisplayList/canvas ou frames lowerados). Embed de PDF multipágina só como fallback se a via por página for inviável.
 2. Momento do compile: debounce a cada edição vs botão “Atualizar prova” (preferência default: debounce + stale indicator).

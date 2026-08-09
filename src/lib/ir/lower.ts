@@ -1,0 +1,198 @@
+import { DIAGRAMADOR_FONT_FAMILY } from "$lib/export/constants";
+import type {
+	DiagramadorBlock,
+	DiagramadorDocument,
+	DiagramadorFrame,
+	DiagramadorInline,
+	DiagramadorPage,
+	DiagramadorStyle,
+	Len,
+} from "$lib/export/diagramadorTypes";
+import type {
+	IrBlock,
+	IrBox,
+	IrChromeZone,
+	IrDocument,
+	IrInline,
+	IrPage,
+	IrTextStyle,
+} from "./types";
+
+const HEADER_BAND_MM = 10;
+const FOOTER_BAND_MM = 10;
+
+function mm(n: number): string {
+	return `${n}mm`;
+}
+
+function rectTuple(rect: { x: number; y: number; w: number; h: number }): [
+	Len,
+	Len,
+	Len,
+	Len,
+] {
+	return [mm(rect.x), mm(rect.y), mm(rect.w), mm(rect.h)];
+}
+
+function styleFromPartial(
+	style: Partial<IrTextStyle> | undefined,
+): DiagramadorStyle | undefined {
+	if (!style) return undefined;
+	const out: DiagramadorStyle = {};
+	if (style.fontFamily) out.fontFamily = style.fontFamily;
+	if (style.fontSizePt != null) out.fontSize = style.fontSizePt;
+	if (style.fontWeight != null) out.fontWeight = style.fontWeight;
+	if (style.fontStyle) out.fontStyle = style.fontStyle;
+	if (style.lineHeight != null) out.lineHeight = style.lineHeight;
+	if (style.color) out.color = style.color;
+	if (style.underline) out.underline = true;
+	if (style.strikethrough) out.strikethrough = true;
+	return Object.keys(out).length ? out : undefined;
+}
+
+function mapInlines(content: IrInline[]): DiagramadorInline[] {
+	const out: DiagramadorInline[] = [];
+	for (const inline of content) {
+		if (inline.type === "break") {
+			out.push({ type: "text", text: "\n" });
+			continue;
+		}
+		out.push({
+			type: "text",
+			text: inline.text,
+			...(inline.style ? { style: styleFromPartial(inline.style) } : {}),
+		});
+	}
+	return out.length ? out : [{ type: "text", text: "" }];
+}
+
+function mapBlock(block: IrBlock): DiagramadorBlock {
+	const style: DiagramadorStyle = {
+		...styleFromPartial(block.style),
+		...(block.style?.align ? { textAlign: block.style.align } : {}),
+		...(block.style?.spaceAfterPt != null
+			? { spaceAfter: block.style.spaceAfterPt }
+			: {}),
+		...(block.style?.indentLeftPt != null
+			? { indentLeft: block.style.indentLeftPt }
+			: {}),
+	};
+	return {
+		type: "paragraph",
+		content: mapInlines(block.content),
+		...(Object.keys(style).length ? { style } : {}),
+		...(block.marker ? { marker: block.marker } : {}),
+	};
+}
+
+function mapBox(box: IrBox): DiagramadorFrame {
+	if (box.kind === "image") {
+		return {
+			id: box.id,
+			type: "image",
+			src: box.src,
+			rect: rectTuple(box.rect),
+			fit: "contain",
+		};
+	}
+	return {
+		id: box.id,
+		type: "text",
+		rect: rectTuple(box.rect),
+		overflow: box.overflow ?? "clip",
+		blocks: box.blocks.map(mapBlock),
+	};
+}
+
+function chromeFrames(
+	zone: IrChromeZone | undefined,
+	idPrefix: string,
+	y: number,
+	x: number,
+	width: number,
+	bandH: number,
+	fontSizePt: number,
+): DiagramadorFrame[] {
+	if (!zone) return [];
+	const third = width / 3;
+	const slots: {
+		key: "left" | "center" | "right";
+		text?: string;
+		align: DiagramadorStyle["textAlign"];
+	}[] = [
+		{ key: "left", text: zone.left, align: "left" },
+		{ key: "center", text: zone.center, align: "center" },
+		{ key: "right", text: zone.right, align: "right" },
+	];
+	const frames: DiagramadorFrame[] = [];
+	slots.forEach((slot, i) => {
+		const text = slot.text?.trim();
+		if (!text) return;
+		frames.push({
+			id: `${idPrefix}-${slot.key}`,
+			type: "text",
+			rect: [mm(x + i * third), mm(y), mm(third), mm(bandH)],
+			overflow: "clip",
+			blocks: [
+				{
+					type: "paragraph",
+					content: [{ type: "text", text }],
+					style: {
+						fontFamily: DIAGRAMADOR_FONT_FAMILY,
+						fontSize: fontSizePt,
+						textAlign: slot.align,
+					},
+				},
+			],
+		});
+	});
+	return frames;
+}
+
+function lowerPage(page: IrPage, index: number): DiagramadorPage {
+	const pageNum = index + 1;
+	const { left, right, top, bottom } = page.marginMm;
+	const chromeX = left;
+	const chromeW = Math.max(20, page.widthMm - left - right);
+
+	const frames: DiagramadorFrame[] = [
+		...chromeFrames(
+			page.header,
+			`header-${pageNum}`,
+			top,
+			chromeX,
+			chromeW,
+			HEADER_BAND_MM,
+			10,
+		),
+		...page.boxes.map(mapBox),
+		...chromeFrames(
+			page.footer,
+			`footer-${pageNum}`,
+			page.heightMm - bottom - FOOTER_BAND_MM,
+			chromeX,
+			chromeW,
+			FOOTER_BAND_MM,
+			9,
+		),
+	];
+
+	return { frames };
+}
+
+/**
+ * Intermediate representation → diagramador Document JSON shape.
+ * Chrome zones become up to three text frames (L/C/R).
+ */
+export function lowerIrToDiagramador(ir: IrDocument): DiagramadorDocument {
+	return {
+		meta: { title: "Materialize export", language: "pt-BR" },
+		page: { size: "A4", margins: 0 },
+		style: {
+			fontFamily: DIAGRAMADOR_FONT_FAMILY,
+			fontSize: 10.5,
+			lineHeight: 1.45,
+		},
+		pages: ir.pages.map((page, index) => lowerPage(page, index)),
+	};
+}

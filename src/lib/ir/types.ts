@@ -1,7 +1,6 @@
 /**
  * Page intermediate representation (IR) — visual authority for proof preview and PDF.
  * Units: millimeters for page geometry unless noted.
- * Scaffold only; compile/lower land in follow-up work.
  */
 
 export type IrLengthMm = number;
@@ -23,6 +22,8 @@ export type IrTextStyle = {
 	fontStyle?: "normal" | "italic";
 	lineHeight?: number;
 	color?: string;
+	underline?: boolean;
+	strikethrough?: boolean;
 };
 
 /** Inline run — keep close to TipTap marks we care about for print. */
@@ -73,7 +74,13 @@ export type IrChromeZone = {
 	left?: string;
 	center?: string;
 	right?: string;
-	showPageNumber?: boolean;
+};
+
+export type IrMarginMm = {
+	top: IrLengthMm;
+	right: IrLengthMm;
+	bottom: IrLengthMm;
+	left: IrLengthMm;
 };
 
 export type IrPage = {
@@ -81,6 +88,8 @@ export type IrPage = {
 	/** Media box size in mm (A4 = 210×297). */
 	widthMm: IrLengthMm;
 	heightMm: IrLengthMm;
+	/** Resolved page margins — used to place chrome L/C/R frames on lower. */
+	marginMm: IrMarginMm;
 	header?: IrChromeZone;
 	footer?: IrChromeZone;
 	boxes: IrBox[];
@@ -92,3 +101,7 @@ export type IrDocument = {
 	pages: IrPage[];
 	diagnostics?: IrDiagnostic[];
 };
+
+export const IR_SCHEMA_VERSION = 1 as const;
+export const IR_A4_WIDTH_MM = 210;
+export const IR_A4_HEIGHT_MM = 297;
