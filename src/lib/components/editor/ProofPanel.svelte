@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from "svelte";
+	import { onDestroy, untrack } from "svelte";
 	import AlertCircle from "@lucide/svelte/icons/alert-circle";
 	import LoaderCircle from "@lucide/svelte/icons/loader-circle";
 	import { compileToIr, CompileIrError } from "$lib/ir";
@@ -8,16 +8,15 @@
 		ProofRenderError,
 		renderProofPages,
 	} from "$lib/export";
-	import {
-		A4_PREVIEW_HEIGHT_PX,
-		A4_PREVIEW_WIDTH_PX,
-	} from "$lib/editor/types";
+	import ProofPageSheet from "./ProofPageSheet.svelte";
 
 	type ProofStatus = "idle" | "updating" | "stale" | "error" | "ready";
 
 	type ProofPageView = {
 		pageId: string;
-		url: string;
+		bytes: Uint8Array;
+		/** Bumps keyed remount only when page set identity must reset (errors). */
+		generation: number;
 	};
 
 	type Props = {
@@ -38,14 +37,12 @@
 	let errorMessage = $state<string | null>(null);
 	let overflowDiagnostics = $state<IrDiagnostic[]>([]);
 	let proofPages = $state<ProofPageView[]>([]);
+	let sheetGeneration = 0;
 
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let pipelineRun = 0;
 
-	function revokeProofUrls() {
-		for (const page of proofPages) {
-			URL.revokeObjectURL(page.url);
-		}
+	function clearProofPages() {
 		proofPages = [];
 	}
 
@@ -73,6 +70,20 @@
 		return err.message;
 	}
 
+	function commitProofPages(pages: { pageId: string; bytes: Uint8Array }[]) {
+		const previousById = new Map(
+			proofPages.map((page) => [page.pageId, page] as const),
+		);
+		proofPages = pages.map(({ pageId, bytes }) => {
+			const previous = previousById.get(pageId);
+			return {
+				pageId,
+				bytes,
+				generation: previous?.generation ?? sheetGeneration,
+			};
+		});
+	}
+
 	async function runPipeline() {
 		const myRun = ++pipelineRun;
 		status = "updating";
@@ -84,18 +95,13 @@
 			const rendered = await renderProofPages(ir);
 			if (myRun !== pipelineRun) return;
 
-			revokeProofUrls();
-			proofPages = rendered.map((page) => ({
-				pageId: page.pageId,
-				url: URL.createObjectURL(
-					new Blob([new Uint8Array(page.bytes)], { type: "application/pdf" }),
-				),
-			}));
+			commitProofPages(rendered);
 			overflowDiagnostics = diagnostics;
 			status = "ready";
 		} catch (cause) {
 			if (myRun !== pipelineRun) return;
-			revokeProofUrls();
+			sheetGeneration += 1;
+			clearProofPages();
 			overflowDiagnostics = [];
 			if (cause instanceof CompileIrError) {
 				errorMessage = formatCompileError(cause);
@@ -111,30 +117,35 @@
 		}
 	}
 
-	function scheduleUpdate() {
-		if (!open) return;
-
-		if (status === "ready" || status === "error") {
-			status = "stale";
-		} else if (status === "idle") {
-			status = "updating";
+	/**
+	 * Only `open` + `revision` may invalidate this effect.
+	 * Reading/writing `status` here re-ran the effect after every pipeline
+	 * completion (ready/error → stale), cleared the debounce timer, and spun forever.
+	 */
+	$effect(() => {
+		if (!open) {
+			clearTimeout(debounceTimer);
+			untrack(() => {
+				status = "idle";
+				errorMessage = null;
+			});
+			return;
 		}
+
+		void revision;
+
+		untrack(() => {
+			if (status === "ready" || status === "error") {
+				status = "stale";
+			} else if (status === "idle") {
+				status = "updating";
+			}
+		});
 
 		clearTimeout(debounceTimer);
 		debounceTimer = setTimeout(() => {
 			void runPipeline();
 		}, 400);
-	}
-
-	$effect(() => {
-		if (!open) {
-			clearTimeout(debounceTimer);
-			status = "idle";
-			return;
-		}
-
-		void revision;
-		scheduleUpdate();
 
 		return () => {
 			clearTimeout(debounceTimer);
@@ -143,7 +154,7 @@
 
 	onDestroy(() => {
 		clearTimeout(debounceTimer);
-		revokeProofUrls();
+		clearProofPages();
 	});
 
 	const statusLabel = $derived.by(() => {
@@ -225,25 +236,8 @@
 
 		{#if proofPages.length > 0}
 			<div class="flex flex-col items-center">
-				{#each proofPages as page (page.pageId)}
-					<div
-						class="relative mx-auto mb-6 max-w-full"
-						style="width: {A4_PREVIEW_WIDTH_PX}px; height: {A4_PREVIEW_HEIGHT_PX}px;"
-						data-testid="proof-page"
-						data-page-id={page.pageId}
-					>
-						<object
-							data={page.url}
-							type="application/pdf"
-							title="Prova — {page.pageId}"
-							class="size-full bg-white shadow-[0_8px_30px_rgb(0_0_0_/0.12)] ring-1 ring-stone-300"
-						>
-							<p class="p-4 text-sm text-muted-foreground">
-								Não foi possível exibir o PDF embutido. Use Exportar PDF para baixar o
-								arquivo.
-							</p>
-						</object>
-					</div>
+				{#each proofPages as page (page.pageId + ":" + page.generation)}
+					<ProofPageSheet pageId={page.pageId} bytes={page.bytes} />
 				{/each}
 			</div>
 		{:else if status === "updating"}

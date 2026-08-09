@@ -8,6 +8,7 @@ A autoridade visual é a **representação intermediária** (`$lib/ir`). Este m�
 - `diagramadorClient` (`beginDiagramadorJob`, `reloadDiagramadorFonts`, `renderDiagramadorPdf`, …)
 - `job` — fila/mutex; cada job faz `clearResources` + re-fontes
 - `exportDocumentPdf` / `renderProofPages` — compile→lower→PDF (prova = um PDF por `IrPage`)
+- `paintPdfPage` — rasteriza PDF → canvas via PDF.js (prova sem flash). Worker em `static/pdfjs/` (`scripts/sync-pdfjs-worker.sh`). A rota do editor usa `ssr = false`.
 - `measure` / `imageSize` / `units` / `constants`
 
 O spike TipTap→Document direto permanece só na branch `explore/pdf-export-fidelity`.
