@@ -39,3 +39,4 @@
 - [x] 6.3 Verificar prova no browser com demo padrão
 - [x] 6.4 Colunas geométricas (`columnLayout` / `asideLayout`) na IR
 - [x] 6.5 Cache de imagem por URL no job de prova/export
+- [x] 6.6 Chrome pedagógico (fill/border/radius) callout + activity na IR→PDF

@@ -23,14 +23,15 @@ TipTap JSON (edição / IA)
 
 - `schemaVersion: 1`
 - Páginas A4 (`210×297` mm) com `marginMm`, `header`/`footer` (strings L/C/R já resolvidas), `boxes[]`, `diagnostics?`
-- Caixas discriminadas por `kind`: `text` (blocks + rect mm) ou `image` (`src` + rect mm)
+- Caixas discriminadas por `kind`: `text` (blocks + rect mm, `chrome?`) ou `image` (`src` + rect mm)
+- `IrBoxChrome`: `fill`, `radiusMm`, `paddingMm`, `border` (lados parciais) — chrome no mesmo frame de texto no diagramador
 - Overflow da mancha: clip + diagnostic `code: "overflow"` (sem stretch silencioso fora do media box)
 
 ## Compile MVP
 
 - Colunas geométricas: `columnLayout` e `asideLayout` viram segmentos lado a lado (mesmo `y`); cada coluna empilha com `stackFlowAtoms`; altura da linha = max das colunas. Layout aninhado dentro de coluna → `CompileIrError`.
 - Conteúdo: `heading`, `paragraph`, `callout`, `figure`, `activityBlock`, `bulletList`, `orderedList` (+ marks bold/italic/strike/underline)
-- Figuras viram caixa `image`; callout perde wash/cores (`diagnostic code: "degraded"`)
+- Figuras viram caixa `image`; callout e activity viram painel (`FlowAtom panel`) com `IrBoxChrome` mapeado de `blockStyle/irChrome` (fill + border no frame de texto)
 - Freeform: `freeformBlock` text|image com rect TipTap (px → mm via `A4_WIDTH_PX` / `A4_WIDTH_MM`)
 - Qualquer outro tipo → `CompileIrError` nomeando o tipo
 

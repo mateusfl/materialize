@@ -7,6 +7,7 @@ import {
 	paragraphBlock,
 	rectMm,
 } from "./factories";
+import { calloutChrome } from "./blockChrome";
 import { lowerIrToDiagramador } from "./lower";
 
 describe("lowerIrToDiagramador", () => {
@@ -68,6 +69,37 @@ describe("lowerIrToDiagramador", () => {
 			if (block?.type === "paragraph" && Array.isArray(block.content)) {
 				expect(block.content[0]?.text).toBe("Esq");
 			}
+		}
+	});
+
+	test("maps text box chrome to frame fill and border", () => {
+		const chrome = calloutChrome("conceituacao");
+		const ir = createIrDocument({
+			pages: [
+				createIrPage({
+					id: "page-1",
+					boxes: [
+						createTextBox({
+							id: "panel-1",
+							rect: rectMm(5, 20, 180, 40),
+							blocks: [paragraphBlock("Callout")],
+							chrome,
+							overflow: "clip",
+						}),
+					],
+				}),
+			],
+		});
+
+		const doc = lowerIrToDiagramador(ir);
+		const frame = doc.pages[0]!.frames.find((f) => f.id === "panel-1");
+		expect(frame?.type).toBe("text");
+		if (frame?.type === "text") {
+			expect(frame.fill).toBe("#f0fdf4");
+			expect(frame.border?.color).toBe("#16a34a");
+			expect(frame.border?.sides?.left).toBe(true);
+			expect(frame.border?.width).toBe(`${chrome.border!.widthMm}mm`);
+			expect(frame.radius).toBe(`${chrome.radiusMm}mm`);
 		}
 	});
 });

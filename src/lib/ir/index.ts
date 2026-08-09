@@ -1,6 +1,7 @@
 export type {
 	IrBlock,
 	IrBox,
+	IrBoxChrome,
 	IrChromeZone,
 	IrDiagnostic,
 	IrDiagnosticLevel,
@@ -37,4 +38,5 @@ export {
 } from "./factories";
 
 export { compileToIr } from "./compile";
+export { activityChrome, calloutChrome } from "./blockChrome";
 export { lowerIrToDiagramador } from "./lower";

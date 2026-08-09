@@ -18,6 +18,7 @@ import { columnGapMm, resolvePageSettings } from "$lib/editor/utils/pageLayout";
 import { DIAGRAMADOR_FONT_FAMILY } from "$lib/export/constants";
 import { pxToPt } from "$lib/export/units";
 import { CompileIrError } from "./errors";
+import { activityChrome, calloutChrome } from "./blockChrome";
 import {
 	createDiagnostic,
 	createImageBox,
@@ -32,6 +33,7 @@ import {
 	IR_A4_WIDTH_MM,
 	type IrBlock,
 	type IrBox,
+	type IrBoxChrome,
 	type IrChromeZone,
 	type IrDiagnostic,
 	type IrDocument,
@@ -55,7 +57,12 @@ type TipTapNode = JSONContent & {
 
 type FlowAtom =
 	| { kind: "block"; block: IrBlock }
-	| { kind: "image"; src: string; alt?: string; caption?: IrBlock };
+	| { kind: "image"; src: string; alt?: string; caption?: IrBlock }
+	| {
+			kind: "panel";
+			chrome: IrBoxChrome;
+			children: Array<Extract<FlowAtom, { kind: "block" }>>;
+	  };
 
 type FlowSegment =
 	| { kind: "flow"; atoms: FlowAtom[] }
@@ -341,6 +348,23 @@ function collectListItemAtoms(
 	}
 }
 
+function panelChildrenFromAtoms(
+	atoms: FlowAtom[],
+	context: string,
+): Array<Extract<FlowAtom, { kind: "block" }>> {
+	const children: Array<Extract<FlowAtom, { kind: "block" }>> = [];
+	for (const atom of atoms) {
+		if (atom.kind !== "block") {
+			throw new CompileIrError(
+				context,
+				`Painel pedagógico não suporta ${atom.kind} no v1`,
+			);
+		}
+		children.push(atom);
+	}
+	return children;
+}
+
 function collectFlowAtoms(
 	nodes: TipTapNode[] | undefined,
 	typography: TypographyScale,
@@ -373,18 +397,20 @@ function collectFlowAtoms(
 			const variant = isCalloutVariant(node.attrs?.variant)
 				? node.attrs.variant
 				: "conceituacao";
+			const children: Array<Extract<FlowAtom, { kind: "block" }>> = [
+				{
+					kind: "block",
+					block: calloutLabelBlock(CALLOUT_LABELS[variant], typography),
+				},
+			];
+			const inner: FlowAtom[] = [];
+			collectFlowAtoms(node.content, typography, inner, diagnostics);
+			children.push(...panelChildrenFromAtoms(inner, "callout"));
 			out.push({
-				kind: "block",
-				block: calloutLabelBlock(CALLOUT_LABELS[variant], typography),
+				kind: "panel",
+				chrome: calloutChrome(variant),
+				children,
 			});
-			collectFlowAtoms(node.content, typography, out, diagnostics);
-			diagnostics.push(
-				createDiagnostic(
-					"warning",
-					"degraded",
-					"Callout: estilo visual (wash/cores) não preservado na IR",
-				),
-			);
 			continue;
 		}
 		if (type === "figure") {
@@ -423,11 +449,12 @@ function collectFlowAtoms(
 				typeof attrs.title === "string" && attrs.title.trim()
 					? attrs.title.trim()
 					: "Agora é com você";
-			out.push({
-				kind: "block",
-				block: activityTitleBlock(title, typography),
-			});
-			collectFlowAtoms(node.content, typography, out, diagnostics);
+			const children: Array<Extract<FlowAtom, { kind: "block" }>> = [
+				{ kind: "block", block: activityTitleBlock(title, typography) },
+			];
+			const inner: FlowAtom[] = [];
+			collectFlowAtoms(node.content, typography, inner, diagnostics);
+			children.push(...panelChildrenFromAtoms(inner, "activityBlock"));
 			const items = Array.isArray(attrs.items)
 				? (attrs.items as ActivityItem[])
 				: [];
@@ -436,7 +463,7 @@ function collectFlowAtoms(
 				const label =
 					typeof item.label === "string" ? item.label.trim() : "";
 				if (!label) continue;
-				out.push({
+				children.push({
 					kind: "block",
 					block: activityItemBlock(label, `${i + 1}.`, typography),
 				});
@@ -445,9 +472,14 @@ function collectFlowAtoms(
 						? Math.min(item.lines, 1)
 						: 0;
 				for (let j = 0; j < lines; j++) {
-					out.push({ kind: "block", block: blankLineBlock(typography) });
+					children.push({ kind: "block", block: blankLineBlock(typography) });
 				}
 			}
+			out.push({
+				kind: "panel",
+				chrome: activityChrome(),
+				children,
+			});
 			continue;
 		}
 		if (type === "bulletList") {
@@ -651,6 +683,43 @@ function stackFlowAtoms(
 					}),
 				);
 				y += height + BOX_GAP_MM;
+			}
+			continue;
+		}
+
+		if (atom.kind === "panel") {
+			const pad = atom.chrome.paddingMm ?? {
+				top: 0,
+				right: 0,
+				bottom: 0,
+				left: 0,
+			};
+			const innerW = Math.max(1, band.w - pad.left - pad.right);
+			const blocks = atom.children.map((child) => child.block);
+			const estimate = estimateBlocksMm(blocks, innerW);
+			const outerH = Math.min(estimate + pad.top + pad.bottom, remaining);
+			const id = nextIrBoxId("flow");
+			boxes.push(
+				createTextBox({
+					id,
+					rect: { x: band.x, y, w: band.w, h: outerH },
+					blocks,
+					chrome: atom.chrome,
+					overflow: "clip",
+				}),
+			);
+			y += outerH + BOX_GAP_MM;
+			i += 1;
+			if (outerH < estimate + pad.top + pad.bottom) {
+				diagnostics.push(
+					createDiagnostic(
+						"warning",
+						"overflow",
+						"Conteúdo ultrapassa a mancha da página",
+						id,
+					),
+				);
+				break;
 			}
 			continue;
 		}

@@ -55,7 +55,24 @@ export type DiagramadorBlock =
 	| DiagramadorRule
 	| DiagramadorSpacer;
 
-export type DiagramadorTextFrame = {
+export type DiagramadorFrameBorder = {
+	width: Len;
+	color: string;
+	style?: "solid" | "dashed" | "dotted";
+	sides?: { top?: boolean; right?: boolean; bottom?: boolean; left?: boolean };
+};
+
+export type DiagramadorFrameChrome = {
+	fill?: string;
+	radius?: Len;
+	padding?:
+		| Len
+		| [Len, Len, Len, Len]
+		| { top?: Len; right?: Len; bottom?: Len; left?: Len };
+	border?: DiagramadorFrameBorder;
+};
+
+export type DiagramadorTextFrame = DiagramadorFrameChrome & {
 	id?: string;
 	type: "text";
 	rect: [Len, Len, Len, Len];
@@ -74,13 +91,11 @@ export type DiagramadorImageFrame = {
 	fit?: "contain" | "cover" | "stretch" | "none";
 };
 
-export type DiagramadorShapeFrame = {
+export type DiagramadorShapeFrame = DiagramadorFrameChrome & {
 	id?: string;
 	type: "shape";
 	shape?: "rect";
 	rect: [Len, Len, Len, Len];
-	fill?: string;
-	radius?: Len;
 };
 
 export type DiagramadorFrame =

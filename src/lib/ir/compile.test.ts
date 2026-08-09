@@ -242,31 +242,36 @@ describe("compileToIr flow", () => {
 		expect(Math.abs(leftHeading!.rect.y - image!.rect.y)).toBeLessThan(1);
 	});
 
-	test("compiles callout with degraded diagnostic", () => {
+	test("compiles callout with chrome on text box", () => {
 		const ir = compileToIr(
 			flowDoc([
 				{
 					type: "callout",
-					attrs: { variant: "dica" },
+					attrs: { variant: "conceituacao" },
 					content: [
 						{
 							type: "paragraph",
-							content: [{ type: "text", text: "Dica pedagógica" }],
+							content: [{ type: "text", text: "Conceito pedagógico" }],
 						},
 					],
 				},
 			]),
 		);
 		const page = ir.pages[0]!;
-		const texts = page.boxes
-			.filter((b) => b.kind === "text")
-			.flatMap((b) => (b.kind === "text" ? b.blocks : []))
-			.flatMap((b) => b.content)
-			.filter((i) => i.type === "text")
-			.map((i) => (i.type === "text" ? i.text : ""));
-		expect(texts.join("")).toContain("Dica");
-		expect(texts.join("")).toContain("Dica pedagógica");
-		expect(page.diagnostics?.some((d) => d.code === "degraded")).toBe(true);
+		const panelBox = page.boxes.find(
+			(b) => b.kind === "text" && b.chrome?.fill === "#f0fdf4",
+		);
+		expect(panelBox?.kind).toBe("text");
+		if (panelBox?.kind === "text") {
+			expect(panelBox.chrome?.border?.sides).toEqual({ left: true });
+			const texts = panelBox.blocks
+				.flatMap((b) => b.content)
+				.filter((i) => i.type === "text")
+				.map((i) => (i.type === "text" ? i.text : ""));
+			expect(texts.join("")).toContain("Conceituação");
+			expect(texts.join("")).toContain("Conceito pedagógico");
+		}
+		expect(page.diagnostics?.some((d) => d.code === "degraded")).toBeFalsy();
 	});
 
 	test("compiles figure with image box and caption", () => {
@@ -294,7 +299,7 @@ describe("compileToIr flow", () => {
 		expect(caption).toBeDefined();
 	});
 
-	test("compiles activityBlock with numbered items", () => {
+	test("compiles activityBlock with numbered items and chrome", () => {
 		const ir = compileToIr(
 			flowDoc([
 				{
@@ -315,9 +320,15 @@ describe("compileToIr flow", () => {
 				},
 			]),
 		);
-		const blocks = ir.pages[0]!.boxes
-			.filter((b) => b.kind === "text")
-			.flatMap((b) => (b.kind === "text" ? b.blocks : []));
+		const activityBox = ir.pages[0]!.boxes.find(
+			(b) =>
+				b.kind === "text" &&
+				b.chrome?.border?.sides?.top === true &&
+				b.chrome?.border?.sides?.right === true,
+		);
+		expect(activityBox?.kind).toBe("text");
+		const blocks =
+			activityBox?.kind === "text" ? activityBox.blocks : [];
 		const titled = blocks.find((b) =>
 			b.content.some((i) => i.type === "text" && i.text === "Pratique"),
 		);

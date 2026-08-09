@@ -50,6 +50,7 @@ export function createTextBox(
 		kind: "text",
 		rect: { ...partial.rect },
 		blocks: partial.blocks,
+		...(partial.chrome ? { chrome: partial.chrome } : {}),
 		...(partial.overflow ? { overflow: partial.overflow } : {}),
 	};
 }
@@ -63,6 +64,7 @@ export function createImageBox(
 		rect: { ...partial.rect },
 		src: partial.src,
 		...(partial.alt !== undefined ? { alt: partial.alt } : {}),
+		...(partial.chrome ? { chrome: partial.chrome } : {}),
 	};
 }
 

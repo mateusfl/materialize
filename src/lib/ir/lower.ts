@@ -6,11 +6,13 @@ import type {
 	DiagramadorInline,
 	DiagramadorPage,
 	DiagramadorStyle,
+	DiagramadorTextFrame,
 	Len,
 } from "$lib/export/diagramadorTypes";
 import type {
 	IrBlock,
 	IrBox,
+	IrBoxChrome,
 	IrChromeZone,
 	IrDocument,
 	IrInline,
@@ -85,6 +87,35 @@ function mapBlock(block: IrBlock): DiagramadorBlock {
 	};
 }
 
+function mapChrome(
+	chrome: IrBoxChrome,
+): Pick<DiagramadorTextFrame, "fill" | "radius" | "padding" | "border"> {
+	const out: Pick<
+		DiagramadorTextFrame,
+		"fill" | "radius" | "padding" | "border"
+	> = {};
+	if (chrome.fill) out.fill = chrome.fill;
+	if (chrome.radiusMm != null) out.radius = mm(chrome.radiusMm);
+	if (chrome.paddingMm) {
+		const p = chrome.paddingMm;
+		out.padding = {
+			top: mm(p.top),
+			right: mm(p.right),
+			bottom: mm(p.bottom),
+			left: mm(p.left),
+		};
+	}
+	if (chrome.border) {
+		out.border = {
+			width: mm(chrome.border.widthMm),
+			color: chrome.border.color,
+			...(chrome.border.style ? { style: chrome.border.style } : {}),
+			...(chrome.border.sides ? { sides: { ...chrome.border.sides } } : {}),
+		};
+	}
+	return out;
+}
+
 function mapBox(box: IrBox): DiagramadorFrame {
 	if (box.kind === "image") {
 		return {
@@ -101,6 +132,7 @@ function mapBox(box: IrBox): DiagramadorFrame {
 		rect: rectTuple(box.rect),
 		overflow: box.overflow ?? "clip",
 		blocks: box.blocks.map(mapBlock),
+		...(box.chrome ? mapChrome(box.chrome) : {}),
 	};
 }
 

@@ -51,11 +51,25 @@ export type IrRectMm = {
 	h: IrLengthMm;
 };
 
+/** Fill, border, radius, padding on a text/image frame (diagramador paints on the frame). */
+export type IrBoxChrome = {
+	fill?: string;
+	radiusMm?: number;
+	paddingMm?: { top: number; right: number; bottom: number; left: number };
+	border?: {
+		widthMm: number;
+		color: string;
+		style?: "solid" | "dashed" | "dotted";
+		sides?: { top?: boolean; right?: boolean; bottom?: boolean; left?: boolean };
+	};
+};
+
 export type IrTextBox = {
 	id: string;
 	kind: "text";
 	rect: IrRectMm;
 	blocks: IrBlock[];
+	chrome?: IrBoxChrome;
 	overflow?: "clip" | "visible";
 };
 
@@ -66,6 +80,7 @@ export type IrImageBox = {
 	/** Resource key after register, or unresolved src for the loader. */
 	src: string;
 	alt?: string;
+	chrome?: IrBoxChrome;
 };
 
 export type IrBox = IrTextBox | IrImageBox;
