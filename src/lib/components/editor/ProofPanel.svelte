@@ -15,7 +15,6 @@
 	type ProofPageView = {
 		pageId: string;
 		bytes: Uint8Array;
-		/** Bumps keyed remount only when page set identity must reset (errors). */
 		generation: number;
 	};
 
@@ -117,11 +116,7 @@
 		}
 	}
 
-	/**
-	 * Only `open` + `revision` may invalidate this effect.
-	 * Reading/writing `status` here re-ran the effect after every pipeline
-	 * completion (ready/error → stale), cleared the debounce timer, and spun forever.
-	 */
+	/** Only track `open` + `revision` — reading `status` here caused an infinite stale loop. */
 	$effect(() => {
 		if (!open) {
 			clearTimeout(debounceTimer);

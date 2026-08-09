@@ -1,11 +1,3 @@
-/**
- * Rasterize a single-page PDF into a visible canvas without clearing it first.
- *
- * Native `<object>`/`<iframe>` PDF plugins always flash on URL swap. PDF.js
- * paints offscreen; we `drawImage` onto the visible canvas only when ready.
- *
- * Loaded only from the editor route (`ssr = false`) / client prova UI.
- */
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
@@ -26,11 +18,7 @@ export type PaintPdfPageOptions = {
 	signal?: AbortSignal;
 };
 
-/**
- * Paint page 1 of `bytes` onto `target` without blanking the previous frame.
- * Resizes the backing store only when dimensions change, and only after the
- * offscreen buffer is ready (then copies in one drawImage).
- */
+/** Paint page 1 of `bytes` onto `target` without clearing the previous frame first. */
 export async function paintPdfPage(
 	bytes: Uint8Array,
 	target: HTMLCanvasElement,
