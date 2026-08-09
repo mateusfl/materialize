@@ -40,10 +40,12 @@
 	<h2>Prova lado a lado</h2>
 	<p>
 		UX desejada: à esquerda, edição interativa; à direita, prova de impressão
-		(IR → DisplayList/PDF), com rótulos claros (“Edição” vs “Prova”). Divergências
-		e overflow aparecem na prova com diagnostics — não como PDF “quase certo”
-		sem aviso. O miolo CSS não precisa ser substituído no dia 1; a prova valida a
-		arquitetura enquanto a edição continua rica.
+		(IR → PDF por página), com rótulos claros (“Edição” vs “Prova”). Cada
+		<code>IrPage</code> aparece como uma folha A4 empilhada — o mesmo pipeline
+		que gera o PDF final, uma folha por página, não um preview CSS da mancha.
+		Divergências e overflow aparecem na prova com diagnostics — não como PDF
+		“quase certo” sem aviso. O miolo CSS não precisa ser substituído no dia 1;
+		a prova valida a arquitetura enquanto a edição continua rica.
 	</p>
 
 	<h2>O que reaproveitamos do spike</h2>
