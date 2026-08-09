@@ -354,6 +354,64 @@
 		outline-offset: 2px;
 		border-radius: 0.25rem;
 	}
+
+	/* Manual técnico — prosa de leitura (docs route) */
+	.docs-prose {
+		@apply max-w-none text-base leading-relaxed text-muted-foreground;
+	}
+
+	.docs-prose .lead {
+		@apply text-lg leading-relaxed text-foreground/80;
+	}
+
+	.docs-prose h2 {
+		@apply mt-10 mb-4 font-heading text-xl font-semibold tracking-tight text-foreground first:mt-0;
+	}
+
+	.docs-prose h3 {
+		@apply mt-6 mb-2 font-heading text-base font-semibold tracking-tight text-foreground;
+	}
+
+	.docs-prose p {
+		@apply my-4;
+	}
+
+	.docs-prose ul,
+	.docs-prose ol {
+		@apply my-4 pl-6;
+	}
+
+	.docs-prose ul {
+		@apply list-disc;
+	}
+
+	.docs-prose ol {
+		@apply list-decimal;
+	}
+
+	.docs-prose li {
+		@apply my-1.5;
+	}
+
+	.docs-prose strong {
+		@apply font-medium text-foreground;
+	}
+
+	.docs-prose a {
+		@apply text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline;
+	}
+
+	.docs-prose code {
+		@apply rounded-md bg-muted px-1.5 py-0.5 text-sm font-normal text-foreground;
+	}
+
+	.docs-prose pre {
+		@apply my-4 overflow-x-auto rounded-md bg-muted p-4 text-sm text-foreground;
+	}
+
+	.docs-prose pre code {
+		@apply bg-transparent p-0;
+	}
 }
 
 :root {

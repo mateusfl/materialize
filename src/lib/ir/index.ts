@@ -1,0 +1,16 @@
+export type {
+	IrBlock,
+	IrBox,
+	IrChromeZone,
+	IrDiagnostic,
+	IrDiagnosticLevel,
+	IrDocument,
+	IrImageBox,
+	IrInline,
+	IrLengthMm,
+	IrPage,
+	IrParagraph,
+	IrRectMm,
+	IrTextBox,
+	IrTextStyle,
+} from "./types";

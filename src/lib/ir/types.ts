@@ -1,0 +1,94 @@
+/**
+ * Page IR — visual authority for proof preview and PDF.
+ * Units: millimeters for page geometry unless noted.
+ * Scaffold only; compile/lower land in follow-up work.
+ */
+
+export type IrLengthMm = number;
+
+export type IrDiagnosticLevel = "info" | "warning" | "error";
+
+export type IrDiagnostic = {
+	level: IrDiagnosticLevel;
+	code: string;
+	message: string;
+	/** Optional stable id of the box or page region. */
+	targetId?: string;
+};
+
+export type IrTextStyle = {
+	fontFamily: string;
+	fontSizePt: number;
+	fontWeight: number;
+	fontStyle?: "normal" | "italic";
+	lineHeight?: number;
+	color?: string;
+};
+
+/** Inline run — keep close to TipTap marks we care about for print. */
+export type IrInline =
+	| { type: "text"; text: string; style?: Partial<IrTextStyle> }
+	| { type: "break" };
+
+export type IrParagraph = {
+	type: "paragraph";
+	content: IrInline[];
+	style?: Partial<IrTextStyle> & {
+		align?: "left" | "center" | "right" | "justify";
+		spaceAfterPt?: number;
+		indentLeftPt?: number;
+	};
+	marker?: { text: string; hanging?: boolean };
+};
+
+export type IrBlock = IrParagraph;
+
+export type IrRectMm = {
+	x: IrLengthMm;
+	y: IrLengthMm;
+	w: IrLengthMm;
+	h: IrLengthMm;
+};
+
+export type IrTextBox = {
+	id: string;
+	kind: "text";
+	rect: IrRectMm;
+	blocks: IrBlock[];
+	overflow?: "clip" | "visible";
+};
+
+export type IrImageBox = {
+	id: string;
+	kind: "image";
+	rect: IrRectMm;
+	/** Resource key after register, or unresolved src for the loader. */
+	src: string;
+	alt?: string;
+};
+
+export type IrBox = IrTextBox | IrImageBox;
+
+export type IrChromeZone = {
+	left?: string;
+	center?: string;
+	right?: string;
+	showPageNumber?: boolean;
+};
+
+export type IrPage = {
+	id: string;
+	/** Media box size in mm (A4 = 210×297). */
+	widthMm: IrLengthMm;
+	heightMm: IrLengthMm;
+	header?: IrChromeZone;
+	footer?: IrChromeZone;
+	boxes: IrBox[];
+	diagnostics?: IrDiagnostic[];
+};
+
+export type IrDocument = {
+	schemaVersion: 1;
+	pages: IrPage[];
+	diagnostics?: IrDiagnostic[];
+};

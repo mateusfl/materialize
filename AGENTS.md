@@ -12,8 +12,13 @@
 | `src/lib/components/ui/` | shadcn-svelte primitives (`Button`, `Input`, `Select`, …) |
 | `src/lib/components/editor/` | Editor application shell (TipTap layout, sidebar, JSON panel) |
 | `src/lib/editor/` | TipTap domain: nodes, extensions, utils, drag-handle |
+| `src/lib/docs/` | Manual técnico (capítulos servidos em `/docs`) |
+| `src/lib/ir/` | Page IR — autoridade visual (prova + PDF) |
+| `src/lib/export/` | Cliente diagramador WASM + medida/imagem (render a partir da IR) |
 | `src/routes/layout.css` | Global theme tokens + ProseMirror structural CSS |
+| `src/routes/docs/` | Rota do manual técnico |
 | `openspec/` | OpenSpec changes and specs |
+| `search/` | Notas de pesquisa (fundamentam decisões) |
 
 **Conventions**
 
@@ -21,6 +26,7 @@
 - Keep TipTap logic in `$lib/editor`; keep reusable UI in `$lib/components`.
 - Do not rewrite `blockDragHandle.ts` as Svelte unless there is a clear need (TipTap DragHandle requires native DOM).
 - Docs/specs in Brazilian Portuguese; code and identifiers in English.
+- Manual técnico humano em `/docs` — atualize os capítulos em `$lib/docs` quando a arquitetura mudar.
 
 ---
 

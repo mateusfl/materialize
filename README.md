@@ -2,6 +2,10 @@
 
 Editor de materiais didáticos com páginas A4, blocos pedagógicos e diagramação multi-coluna. Construído com TipTap sobre SvelteKit.
 
+## Manual técnico
+
+Há um **manual** em `/docs` (no servidor de desenvolvimento: [http://localhost:5173/docs](http://localhost:5173/docs)) com capítulos sobre o modelo mental do produto, o JSON TipTap, o shell do editor, modos de página, blocos e layouts, tipografia, a Page IR / prova / PDF e o papel de `search/` / OpenSpec.
+
 ## Stack
 
 - **SvelteKit 2** + **Svelte 5** (runes)
@@ -33,12 +37,17 @@ src/
 │   ├── components/
 │   │   ├── ui/          # primitivos shadcn-svelte (Button, Input, Select, …)
 │   │   └── editor/      # shell da aplicação (TipTap, sidebar, painel JSON)
+│   ├── docs/            # catálogo e conteúdo do manual (/docs)
 │   ├── editor/          # domínio TipTap (nodes, extensions, utils, drag-handle)
+│   ├── ir/              # Page IR (autoridade visual: prova + PDF)
+│   ├── export/          # cliente diagramador WASM (render)
 │   └── utils.ts         # utilitário cn() e tipos auxiliares do shadcn
 ├── routes/
 │   ├── +page.svelte     # entrada do editor
+│   ├── docs/            # rota do manual técnico
 │   └── layout.css       # tema global + CSS estrutural do ProseMirror
 openspec/                # specs e changes (workflow OpenSpec)
+search/                  # notas de pesquisa que fundamentam decisões
 ```
 
 ### Convenções
@@ -48,6 +57,9 @@ openspec/                # specs e changes (workflow OpenSpec)
 | `$lib/components/ui` | Componentes shadcn instalados via CLI |
 | `$lib/components/editor` | UI do editor (não é domínio TipTap) |
 | `$lib/editor` | Extensões, nodes, plugins e lógica do documento |
+| `$lib/docs` | Capítulos do manual servido em `/docs` |
+| `$lib/ir` | Representação intermediária da página (prova + PDF) |
+| `$lib/export` | Cliente WASM do diagramador e utilitários de render |
 
 ## Adicionar componente UI
 
@@ -67,6 +79,7 @@ Configuração em [`components.json`](components.json).
 - Bubble menu de formatação (negrito, itálico, tachado, código)
 - Indicador de overflow (highlight âmbar, sem reflow automático)
 - Painel JSON lateral com toggle
+- **IR / prova / PDF em construção** — autoridade visual via Page IR (`$lib/ir`); render WASM em `$lib/export`; ver `/docs/exportacao-pdf`. Spike do adaptador TipTap→diagramador permanece em `explore/pdf-export-fidelity`.
 
 ## Licença
 

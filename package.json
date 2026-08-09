@@ -14,7 +14,9 @@
 		"test:e2e:ci": "CI=1 playwright test",
 		"test:e2e:iter": "PW_WEB_SERVER=dev PW_REUSE=1 playwright test",
 		"test:e2e:install": "playwright install chromium",
-		"test": "bun run test:e2e"
+		"test": "bun run test:e2e",
+		"export:wasm": "bash scripts/refresh-diagramador-wasm.sh",
+		"test:unit": "bun test src"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.5",
