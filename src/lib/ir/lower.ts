@@ -10,6 +10,7 @@ import type {
 	Len,
 } from "$lib/export/diagramadorTypes";
 import { mmToPt } from "$lib/export/units";
+import { borderSides } from "./blockChrome";
 import type {
 	IrBlock,
 	IrBox,
@@ -111,13 +112,23 @@ function mapChrome(
 			width: mm(chrome.border.widthMm),
 			color: chrome.border.color,
 			...(chrome.border.style ? { style: chrome.border.style } : {}),
-			...(chrome.border.sides ? { sides: { ...chrome.border.sides } } : {}),
+			// Always emit all four — diagramador defaults omitted sides to true.
+			sides: borderSides(chrome.border.sides ?? {}),
 		};
 	}
 	return out;
 }
 
 function mapBox(box: IrBox): DiagramadorFrame {
+	if (box.kind === "shape") {
+		return {
+			id: box.id,
+			type: "shape",
+			shape: "rect",
+			rect: rectTuple(box.rect),
+			...mapChrome(box.chrome),
+		};
+	}
 	if (box.kind === "image") {
 		return {
 			id: box.id,

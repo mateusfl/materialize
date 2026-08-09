@@ -23,8 +23,10 @@ TipTap JSON (edição / IA)
 
 - `schemaVersion: 1`
 - Páginas A4 (`210×297` mm) com `marginMm`, `header`/`footer` (strings L/C/R já resolvidas), `boxes[]`, `diagnostics?`
-- Caixas discriminadas por `kind`: `text` (blocks + rect mm, `chrome?`) ou `image` (`src` + rect mm)
-- `IrBoxChrome`: `fill`, `radiusMm`, `paddingMm`, `border` (lados parciais) — chrome no mesmo frame de texto no diagramador
+- Caixas discriminadas por `kind`: `text` (blocks + rect mm, `chrome?`), `image` (`src` + rect mm) ou `shape` (wash de coluna, ex. aside)
+- `IrBoxChrome`: `fill`, `radiusMm`, `paddingMm`, `border` — `sides` sempre com os quatro bools (o WASM defaulta omitidos para `true`)
+- Callout/activity: chrome a partir de `attrs.className` (fallback preset); título custom de `attrs.title`
+- Lateral (`aside`): shape atrás da coluna com wash lilás + borda superior (espelha `.editor-aside-cell`)
 - Overflow da mancha: clip + diagnostic `code: "overflow"` (sem stretch silencioso fora do media box)
 
 ## Compile MVP

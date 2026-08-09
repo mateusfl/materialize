@@ -98,7 +98,12 @@ describe("lowerIrToDiagramador", () => {
 		if (frame?.type === "text") {
 			expect(frame.fill).toBe("#f0fdf4");
 			expect(frame.border?.color).toBe("#16a34a");
-			expect(frame.border?.sides?.left).toBe(true);
+			expect(frame.border?.sides).toEqual({
+				top: false,
+				right: false,
+				bottom: false,
+				left: true,
+			});
 			expect(frame.border?.width).toBe(`${chrome.border!.widthMm}mm`);
 			expect(frame.radius).toBeCloseTo(mmToPt(chrome.radiusMm!));
 		}

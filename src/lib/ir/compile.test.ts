@@ -221,6 +221,20 @@ describe("compileToIr flow", () => {
 		expect(main).toBeDefined();
 		expect(aside!.rect.x).toBeLessThan(main!.rect.x);
 		expect(main!.rect.w).toBeGreaterThan(aside!.rect.w * 2);
+		const shell = ir.pages[0]!.boxes.find(
+			(b) => b.kind === "shape" && b.chrome.fill === "#faf5ff",
+		);
+		expect(shell?.kind).toBe("shape");
+		if (shell?.kind === "shape") {
+			expect(shell.chrome.border?.sides).toEqual({
+				top: true,
+				right: false,
+				bottom: false,
+				left: false,
+			});
+			expect(shell.rect.x).toBeLessThanOrEqual(aside!.rect.x);
+			expect(shell.rect.w).toBeGreaterThanOrEqual(aside!.rect.w);
+		}
 	});
 
 	test("demoContent page-1 has side-by-side columns", () => {
@@ -263,7 +277,12 @@ describe("compileToIr flow", () => {
 		);
 		expect(panelBox?.kind).toBe("text");
 		if (panelBox?.kind === "text") {
-			expect(panelBox.chrome?.border?.sides).toEqual({ left: true });
+			expect(panelBox.chrome?.border?.sides).toEqual({
+				top: false,
+				right: false,
+				bottom: false,
+				left: true,
+			});
 			const texts = panelBox.blocks
 				.flatMap((b) => b.content)
 				.filter((i) => i.type === "text")
@@ -272,6 +291,46 @@ describe("compileToIr flow", () => {
 			expect(texts.join("")).toContain("Conceito pedagógico");
 		}
 		expect(page.diagnostics?.some((d) => d.code === "degraded")).toBeFalsy();
+	});
+
+	test("callout uses custom title and className chrome", () => {
+		const ir = compileToIr(
+			flowDoc([
+				{
+					type: "callout",
+					attrs: {
+						variant: "atencao",
+						title: "CUIDADO COM ESTA CONFUSÃO",
+						className:
+							"bg-amber-50 border-4 border-orange-500 rounded-full pt-3 pr-4 pb-3 pl-4",
+					},
+					content: [
+						{
+							type: "paragraph",
+							content: [{ type: "text", text: "Corpo" }],
+						},
+					],
+				},
+			]),
+		);
+		const panel = ir.pages[0]!.boxes.find(
+			(b) => b.kind === "text" && b.chrome?.fill === "#fffbeb",
+		);
+		expect(panel?.kind).toBe("text");
+		if (panel?.kind === "text") {
+			const texts = panel.blocks
+				.flatMap((b) => b.content)
+				.filter((i) => i.type === "text")
+				.map((i) => (i.type === "text" ? i.text : ""));
+			expect(texts[0]).toBe("CUIDADO COM ESTA CONFUSÃO");
+			expect(panel.chrome?.border?.sides).toEqual({
+				top: true,
+				right: true,
+				bottom: true,
+				left: true,
+			});
+			expect(panel.chrome?.radiusMm).toBeGreaterThan(100);
+		}
 	});
 
 	test("compiles figure with image box and caption", () => {

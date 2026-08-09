@@ -51,7 +51,10 @@ export type IrRectMm = {
 	h: IrLengthMm;
 };
 
-/** Fill, border, radius, padding on a text/image frame (diagramador paints on the frame). */
+/**
+ * Fill, border, radius, padding on a frame (diagramador paints on the frame).
+ * Border `sides` must list all four edges — WASM defaults omitted keys to true.
+ */
 export type IrBoxChrome = {
 	fill?: string;
 	radiusMm?: number;
@@ -60,7 +63,12 @@ export type IrBoxChrome = {
 		widthMm: number;
 		color: string;
 		style?: "solid" | "dashed" | "dotted";
-		sides?: { top?: boolean; right?: boolean; bottom?: boolean; left?: boolean };
+		sides?: {
+			top: boolean;
+			right: boolean;
+			bottom: boolean;
+			left: boolean;
+		};
 	};
 };
 
@@ -83,7 +91,15 @@ export type IrImageBox = {
 	chrome?: IrBoxChrome;
 };
 
-export type IrBox = IrTextBox | IrImageBox;
+/** Vector rect behind column shells (aside wash) — no text/image content. */
+export type IrShapeBox = {
+	id: string;
+	kind: "shape";
+	rect: IrRectMm;
+	chrome: IrBoxChrome;
+};
+
+export type IrBox = IrTextBox | IrImageBox | IrShapeBox;
 
 export type IrChromeZone = {
 	left?: string;

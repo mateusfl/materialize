@@ -18,12 +18,13 @@ import { columnGapMm, resolvePageSettings } from "$lib/editor/utils/pageLayout";
 import { DIAGRAMADOR_FONT_FAMILY } from "$lib/export/constants";
 import { pxToPt } from "$lib/export/units";
 import { CompileIrError } from "./errors";
-import { activityChrome, calloutChrome } from "./blockChrome";
+import { activityChrome, asideChrome, calloutChrome, chromeFromClassName } from "./blockChrome";
 import {
 	createDiagnostic,
 	createImageBox,
 	createIrDocument,
 	createIrPage,
+	createShapeBox,
 	createTextBox,
 	nextIrBoxId,
 	resetIrIdSequence,
@@ -71,6 +72,8 @@ type FlowSegment =
 			widths: number[];
 			gapMm: number;
 			columns: FlowAtom[][];
+			/** Shell chrome per column (aside cell wash); undefined = plain. */
+			columnChrome?: Array<IrBoxChrome | undefined>;
 		};
 
 type ActivityItem = {
@@ -394,13 +397,21 @@ function collectFlowAtoms(
 			continue;
 		}
 		if (type === "callout") {
-			const variant = isCalloutVariant(node.attrs?.variant)
-				? node.attrs.variant
+			const attrs = node.attrs ?? {};
+			const variant = isCalloutVariant(attrs.variant)
+				? attrs.variant
 				: "conceituacao";
+			const customTitle =
+				typeof attrs.title === "string" && attrs.title.trim()
+					? attrs.title.trim()
+					: null;
+			const label = customTitle ?? CALLOUT_LABELS[variant];
+			const className =
+				typeof attrs.className === "string" ? attrs.className : undefined;
 			const children: Array<Extract<FlowAtom, { kind: "block" }>> = [
 				{
 					kind: "block",
-					block: calloutLabelBlock(CALLOUT_LABELS[variant], typography),
+					block: calloutLabelBlock(label, typography),
 				},
 			];
 			const inner: FlowAtom[] = [];
@@ -408,7 +419,7 @@ function collectFlowAtoms(
 			children.push(...panelChildrenFromAtoms(inner, "callout"));
 			out.push({
 				kind: "panel",
-				chrome: calloutChrome(variant),
+				chrome: chromeFromClassName(className, calloutChrome(variant)),
 				children,
 			});
 			continue;
@@ -449,6 +460,8 @@ function collectFlowAtoms(
 				typeof attrs.title === "string" && attrs.title.trim()
 					? attrs.title.trim()
 					: "Agora é com você";
+			const className =
+				typeof attrs.className === "string" ? attrs.className : undefined;
 			const children: Array<Extract<FlowAtom, { kind: "block" }>> = [
 				{ kind: "block", block: activityTitleBlock(title, typography) },
 			];
@@ -477,7 +490,7 @@ function collectFlowAtoms(
 			}
 			out.push({
 				kind: "panel",
-				chrome: activityChrome(),
+				chrome: chromeFromClassName(className, activityChrome()),
 				children,
 			});
 			continue;
@@ -598,12 +611,17 @@ function collectFlowSegments(
 					: [mainAtoms, asideAtoms];
 			const widths =
 				side === "left" ? [asideW, mainW] : [mainW, asideW];
+			const columnChrome =
+				side === "left"
+					? [asideChrome(), undefined]
+					: [undefined, asideChrome()];
 
 			segments.push({
 				kind: "columns",
 				widths,
 				gapMm,
 				columns,
+				columnChrome,
 			});
 			continue;
 		}
@@ -835,19 +853,47 @@ function placeFlowSegments(
 				pageBand.x +
 				segment.widths.slice(0, i).reduce((sum, w) => sum + w, 0) * innerW +
 				i * gapMm;
+			const shell = segment.columnChrome?.[i];
+			const pad = shell?.paddingMm ?? {
+				top: 0,
+				right: 0,
+				bottom: 0,
+				left: 0,
+			};
+			const stackBand = {
+				x: colX + pad.left,
+				y: y + pad.top,
+				w: Math.max(1, colW - pad.left - pad.right),
+				h: Math.max(1, bottom - y - pad.top - pad.bottom),
+			};
 			const {
 				boxes: placed,
 				diagnostics: stackDiags,
 				usedHeightMm,
-			} = stackFlowAtoms(segment.columns[i]!, {
-				x: colX,
-				y,
-				w: colW,
-				h: bottom - y,
-			});
-			boxes.push(...placed);
+			} = stackFlowAtoms(segment.columns[i]!, stackBand);
 			diagnostics.push(...stackDiags);
-			rowH = Math.max(rowH, usedHeightMm);
+
+			let colUsed = usedHeightMm;
+			if (shell) {
+				const outerH = usedHeightMm + pad.top + pad.bottom;
+				colUsed = Math.max(outerH, pad.top + pad.bottom);
+				const shellChrome: IrBoxChrome = {
+					...(shell.fill ? { fill: shell.fill } : {}),
+					...(shell.radiusMm != null ? { radiusMm: shell.radiusMm } : {}),
+					...(shell.border ? { border: shell.border } : {}),
+				};
+				boxes.push(
+					createShapeBox({
+						id: nextIrBoxId("aside"),
+						rect: { x: colX, y, w: colW, h: colUsed },
+						chrome: shellChrome,
+					}),
+					...placed,
+				);
+			} else {
+				boxes.push(...placed);
+			}
+			rowH = Math.max(rowH, colUsed);
 		}
 
 		if (rowH > 0) y += rowH + BOX_GAP_MM;

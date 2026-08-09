@@ -11,6 +11,7 @@ import {
 	type IrMarginMm,
 	type IrPage,
 	type IrRectMm,
+	type IrShapeBox,
 	type IrTextBox,
 	type IrBlock,
 } from "./types";
@@ -65,6 +66,17 @@ export function createImageBox(
 		src: partial.src,
 		...(partial.alt !== undefined ? { alt: partial.alt } : {}),
 		...(partial.chrome ? { chrome: partial.chrome } : {}),
+	};
+}
+
+export function createShapeBox(
+	partial: Omit<IrShapeBox, "kind"> & { kind?: "shape" },
+): IrShapeBox {
+	return {
+		id: partial.id,
+		kind: "shape",
+		rect: { ...partial.rect },
+		chrome: partial.chrome,
 	};
 }
 

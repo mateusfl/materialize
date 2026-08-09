@@ -13,6 +13,7 @@ export type {
 	IrPage,
 	IrParagraph,
 	IrRectMm,
+	IrShapeBox,
 	IrTextBox,
 	IrTextStyle,
 } from "./types";
@@ -30,6 +31,7 @@ export {
 	createImageBox,
 	createIrDocument,
 	createIrPage,
+	createShapeBox,
 	createTextBox,
 	nextIrBoxId,
 	paragraphBlock,
@@ -38,5 +40,10 @@ export {
 } from "./factories";
 
 export { compileToIr } from "./compile";
-export { activityChrome, calloutChrome } from "./blockChrome";
+export {
+	activityChrome,
+	asideChrome,
+	calloutChrome,
+	chromeFromClassName,
+} from "./blockChrome";
 export { lowerIrToDiagramador } from "./lower";
