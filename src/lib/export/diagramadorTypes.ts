@@ -64,7 +64,8 @@ export type DiagramadorFrameBorder = {
 
 export type DiagramadorFrameChrome = {
 	fill?: string;
-	radius?: Len;
+	/** Corner radius in points (diagramador deserializes `f64`, not Len). */
+	radius?: number;
 	padding?:
 		| Len
 		| [Len, Len, Len, Len]

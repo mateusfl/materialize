@@ -7,6 +7,7 @@ import {
 	paragraphBlock,
 	rectMm,
 } from "./factories";
+import { mmToPt } from "$lib/export/units";
 import { calloutChrome } from "./blockChrome";
 import { lowerIrToDiagramador } from "./lower";
 
@@ -99,7 +100,7 @@ describe("lowerIrToDiagramador", () => {
 			expect(frame.border?.color).toBe("#16a34a");
 			expect(frame.border?.sides?.left).toBe(true);
 			expect(frame.border?.width).toBe(`${chrome.border!.widthMm}mm`);
-			expect(frame.radius).toBe(`${chrome.radiusMm}mm`);
+			expect(frame.radius).toBeCloseTo(mmToPt(chrome.radiusMm!));
 		}
 	});
 });

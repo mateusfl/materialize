@@ -9,6 +9,7 @@ import type {
 	DiagramadorTextFrame,
 	Len,
 } from "$lib/export/diagramadorTypes";
+import { mmToPt } from "$lib/export/units";
 import type {
 	IrBlock,
 	IrBox,
@@ -95,7 +96,7 @@ function mapChrome(
 		"fill" | "radius" | "padding" | "border"
 	> = {};
 	if (chrome.fill) out.fill = chrome.fill;
-	if (chrome.radiusMm != null) out.radius = mm(chrome.radiusMm);
+	if (chrome.radiusMm != null) out.radius = mmToPt(chrome.radiusMm);
 	if (chrome.paddingMm) {
 		const p = chrome.paddingMm;
 		out.padding = {
