@@ -13,5 +13,6 @@ Para uma leitura orientada a humanos sobre como o sistema funciona hoje, use o *
 | `05-miro-canvas-dom-edit.md` | Padrão Miro: canvas view ↔ overlay DOM no edit |
 | `06-freeform-text-image-pivot.md` | Pivot freeform: objetos texto/imagem (não TipTap aninhado) |
 | `07-pdf-export-fidelity.md` | Exportação PDF fiel: TipTap JSON vs motor Rust (`diagramador`) |
+| `08-svg-path-pdf.md` | SVG / paths vetoriais no PDF: stack atual, segmento e opções |
 
 Alterações de produto/código correspondentes devem ser rastreadas via OpenSpec (`openspec/changes/`).
